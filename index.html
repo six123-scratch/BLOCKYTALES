@@ -1,0 +1,2094 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>BLOCK TALES: Swords of Time (3D Web Edition)</title>
+<style>
+  * { box-sizing: border-box; user-select: none; }
+  body {
+    margin: 0; overflow: hidden; background: #0d0818;
+    font-family: 'Courier New', Courier, monospace; color: #fff;
+  }
+  canvas { display: block; width: 100vw; height: 100vh; }
+
+  /* Retro Block Tales Panel Style */
+  .bt-box {
+    background: #1b0f2e;
+    border: 4px solid #fff;
+    box-shadow: 0 0 0 4px #000, 0 6px 0 rgba(0,0,0,0.6);
+    border-radius: 6px;
+  }
+  .bt-btn {
+    background: #2b1847; color: #fff;
+    border: 3px solid #fff;
+    box-shadow: 0 3px 0 #000;
+    padding: 8px 14px; font-family: inherit; font-weight: bold;
+    font-size: 14px; cursor: pointer; border-radius: 4px;
+    transition: transform 0.08s, background 0.1s;
+  }
+  .bt-btn:hover:not(:disabled) { background: #4a2a7a; transform: translateY(-2px); }
+  .bt-btn:active:not(:disabled) { transform: translateY(1px); }
+  .bt-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+  /* Overlays */
+  #screen-title, #screen-files, #fade-overlay {
+    position: fixed; inset: 0; z-index: 50;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+  }
+  #screen-title {
+    background: radial-gradient(circle at center, #137a6e 0%, #093b36 100%);
+  }
+  .title-logo {
+    text-align: center; animation: floaty 2.4s ease-in-out infinite;
+  }
+  .title-sword {
+    font-size: 56px; filter: drop-shadow(0 5px 0 #000);
+  }
+  .title-main {
+    font-size: 54px; font-weight: 900; letter-spacing: 3px;
+    color: #ffd84d; text-shadow: 4px 4px 0 #000, -2px -2px 0 #000;
+    margin: 6px 0;
+  }
+  .title-sub {
+    font-size: 20px; color: #fff; text-shadow: 2px 2px 0 #000;
+    letter-spacing: 4px; margin-bottom: 30px;
+  }
+  @keyframes floaty { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-8px)} }
+
+  #screen-files {
+    background: linear-gradient(180deg, #4b6cb7 0%, #182848 100%);
+    display: none;
+  }
+  .file-cards { display: flex; gap: 20px; margin-top: 20px; flex-wrap: wrap; justify-content: center; }
+  .file-slot {
+    width: 220px; padding: 16px; text-align: center; cursor: pointer;
+    transition: transform 0.15s;
+  }
+  .file-slot:hover { transform: scale(1.05); border-color: #ffd84d; }
+  .noob-preview {
+    width: 96px; height: 112px; margin: 10px auto; position: relative;
+  }
+
+  #fade-overlay {
+    background: #000; pointer-events: none; opacity: 0; z-index: 80;
+    transition: opacity 0.35s ease;
+  }
+
+  /* HUD */
+  #hud { position: fixed; inset: 0; pointer-events: none; z-index: 10; display: none; }
+  #hud > * { pointer-events: auto; }
+
+  #quest-banner {
+    position: absolute; top: 12px; left: 50%; transform: translateX(-50%);
+    padding: 8px 20px; font-size: 14px; font-weight: bold; text-align: center;
+    background: rgba(20, 12, 34, 0.9); border: 3px solid #fff; border-radius: 6px;
+    box-shadow: 0 4px 0 #000; max-width: 90vw;
+  }
+  #zone-name { color: #ffd84d; font-size: 12px; display: block; margin-bottom: 2px; }
+
+  #stats-box {
+    position: absolute; bottom: 14px; left: 14px;
+    padding: 10px 14px; display: grid; grid-template-columns: 1fr 1fr; gap: 6px 14px;
+    font-size: 15px; font-weight: bold; min-width: 195px;
+  }
+  .stat-hp { color: #ff5e7e; }
+  .stat-sp { color: #ffe047; }
+  .stat-tix { color: #ffd24d; }
+  .stat-lvl { color: #67f589; }
+
+  #action-bar {
+    position: absolute; bottom: 14px; left: 50%; transform: translateX(-50%);
+    display: flex; gap: 8px;
+  }
+  .act-slot {
+    width: 74px; height: 74px; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; font-size: 11px; font-weight: bold;
+    cursor: pointer; position: relative;
+  }
+  .act-key {
+    position: absolute; top: -8px; background: #000; border: 2px solid #fff;
+    padding: 1px 5px; font-size: 10px; border-radius: 3px;
+  }
+  .act-icon { font-size: 24px; margin-bottom: 2px; }
+  .act-slot.active-tool { border-color: #ffd84d; background: #3b2063; }
+
+  #btn-menu-top {
+    position: absolute; top: 14px; right: 14px; padding: 10px 16px; font-size: 14px;
+  }
+
+  #controls-hint {
+    position: absolute; bottom: 14px; right: 14px;
+    background: rgba(0,0,0,0.65); border: 2px solid #777; border-radius: 6px;
+    padding: 8px 10px; font-size: 11px; line-height: 1.5; color: #ddd;
+    pointer-events: none;
+  }
+
+  /* Interaction Prompt */
+  #interact-prompt {
+    position: fixed; bottom: 115px; left: 50%; transform: translateX(-50%);
+    background: #fff; color: #000; font-weight: 900; padding: 6px 14px;
+    border: 3px solid #000; border-radius: 6px; z-index: 15; display: none;
+    box-shadow: 0 4px 0 rgba(0,0,0,0.5); font-size: 14px;
+  }
+
+  /* Dialogue Box */
+  #dialogue-wrap {
+    position: fixed; top: 75px; left: 50%; transform: translateX(-50%);
+    width: min(640px, 92vw); z-index: 30; display: none;
+  }
+  #dialogue-box {
+    background: #d8d8df; color: #111; border: 4px solid #222;
+    box-shadow: 0 6px 0 rgba(0,0,0,0.65); border-radius: 8px; padding: 14px 18px;
+  }
+  #dialogue-box.dark-dlg { background: #1e1233; color: #fff; border-color: #fff; }
+  #dialogue-speaker {
+    font-weight: 900; font-size: 15px; margin-bottom: 6px;
+    color: #ffe047; background: #222; display: inline-block; padding: 2px 10px; border-radius: 4px;
+  }
+  #dialogue-text { font-size: 16px; font-weight: bold; min-height: 44px; line-height: 1.4; }
+  #dialogue-next { text-align: right; font-size: 12px; opacity: 0.75; margin-top: 6px; }
+  #dialogue-choices {
+    display: flex; flex-direction: column; gap: 8px; margin-top: 10px; align-items: center;
+  }
+  .choice-btn { width: 260px; font-size: 15px; }
+
+  /* Chapter Banner */
+  #chapter-card {
+    position: fixed; inset: 0; z-index: 45; background: rgba(10,10,18,0.92);
+    display: none; flex-direction: column; align-items: center; justify-content: center;
+    text-align: center;
+  }
+  #chapter-card h1 { font-size: 42px; color: #ffd84d; text-shadow: 4px 4px 0 #000; margin: 0 0 10px; }
+  #chapter-card p { font-size: 20px; color: #fff; margin: 0 0 28px; }
+
+  /* Battle UI */
+  #battle-ui {
+    position: fixed; inset: 0; z-index: 25; pointer-events: none; display: none;
+  }
+  #battle-ui > * { pointer-events: auto; }
+  #battle-log {
+    position: absolute; top: 14px; left: 50%; transform: translateX(-50%);
+    width: min(620px, 92vw); padding: 12px 18px; text-align: center;
+    font-size: 17px; font-weight: bold;
+  }
+  #battle-commands {
+    position: absolute; top: 82px; left: 20px; width: 280px; padding: 12px;
+  }
+  .cmd-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  #battle-sub { margin-top: 10px; display: flex; flex-direction: column; gap: 6px; max-height: 210px; overflow-y: auto; }
+  #battle-player-card {
+    position: absolute; bottom: 18px; left: 50%; transform: translateX(-50%);
+    padding: 10px 20px; display: flex; gap: 20px; align-items: center; font-weight: bold;
+  }
+  #battle-enemies-hud {
+    position: absolute; bottom: 95px; right: 30px; display: flex; gap: 14px;
+  }
+  .enemy-hp-pill {
+    padding: 6px 10px; text-align: center; font-size: 12px; font-weight: bold; min-width: 110px;
+  }
+  .hp-bar-outer { width: 100%; height: 10px; background: #000; border: 1px solid #fff; margin-top: 4px; }
+  .hp-bar-inner { height: 100%; background: #ff4769; transition: width 0.2s; }
+
+  /* Action Command Bar */
+  #ac-container {
+    position: absolute; bottom: 130px; left: 50%; transform: translateX(-50%);
+    width: 360px; padding: 12px; text-align: center; display: none;
+  }
+  #ac-track {
+    width: 100%; height: 24px; background: #111; border: 3px solid #fff;
+    position: relative; margin-top: 8px; border-radius: 4px; overflow: hidden;
+  }
+  #ac-sweet {
+    position: absolute; top: 0; bottom: 0; background: #38e563;
+  }
+  #ac-cursor {
+    position: absolute; top: 0; bottom: 0; width: 8px; background: #ffe047;
+    box-shadow: 0 0 8px #fff;
+  }
+  #battle-callout {
+    position: fixed; top: 38%; left: 50%; transform: translate(-50%,-50%);
+    font-size: 42px; font-weight: 900; color: #ffe047;
+    text-shadow: 4px 4px 0 #000, -2px -2px 0 #000;
+    pointer-events: none; z-index: 40; display: none;
+  }
+
+  /* Modals: Menu [TAB], Shop, Passcode, Level Up */
+  .modal-bg {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.75);
+    z-index: 40; display: none; align-items: center; justify-content: center;
+  }
+  .modal-panel { width: min(680px, 94vw); max-height: 86vh; padding: 18px; overflow-y: auto; }
+  .tab-row { display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
+  .list-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 10px; }
+  .item-card {
+    background: #2b1847; border: 2px solid #8c68c9; padding: 10px; border-radius: 6px;
+    display: flex; flex-direction: column; justify-content: space-between; gap: 6px;
+  }
+  .item-card.equipped { border-color: #ffe047; background: #41246e; }
+
+  .numpad { display: grid; grid-template-columns: repeat(3, 60px); gap: 8px; justify-content: center; margin-top: 12px; }
+</style>
+</head>
+<body>
+
+<div id="fade-overlay"></div>
+
+<!-- TITLE SCREEN -->
+<div id="screen-title">
+  <div class="title-logo">
+    <div class="title-sword">⚔️</div>
+    <div class="title-main">BLOCK TALES</div>
+    <div class="title-sub">SWORDS OF TIME — 3D WEB EDITION</div>
+  </div>
+  <button class="bt-btn" style="font-size:20px; padding:14px 36px; background:#d99b16; color:#000;" onclick="showFileSelect()">PLAY GAME</button>
+  <p style="margin-top:16px; font-size:13px; opacity:0.85;">Pre-Prologue → Prologue → Chapter 1 (Ice Dagger)</p>
+</div>
+
+<!-- FILE SELECT -->
+<div id="screen-files">
+  <h1 style="text-shadow:3px 3px 0 #000; letter-spacing:2px;">SELECT A FILE</h1>
+  <div class="file-cards">
+    <div class="bt-box file-slot" onclick="startGame()">
+      <div style="color:#67f589; font-weight:bold;">SLOT 1 - CLASSIC NOOB</div>
+      <canvas id="noob-preview-canvas" width="110" height="120" style="margin:8px auto; display:block;"></canvas>
+      <div style="font-size:13px; color:#ddd;">Avatar: Noob (Logo R Lama)<br>Mulai dari Pre-Prologue!</div>
+      <div class="bt-btn" style="margin-top:10px; background:#2e8b57;">MULAI PETUALANGAN</div>
+    </div>
+  </div>
+</div>
+
+<!-- CHAPTER TRANSITION CARD -->
+<div id="chapter-card">
+  <h1 id="cc-title">Prologue</h1>
+  <p id="cc-sub">Hello World!</p>
+  <button class="bt-btn" onclick="closeChapterCard()">Continue</button>
+</div>
+
+<!-- HUD -->
+<div id="hud">
+  <div id="quest-banner">
+    <span id="zone-name">BIZVILLE</span>
+    <span id="quest-text">Tonton TV atau bicara dengan orang-orang!</span>
+  </div>
+
+  <button id="btn-menu-top" class="bt-btn" onclick="toggleMenu()">[TAB] Menu</button>
+
+  <div id="stats-box" class="bt-box">
+    <div class="stat-hp">❤️ HP: <span id="hud-hp">10/10</span></div>
+    <div class="stat-tix">🎫 TIX: <span id="hud-tix">50</span></div>
+    <div class="stat-sp">⚡ SP: <span id="hud-sp">5/5</span></div>
+    <div class="stat-lvl">⭐ LVL: <span id="hud-lvl">1</span></div>
+  </div>
+
+  <div id="action-bar">
+    <div class="bt-box act-slot active-tool" id="slot-q" onclick="useToolQ()">
+      <span class="act-key">Q</span>
+      <span class="act-icon" id="q-icon">🔴</span>
+      <span id="q-label">Toss</span>
+    </div>
+    <div class="bt-box act-slot" id="slot-f" onclick="useToolF()">
+      <span class="act-key">F</span>
+      <span class="act-icon" id="f-icon">🗡️</span>
+      <span id="f-label">Locked</span>
+    </div>
+    <div class="bt-box act-slot" onclick="switchTool()">
+      <span class="act-key">R</span>
+      <span class="act-icon">🔄</span>
+      <span>Switch</span>
+    </div>
+    <div class="bt-box act-slot" onclick="doDash()">
+      <span class="act-key">SHIFT</span>
+      <span class="act-icon">💨</span>
+      <span>Dash</span>
+    </div>
+  </div>
+
+  <div id="controls-hint">
+    <b>WASD / Panah:</b> Jalan &nbsp;|&nbsp; <b>Spasi:</b> Lompat / Timing Battle<br>
+    <b>E:</b> Bicara / Masuk Pintu &nbsp;|&nbsp; <b>Q / F:</b> Ball / Pedang &nbsp;|&nbsp; <b>R:</b> Ganti Tool
+  </div>
+</div>
+
+<div id="interact-prompt">[E] Interaksi</div>
+
+<!-- DIALOGUE -->
+<div id="dialogue-wrap">
+  <div id="dialogue-box">
+    <div id="dialogue-speaker">NPC</div>
+    <div id="dialogue-text">...</div>
+    <div id="dialogue-choices"></div>
+    <div id="dialogue-next">[Klik atau tekan E / Spasi] ▼</div>
+  </div>
+</div>
+
+<!-- BATTLE UI -->
+<div id="battle-ui">
+  <div id="battle-log" class="bt-box">Pertarungan dimulai!</div>
+  <div id="battle-commands" class="bt-box">
+    <div class="cmd-grid">
+      <button class="bt-btn" onclick="openBattleSub('ball')">🔴 Ball</button>
+      <button class="bt-btn" id="b-btn-sword" onclick="openBattleSub('sword')">🗡️ Sword</button>
+      <button class="bt-btn" onclick="openBattleSub('items')">🍔 Items</button>
+      <button class="bt-btn" onclick="openBattleSub('strat')">📘 Strategies</button>
+    </div>
+    <div id="battle-sub"></div>
+  </div>
+  <div id="battle-enemies-hud"></div>
+  <div id="ac-container" class="bt-box">
+    <div id="ac-prompt" style="font-weight:bold; color:#ffe047;">Tekan [SPACE] di zona hijau!</div>
+    <div id="ac-track">
+      <div id="ac-sweet" style="left:60%; width:22%;"></div>
+      <div id="ac-cursor" style="left:0%;"></div>
+    </div>
+  </div>
+  <div id="battle-player-card" class="bt-box">
+    <span style="color:#ffd84d;">NOOB</span>
+    <span class="stat-hp">❤️ <span id="b-hp">10/10</span></span>
+    <span class="stat-sp">⚡ <span id="b-sp">5/5</span></span>
+    <span id="b-shield" style="color:#69c0ff; display:none;">🛡️ Defend</span>
+  </div>
+</div>
+<div id="battle-callout">NICE!</div>
+
+<!-- MENU [TAB] -->
+<div id="modal-menu" class="modal-bg">
+  <div class="bt-box modal-panel">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+      <h2 style="margin:0; color:#ffd84d;">MENU</h2>
+      <button class="bt-btn" onclick="toggleMenu()">Tutup [TAB]</button>
+    </div>
+    <div class="tab-row">
+      <button class="bt-btn" onclick="renderMenuTab('profile')">👤 Profile</button>
+      <button class="bt-btn" onclick="renderMenuTab('cards')">🃏 Cards</button>
+      <button class="bt-btn" onclick="renderMenuTab('items')">🎒 Items</button>
+      <button class="bt-btn" onclick="renderMenuTab('chapter')">🗺️ Fast Travel</button>
+    </div>
+    <div id="menu-content"></div>
+  </div>
+</div>
+
+<!-- SHOP MODAL -->
+<div id="modal-shop" class="modal-bg">
+  <div class="bt-box modal-panel">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+      <h2 style="margin:0; color:#ffd84d;">ROADTOWN SHOP (TIX: <span id="shop-tix">0</span>)</h2>
+      <button class="bt-btn" onclick="closeShop()">Keluar</button>
+    </div>
+    <div id="shop-list" class="list-grid"></div>
+  </div>
+</div>
+
+<!-- PASSCODE MODAL -->
+<div id="modal-passcode" class="modal-bg">
+  <div class="bt-box modal-panel" style="max-width:320px; text-align:center;">
+    <h3 style="margin-top:0; color:#ffd84d;">BLACKROCK PASSCODE</h3>
+    <p style="font-size:12px; color:#ccc;">Hint: Penjaga tertidur 5 menit... (260)</p>
+    <div id="pass-display" style="font-size:28px; letter-spacing:8px; background:#000; padding:8px; border:2px solid #fff;">___</div>
+    <div class="numpad">
+      <button class="bt-btn" onclick="pressPad('1')">1</button>
+      <button class="bt-btn" onclick="pressPad('2')">2</button>
+      <button class="bt-btn" onclick="pressPad('3')">3</button>
+      <button class="bt-btn" onclick="pressPad('4')">4</button>
+      <button class="bt-btn" onclick="pressPad('5')">5</button>
+      <button class="bt-btn" onclick="pressPad('6')">6</button>
+      <button class="bt-btn" onclick="pressPad('7')">7</button>
+      <button class="bt-btn" onclick="pressPad('8')">8</button>
+      <button class="bt-btn" onclick="pressPad('9')">9</button>
+      <button class="bt-btn" style="background:#8b2635;" onclick="pressPad('C')">CLR</button>
+      <button class="bt-btn" onclick="pressPad('0')">0</button>
+      <button class="bt-btn" style="background:#2e8b57;" onclick="pressPad('E')">OK</button>
+    </div>
+    <button class="bt-btn" style="margin-top:12px;" onclick="closePasscode()">Batal</button>
+  </div>
+</div>
+
+<!-- LEVEL UP MODAL -->
+<div id="modal-lvlup" class="modal-bg">
+  <div class="bt-box modal-panel" style="text-align:center; max-width:520px;">
+    <h1 style="color:#ffe047; margin-top:0;">LEVEL UP!</h1>
+    <p>Pilih 1 upgrade permanen:</p>
+    <div style="display:flex; gap:12px; justify-content:center; flex-wrap:wrap; margin-top:14px;">
+      <button class="bt-btn" style="width:140px; padding:16px;" onclick="pickLevelUp('hp')">❤️ Max HP<br><br>+5 HP</button>
+      <button class="bt-btn" style="width:140px; padding:16px;" onclick="pickLevelUp('sp')">⚡ Max SP<br><br>+5 SP</button>
+      <button class="bt-btn" style="width:140px; padding:16px;" onclick="pickLevelUp('bp')">🃏 Max BP<br><br>+3 BP</button>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+<script>
+// ================= AUDIO SYNTH (NO EXTERNAL FILES) =================
+const AudioCtx = window.AudioContext || window.webkitAudioContext;
+let actx = null;
+function beep(freq=440, dur=0.07, type='square', vol=0.08) {
+  try {
+    if (!actx) actx = new AudioCtx();
+    if (actx.state === 'suspended') actx.resume();
+    const o = actx.createOscillator();
+    const g = actx.createGain();
+    o.type = type; o.frequency.setValueAtTime(freq, actx.currentTime);
+    g.gain.setValueAtTime(vol, actx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001, actx.currentTime + dur);
+    o.connect(g); g.connect(actx.destination);
+    o.start(); o.stop(actx.currentTime + dur);
+  } catch(e){}
+}
+const sfx = {
+  blip: () => beep(520 + Math.random()*140, 0.04, 'square', 0.04),
+  jump: () => beep(320, 0.12, 'triangle', 0.09),
+  dash: () => beep(200, 0.1, 'sawtooth', 0.07),
+  hit:  () => beep(140, 0.14, 'sawtooth', 0.12),
+  nice: () => { beep(587,0.08,'square',0.09); setTimeout(()=>beep(880,0.14,'square',0.09),70); },
+  boom: () => beep(75, 0.35, 'sawtooth', 0.16),
+  win:  () => [523,659,784,1046].forEach((f,i)=>setTimeout(()=>beep(f,0.16,'square',0.09), i*110)),
+  hurt: () => beep(110, 0.2, 'sawtooth', 0.12)
+};
+
+// ================= PROCEDURAL TEXTURES =================
+function makeStudTex(colorHex, stud=true) {
+  const c = document.createElement('canvas'); c.width = 64; c.height = 64;
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = colorHex; ctx.fillRect(0,0,64,64);
+  if (stud) {
+    ctx.fillStyle = 'rgba(255,255,255,0.18)';
+    ctx.beginPath(); ctx.arc(32,32,14,0,Math.PI*2); ctx.fill();
+    ctx.strokeStyle = 'rgba(0,0,0,0.22)'; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.arc(32,32,14,0,Math.PI*2); ctx.stroke();
+  }
+  ctx.strokeStyle = 'rgba(0,0,0,0.08)'; ctx.strokeRect(0,0,64,64);
+  const t = new THREE.CanvasTexture(c);
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  t.magFilter = THREE.NearestFilter;
+  return t;
+}
+
+function makeNoobChestTex() {
+  const c = document.createElement('canvas'); c.width = 128; c.height = 128;
+  const ctx = c.getContext('2d');
+  // Classic Roblox Blue Torso
+  ctx.fillStyle = '#0d69ac'; ctx.fillRect(0,0,128,128);
+  // Subtle shading
+  ctx.strokeStyle = '#084878'; ctx.lineWidth = 6; ctx.strokeRect(3,3,122,122);
+  // Classic Retro Tilted 'R' Roblox Logo
+  ctx.save();
+  ctx.translate(64, 60);
+  ctx.rotate(-0.14);
+  // Red/White classic badge outline
+  ctx.fillStyle = '#e52521';
+  ctx.fillRect(-30, -34, 60, 68);
+  ctx.strokeStyle = '#ffffff';
+  ctx.lineWidth = 5;
+  ctx.strokeRect(-30, -34, 60, 68);
+  // Bold 'R'
+  ctx.fillStyle = '#ffffff';
+  ctx.font = '900 50px Impact, Arial Black, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText('R', 0, 3);
+  ctx.restore();
+  const t = new THREE.CanvasTexture(c);
+  t.magFilter = THREE.NearestFilter;
+  return t;
+}
+
+function makeFaceTex(type='noob') {
+  const c = document.createElement('canvas'); c.width = 64; c.height = 64;
+  const ctx = c.getContext('2d');
+  const bg = type==='red'?'#e03e3e' : type==='blue'?'#3b7dd8' : type==='knight'?'#444' :
+             type==='king'?'#f0d8c0' : type==='terry'?'#2450a6' : '#f5cd30';
+  ctx.fillStyle = bg; ctx.fillRect(0,0,64,64);
+  ctx.fillStyle = '#111';
+  if (type==='terry') {
+    // Sunglasses
+    ctx.fillRect(10,20,20,12); ctx.fillRect(34,20,20,12); ctx.fillRect(28,23,8,4);
+    ctx.fillStyle = '#ff9900'; ctx.fillRect(22,36,20,10); // beak
+  } else if (type==='king') {
+    ctx.fillRect(18,22,7,9); ctx.fillRect(39,22,7,9);
+    ctx.fillStyle='#eee'; ctx.fillRect(16,40,32,18); // beard
+    ctx.fillStyle='#111'; ctx.fillRect(24,42,16,4);
+  } else {
+    ctx.fillRect(18,20,7,10); ctx.fillRect(39,20,7,10);
+    ctx.lineWidth = 4; ctx.strokeStyle = '#111';
+    ctx.beginPath();
+    if (type==='red' || type==='knight') {
+      ctx.moveTo(18,44); ctx.lineTo(46,44); // serious
+    } else {
+      ctx.arc(32,36,13,0.15*Math.PI,0.85*Math.PI); // classic smile
+    }
+    ctx.stroke();
+  }
+  const t = new THREE.CanvasTexture(c);
+  t.magFilter = THREE.NearestFilter;
+  return t;
+}
+
+// Draw File Select Preview of Classic Noob
+(function drawPreview(){
+  const cv = document.getElementById('noob-preview-canvas');
+  const ctx = cv.getContext('2d');
+  ctx.fillStyle = '#f5cd30'; ctx.fillRect(40,8,30,28); // head
+  ctx.fillStyle = '#111'; ctx.fillRect(47,16,4,6); ctx.fillRect(59,16,4,6);
+  ctx.beginPath(); ctx.arc(55,25,7,0.1*Math.PI,0.9*Math.PI); ctx.stroke();
+  ctx.fillStyle = '#f5cd30'; ctx.fillRect(20,38,16,36); ctx.fillRect(74,38,16,36); // arms
+  ctx.fillStyle = '#0d69ac'; ctx.fillRect(37,38,36,38); // torso
+  ctx.fillStyle = '#e52521'; ctx.fillRect(45,45,20,22);
+  ctx.strokeStyle='#fff'; ctx.lineWidth=2; ctx.strokeRect(45,45,20,22);
+  ctx.fillStyle='#fff'; ctx.font='bold 16px sans-serif'; ctx.fillText('R',49,62);
+  ctx.fillStyle = '#4b974b'; ctx.fillRect(37,78,17,34); ctx.fillRect(56,78,17,34); // legs
+})();
+
+// ================= GAME STATE =================
+const G = {
+  hp: 10, maxHp: 10, sp: 5, maxSp: 5, bp: 3, maxBp: 3,
+  lvl: 1, xp: 0, tix: 50, bux: 0,
+  zone: 'pre_hotel',
+  flags: {
+    hasSword: false, hasDynamite: false, hasShrink: false,
+    watchedTV: false, convTriggered: false, terryTalked: false,
+    shedletskySaved: false, noobadorDefeated: false, supremeAntDefeated: false,
+    hasAdventurerID: false, jimSaved: false, castleUnlocked: false,
+    statueDefeated: false, gotIceDagger: false
+  },
+  activeTool: 'ball', // 'ball' | 'dynamite' | 'shrink'
+  isShrunk: false,
+  defeatedEnemies: {},
+  collectedPickups: {},
+  brokenBlocks: {},
+  cards: [
+    // {id, name, cost, sp, type, desc, owned, equipped}
+    {id:'power_stab', name:'Power Stab', bp:1, sp:3, type:'Action', desc:'Serangan pedang kuat (+2 DMG).', owned:false, equipped:false},
+    {id:'hp_plus', name:'HP+', bp:2, sp:0, type:'Passive', desc:'Tambah +5 Max HP.', owned:false, equipped:false},
+    {id:'linebounce', name:'Linebounce', bp:1, sp:2, type:'Action', desc:'Bola memantul ke semua musuh.', owned:false, equipped:false},
+    {id:'fireball', name:'Fireball', bp:2, sp:2, type:'Action', desc:'Lempar bola api (Burn 3 giliran).', owned:false, equipped:false},
+    {id:'safe_guard', name:'Safe Guard', bp:2, sp:0, type:'Passive', desc:'Kurangi damage saat Block.', owned:false, equipped:false},
+    {id:'cure', name:'Cure', bp:1, sp:3, type:'Action', desc:'Pulihkan 5 HP di battle.', owned:false, equipped:false},
+    {id:'baller', name:'Baller', bp:3, sp:0, type:'Passive', desc:'+1 Ball DMG (nonaktifkan Sword).', owned:false, equipped:false},
+    {id:'knight', name:'Knight', bp:3, sp:0, type:'Passive', desc:'+1 Sword DMG (nonaktifkan Ball).', owned:false, equipped:false}
+  ],
+  items: [
+    {id:'cheezburger', name:'Cheezburger', desc:'Pulihkan 5 HP', hp:5, sp:0, qty:1},
+    {id:'bloxy_cola', name:'Bloxy Cola', desc:'Pulihkan 5 SP', hp:0, sp:5, qty:1}
+  ]
+};
+
+function getUsedBP() { return G.cards.filter(c=>c.equipped).reduce((a,b)=>a+b.bp,0); }
+function hasCard(id) { return G.cards.some(c=>c.id===id && c.equipped); }
+function addItem(id, name, desc, hp, sp) {
+  const f = G.items.find(i=>i.id===id);
+  if (f) f.qty++; else G.items.push({id,name,desc,hp,sp,qty:1});
+}
+function unlockCard(id) {
+  const c = G.cards.find(x=>x.id===id);
+  if (c && !c.owned) { c.owned = true; if (getUsedBP()+c.bp <= G.bp) c.equipped = true; }
+  recalcStats();
+}
+function recalcStats() {
+  const bonusHp = hasCard('hp_plus') ? 5 : 0;
+  const baseMax = 10 + (G.lvlUpHp||0)*5;
+  G.maxHp = baseMax + bonusHp;
+  if (G.hp > G.maxHp) G.hp = G.maxHp;
+  updateHUD();
+}
+
+// ================= THREE.JS SCENE SETUP =================
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(50, innerWidth/innerHeight, 0.1, 300);
+const renderer = new THREE.WebGLRenderer({antialias:true});
+renderer.setSize(innerWidth, innerHeight);
+renderer.shadowMap.enabled = true;
+document.body.appendChild(renderer.domElement);
+
+const ambLight = new THREE.AmbientLight(0xffffff, 0.72);
+scene.add(ambLight);
+const dirLight = new THREE.DirectionalLight(0xfff7e0, 0.75);
+dirLight.position.set(18, 35, 22);
+dirLight.castShadow = true;
+dirLight.shadow.mapSize.set(1024,1024);
+dirLight.shadow.camera.left = -40; dirLight.shadow.camera.right = 40;
+dirLight.shadow.camera.top = 40; dirLight.shadow.camera.bottom = -40;
+scene.add(dirLight);
+
+window.addEventListener('resize', () => {
+  camera.aspect = innerWidth/innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth, innerHeight);
+});
+
+// ================= R6 CHARACTER & MODEL BUILDERS =================
+function buildR6(opts={}) {
+  const g = new THREE.Group();
+  const cHead = opts.head || '#f5cd30';
+  const cTorso = opts.torso || '#0d69ac';
+  const cArm = opts.arm || '#f5cd30';
+  const cLeg = opts.leg || '#4b974b';
+
+  // Legs
+  const legGeo = new THREE.BoxGeometry(0.46, 1.0, 0.48);
+  const legMat = new THREE.MeshLambertMaterial({color: cLeg});
+  const legL = new THREE.Mesh(legGeo, legMat); legL.position.set(-0.26, 0.5, 0); legL.castShadow=true;
+  const legR = new THREE.Mesh(legGeo, legMat); legR.position.set(0.26, 0.5, 0); legR.castShadow=true;
+
+  // Torso
+  const torsoGeo = new THREE.BoxGeometry(1.0, 1.05, 0.52);
+  let torsoMats;
+  if (opts.noobLogo) {
+    const plain = new THREE.MeshLambertMaterial({color: cTorso});
+    const front = new THREE.MeshLambertMaterial({map: makeNoobChestTex()});
+    torsoMats = [plain, plain, plain, plain, front, plain];
+  } else {
+    torsoMats = new THREE.MeshLambertMaterial({color: cTorso});
+  }
+  const torso = new THREE.Mesh(torsoGeo, torsoMats);
+  torso.position.set(0, 1.52, 0); torso.castShadow = true;
+
+  // Arms
+  const armGeo = new THREE.BoxGeometry(0.42, 1.0, 0.46);
+  const armMat = new THREE.MeshLambertMaterial({color: cArm});
+  const armL = new THREE.Mesh(armGeo, armMat); armL.position.set(-0.74, 1.52, 0); armL.castShadow=true;
+  const armR = new THREE.Mesh(armGeo, armMat); armR.position.set(0.74, 1.52, 0); armR.castShadow=true;
+
+  // Head
+  const headGeo = new THREE.BoxGeometry(0.78, 0.78, 0.78);
+  const hPlain = new THREE.MeshLambertMaterial({color: cHead});
+  const hFace = new THREE.MeshLambertMaterial({map: makeFaceTex(opts.face||'noob')});
+  const head = new THREE.Mesh(headGeo, [hPlain,hPlain,hPlain,hPlain,hFace,hPlain]);
+  head.position.set(0, 2.48, 0); head.castShadow = true;
+
+  // Optional accessories
+  if (opts.hat === 'crown') {
+    const cr = new THREE.Mesh(new THREE.CylinderGeometry(0.42,0.38,0.38,6), new THREE.MeshLambertMaterial({color:'#ffd84d'}));
+    cr.position.set(0, 3.05, 0); g.add(cr);
+  } else if (opts.hat === 'wizard') {
+    const cone = new THREE.Mesh(new THREE.ConeGeometry(0.55,0.9,8), new THREE.MeshLambertMaterial({color:'#2e55d4'}));
+    cone.position.set(0, 3.25, 0); g.add(cone);
+  } else if (opts.hat === 'helmet') {
+    const helm = new THREE.Mesh(new THREE.BoxGeometry(0.88,0.45,0.88), new THREE.MeshLambertMaterial({color:'#a0a8b0'}));
+    helm.position.set(0, 2.75, 0); g.add(helm);
+  } else if (opts.hat === 'hood') {
+    const hood = new THREE.Mesh(new THREE.BoxGeometry(0.88,0.88,0.88), new THREE.MeshLambertMaterial({color:'#111'}));
+    hood.position.set(0, 2.48, -0.02); g.add(hood);
+  }
+
+  // Held sword visual (right hand)
+  const sw = new THREE.Mesh(new THREE.BoxGeometry(0.14, 1.2, 0.14), new THREE.MeshLambertMaterial({color: opts.swordColor || '#b87333'}));
+  sw.position.set(0.75, 1.5, 0.6); sw.rotation.x = Math.PI/3; sw.visible = !!opts.hasSwordVis;
+  g.add(sw);
+
+  g.add(legL, legR, torso, armL, armR, head);
+  g.userData = { legL, legR, armL, armR, head, swordVis: sw };
+  if (opts.scale) g.scale.setScalar(opts.scale);
+  return g;
+}
+
+function buildPenguin(color='#2450a6') {
+  const g = new THREE.Group();
+  const body = new THREE.Mesh(new THREE.SphereGeometry(0.6, 12, 10), new THREE.MeshLambertMaterial({color}));
+  body.scale.set(1,1.25,0.95); body.position.y = 0.75; body.castShadow = true;
+  const belly = new THREE.Mesh(new THREE.SphereGeometry(0.45, 10, 8), new THREE.MeshLambertMaterial({color:'#eef'}));
+  belly.position.set(0, 0.7, 0.25);
+  const beak = new THREE.Mesh(new THREE.ConeGeometry(0.18, 0.35, 6), new THREE.MeshLambertMaterial({color:'#ff9900'}));
+  beak.rotation.x = Math.PI/2; beak.position.set(0, 1.0, 0.62);
+  const glasses = new THREE.Mesh(new THREE.BoxGeometry(0.65, 0.18, 0.15), new THREE.MeshLambertMaterial({color:'#111'}));
+  glasses.position.set(0, 1.15, 0.5);
+  g.add(body, belly, beak, glasses);
+  return g;
+}
+
+function buildCritter(kind) {
+  const g = new THREE.Group();
+  if (kind === 'wolf' || kind === 'bear') {
+    const col = kind==='wolf' ? '#e8eef5' : '#ffffff';
+    const b = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.85, 1.5), new THREE.MeshLambertMaterial({color:col}));
+    b.position.y = 0.7; b.castShadow=true;
+    const h = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.65, 0.7), new THREE.MeshLambertMaterial({color:col}));
+    h.position.set(0, 1.15, 0.75);
+    g.add(b, h);
+    if (kind==='bear') {
+      const cap = new THREE.Mesh(new THREE.ConeGeometry(0.32,0.55,8), new THREE.MeshLambertMaterial({color:'#7ec8f2'}));
+      cap.position.set(0, 1.7, 0.75); g.add(cap);
+    }
+  } else if (kind === 'ant' || kind === 'supreme_ant') {
+    const sc = kind==='supreme_ant' ? 1.85 : 1.0;
+    const col = kind==='supreme_ant' ? '#4a5a70' : '#1a1a22';
+    const b = new THREE.Mesh(new THREE.BoxGeometry(0.85, 0.5, 1.1), new THREE.MeshLambertMaterial({color:col}));
+    b.position.y = 0.45; b.castShadow=true;
+    const h = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.55, 0.6), new THREE.MeshLambertMaterial({color:col}));
+    h.position.set(0, 0.75, 0.65);
+    g.add(b, h);
+    g.scale.setScalar(sc);
+  } else if (kind === 'statue') {
+    const col = '#6d7278';
+    const base = new THREE.Mesh(new THREE.BoxGeometry(1.6, 0.6, 1.6), new THREE.MeshLambertMaterial({color:col}));
+    base.position.y = 0.3;
+    const colm = new THREE.Mesh(new THREE.BoxGeometry(1.1, 2.8, 1.1), new THREE.MeshLambertMaterial({color:col}));
+    colm.position.y = 1.9; colm.castShadow=true;
+    const head = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.9, 0.9), new THREE.MeshLambertMaterial({color:'#888d94'}));
+    head.position.y = 3.6;
+    g.add(base, colm, head);
+  } else {
+    // Winged / Smugupine / Generic
+    const b = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.7, 0.9), new THREE.MeshLambertMaterial({color:'#555b66'}));
+    b.position.y = 0.5; b.castShadow=true;
+    g.add(b);
+  }
+  return g;
+}
+
+// Player Mesh (Classic Noob + Old R Logo!)
+const playerMesh = buildR6({ head:'#f5cd30', torso:'#0d69ac', arm:'#f5cd30', leg:'#4b974b', noobLogo:true, face:'noob' });
+scene.add(playerMesh);
+
+const playerState = {
+  x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0,
+  onGround: false, rotY: 0, dashCd: 0, dashTimer: 0, invuln: 0
+};
+
+// ================= WORLD & ZONES DATA =================
+let zoneGroup = new THREE.Group();
+scene.add(zoneGroup);
+let colliders = []; // {x,y,z,w,h,d,ref,type}
+let interactables = []; // {x,y,z,label,onInteract,mesh}
+let activeEnemies = []; // {id,name,x,y,z,homeX,homeZ,mesh,party,xp,tix}
+let activePickups = []; // {id,x,y,z,kind,val,mesh}
+let projectiles = []; // overworld thrown ball
+
+const ZONES = {
+  pre_hotel: {
+    name: '[PRE] Hotel Room (Era Modern)',
+    bg: '#1c1829', floorCol: '#5b6375', studded: false,
+    quest: 'Tonton TV atau keluar pintu menuju Roblox HQ VIP Convention!',
+    spawn: [0, 0, 4],
+    size: [22, 16],
+    objs: [
+      {type:'box', x:-6, y:0, z:-4, w:3.5, h:1.4, d:2.4, col:'#c92a2a', label:'Kasur'},
+      {type:'box', x:0, y:0, z:-7.2, w:5, h:3.5, d:0.8, col:'#18181f', label:'TV Berita'},
+      {type:'box', x:0, y:1.2, z:-6.7, w:4.2, h:2.3, d:0.2, col:'#38a1db', label:'Layar TV'},
+      {type:'door', x:8, y:0, z:0, w:1.8, h:3.4, d:2.2, col:'#8b5a2b', to:'pre_hq', label:'Ke VIP Convention (Roblox HQ)'}
+    ],
+    npcs: [
+      {name:'TV Berita (Innovation News)', x:0, z:-5.5, model:'invisible', dlg:[
+        {s:'Newscaster', t:'Selamat pagi! Hari ini adalah ROBLOX VIP CONVENTION di Roblox HQ!'},
+        {s:'Newscaster', t:'CEO David Baszucki (Builderman) akan tampil LIVE sebentar lagi. Cepat berangkat!'}
+      ], onEnd:()=>{ G.flags.watchedTV=true; }}
+    ]
+  },
+  pre_hq: {
+    name: '[PRE] Auditorium VIP Convention',
+    bg: '#2b1b17', floorCol: '#a67b5b', studded: false,
+    quest: 'Bicara dengan David Baszucki di panggung!',
+    spawn: [0, 0, 10],
+    size: [26, 28],
+    objs: [
+      {type:'box', x:0, y:0, z:-8, w:16, h:1.4, d:8, col:'#c29b61'}, // Stage
+      {type:'box', x:-6, y:0, z:3, w:4, h:1.2, d:2, col:'#7a2e2e'},
+      {type:'box', x:6, y:0, z:3, w:4, h:1.2, d:2, col:'#7a2e2e'},
+      {type:'box', x:-6, y:0, z:7, w:4, h:1.2, d:2, col:'#7a2e2e'},
+      {type:'box', x:6, y:0, z:7, w:4, h:1.2, d:2, col:'#7a2e2e'}
+    ],
+    npcs: [
+      {name:'Elder Penguin', x:-3, z:2, model:'penguin', dlg:[
+        {s:'Elder Penguin', t:'Hei anak muda! Acara VIP sebentar lagi mulai. Pergi ke panggung sana dan dengarkan pidato Dave!'}
+      ]},
+      {name:'David Baszucki', x:0, y:1.4, z:-8, model:'r6', opts:{head:'#f5cd30',torso:'#1d4ed8',arm:'#f5cd30',leg:'#222'}, dlg:[
+        {s:'David Baszucki', t:'Halo semuanya! Senang melihat ratusan developer berkumpul di Roblox HQ!'},
+        {s:'David Baszucki', t:'Ketika Eric dan aku mendirikan Roblox, kami ingin menyatukan dunia lewat permainan...'},
+        {s:'Mysterious Figure', t:'"Yeah, right." Kalian pikir kalian hebat?! Kalian membuang komunitas lama kami!', dark:true},
+        {s:'Mysterious Figure', t:'Builderman, ikut denganku!! Dan kalian Noob... hadapi anak buahku!', dark:true}
+      ], onEnd:()=>{
+        startBattle([
+          {name:'Nooblet', hp:4, maxHp:4, atk:1, type:'nooblet'},
+          {name:'Helmet Noob', hp:6, maxHp:6, atk:2, type:'helmet', def:1}
+        ], false, ()=>{
+          showDialogue([
+            {s:'Mysterious Figure', t:'Menarik... tapi mesin waktu ini akan mengirimmu kembali ke masa lalu!!', dark:true},
+            {s:'David Baszucki', t:'TIDAAAK! Jangan aktifkan alat itu—!!'},
+            {s:'SISTEM', t:'*ZAPPP!!* Kamu terlempar melintasi waktu ke tahun 2010...'}
+          ], ()=>{
+            showChapterCard('Prologue', 'Hello World!', ()=> changeZone('pro_hotel', [0,0,3]));
+          });
+        }, true); // with Penguin ally!
+      }}
+    ]
+  },
+  pro_hotel: {
+    name: '[PRO] Kamar Hotel (Tahun 2010)',
+    bg: '#1c2b3a', floorCol: '#7b848c', studded: true,
+    quest: 'Bicara dengan Tutorial Terry lalu keluar pintu!',
+    spawn: [0, 0, 3],
+    size: [20, 16],
+    objs: [
+      {type:'box', x:-5, y:0, z:-4, w:3.5, h:1.4, d:2.4, col:'#d62828'},
+      {type:'box', x:5, y:0, z:-4, w:2.2, h:2.2, d:2.2, col:'#3a86ff'},
+      {type:'door', x:8, y:0, z:0, w:1.8, h:3.4, d:2.2, col:'#b07d4b', to:'pro_bizville', label:'Keluar ke Bizville (2010)'}
+    ],
+    npcs: [
+      {name:'Tutorial Terry', x:-2, z:-2, model:'penguin', dlg:[
+        {s:'Tutorial Terry', t:'WOI BANGUN! KELUAR DARI KASURKU!!'},
+        {s:'Tutorial Terry', t:'Hah? Builderman diculik? Mesin waktu? Ini tahun 2010 bruh!'},
+        {s:'Tutorial Terry', t:'Cepat keluar pintu ke kanan dan temui orang-orang di Roblox HQ sana!'}
+      ]}
+    ]
+  },
+  pro_bizville: {
+    name: '[PRO] Bizville 2010',
+    bg: '#5ca4e6', floorCol: '#4b974b', studded: true,
+    quest: 'Jalan ke timur (kanan) ke Roblox HQ dan temukan Shedletsky!',
+    spawn: [-12, 0, 0],
+    size: [36, 22],
+    objs: [
+      {type:'box', x:-12, y:0, z:-6, w:7, h:6, d:6, col:'#555b6e'}, // Hotel ext
+      {type:'box', x:-2, y:0, z:-6, w:8, h:6, d:6, col:'#8d99ae'}, // Library
+      {type:'box', x:9, y:0, z:-6, w:9, h:8, d:7, col:'#2b2d42'}, // Roblox HQ
+      {type:'box', x:0, y:0, z:2, w:36, h:0.15, d:4, col:'#e9d8a6'}, // Yellow brick road
+      {type:'plank', id:'plank_biz', x:16.5, y:0, z:2, w:1.2, h:3.2, d:4.5, col:'#8b5a2b'},
+      {type:'door', x:17.2, y:0, z:2, w:1.2, h:3.2, d:3.5, col:'#2e8b57', to:'pro_meadow', reqFlag:'hasSword', label:'Ke Bizville Meadow'}
+    ],
+    npcs: [
+      {name:'Patrick', x:-5, z:4, model:'r6', opts:{torso:'#2e8b57',leg:'#333'}, dlg:[
+        {s:'Patrick', t:'Selamat datang di Bizville! Ikuti jalan kuning ke arah kanan menuju Roblox HQ.'}
+      ]},
+      {name:'Shedletsky', x:12, z:1, model:'r6', opts:{head:'#f5cd30',torso:'#ffffff',arm:'#f5cd30',leg:'#1d4ed8'}, dlg:[
+        {s:'Shedletsky', t:'Ughh... kepalaku pusing... Red Noob dan Blue Noob menghajarku!'},
+        {s:'Shedletsky', t:'Mereka bekerja untuk penculik Builderman dan mengincar pedang Sword Fight on the Heights!'},
+        {s:'Red & Blue Noob', t:'WAHAHAHA! Hei penantang baru! Rasakan kekuatan MERAH dan BIRU!!'},
+      ], onEnd:()=>{
+        if (!G.flags.shedletskySaved) {
+          startBattle([
+            {name:'Blue Noob', hp:5, maxHp:5, atk:2, type:'blue_noob'},
+            {name:'Red Noob', hp:5, maxHp:5, atk:2, type:'red_noob'}
+          ], false, ()=>{
+            G.flags.shedletskySaved = true;
+            G.flags.hasSword = true;
+            playerMesh.userData.swordVis.visible = true;
+            updateHUD();
+            showDialogue([
+              {s:'Red & Blue Noob', t:'Aduh!! Lariiii! Kita lapor ke Boss Noobador!!'},
+              {s:'Shedletsky', t:'Kerja bagus! Ambil WOODEN SWORD ini! Tekan [F] untuk menebas papan kayu di kanan HQ dan lanjut ke Meadow!'}
+            ]);
+          });
+        } else {
+          showDialogue([{s:'Shedletsky', t:'Tekan [F] untuk menghancurkan papan kayu di kanan dan hentikan pencuri Ice Dagger!'}]);
+        }
+      }}
+    ],
+    enemies: [
+      {id:'biz_1', name:'Nooblet', x:4, z:3, party:[{name:'Nooblet',hp:4,maxHp:4,atk:1,type:'nooblet'}], xp:4, tix:6}
+    ],
+    pickups: [
+      {id:'pk_biz1', x:6, y:0.8, z:-1.5, kind:'tix', val:15},
+      {id:'pk_biz2', x:-8, y:0.8, z:6, kind:'item', val:{id:'cheezburger',name:'Cheezburger',desc:'Pulihkan 5 HP',hp:5,sp:0}}
+    ]
+  },
+  pro_meadow: {
+    name: '[PRO] Bizville Meadow',
+    bg: '#68b6f3', floorCol: '#4b974b', studded: true,
+    quest: 'Kalahkan Boss Noobador untuk membuka jalan ke Caves (Chapter 1)!',
+    spawn: [-14, 0, 0],
+    size: [36, 22],
+    objs: [
+      {type:'box', x:-4, y:0, z:-3, w:6, h:1.5, d:5, col:'#388e3c'}, // Hill
+      {type:'box', x:4, y:0, z:4, w:5, h:1.5, d:5, col:'#388e3c'},
+      {type:'door', x:-17, y:0, z:0, w:1.4, h:3.2, d:3.2, col:'#2e8b57', to:'pro_bizville', label:'Kembali ke Bizville'},
+      {type:'door', x:17, y:0, z:0, w:1.8, h:3.6, d:4, col:'#4a4e69', to:'ch1_caves', reqFlag:'noobadorDefeated', label:'Masuk ke Gua (Chapter 1)'}
+    ],
+    npcs: [
+      {name:'Noobador', x:11, z:0, model:'r6', opts:{head:'#f5cd30',torso:'#e03e3e',arm:'#f5cd30',leg:'#ffd84d',scale:1.25}, dlg:[
+        {s:'Noobador', t:'Berhenti di situ, bocah! Jadi kamu yang bikin Red & Blue Noob babak belur?!'},
+        {s:'Red & Blue Noob', t:'WAHAHAHA! Sekarang ada Boss Noobador! Bersiaplah makan tanah!!'}
+      ], onEnd:()=>{
+        if (!G.flags.noobadorDefeated) {
+          startBattle([
+            {name:'Red Noob', hp:4, maxHp:4, atk:2, type:'red_noob'},
+            {name:'Blue Noob', hp:4, maxHp:4, atk:2, type:'blue_noob'},
+            {name:'Noobador', hp:15, maxHp:15, atk:3, type:'noobador'}
+          ], false, ()=>{
+            G.flags.noobadorDefeated = true;
+            unlockCard('power_stab');
+            showDialogue([
+              {s:'Noobador', t:'Ugghhh... kuat juga kamu... Red, Blue, mundur!!'},
+              {s:'Tutorial Terry', t:'Mantap! Ini ambil kartu [POWER STAB]! Tekan [TAB] → Cards untuk memasang kartu dengan BP kamu. Sekarang masuk gua di depan menuju Chapter 1!'}
+            ]);
+          });
+        } else {
+          showDialogue([{s:'Tutorial Terry', t:'Lanjut masuk ke Gua di kanan!'}]);
+        }
+      }}
+    ],
+    enemies: [
+      {id:'mead_1', name:'Winged Nooblet', x:-4, z:3, party:[{name:'Winged Nooblet',hp:5,maxHp:5,atk:2,type:'winged'}], xp:6, tix:8},
+      {id:'mead_2', name:'Sharp Nooblet', x:3, z:-4, party:[{name:'Sharp Nooblet',hp:5,maxHp:5,atk:2,type:'nooblet'},{name:'Nooblet',hp:4,maxHp:4,atk:1,type:'nooblet'}], xp:8, tix:10}
+    ],
+    pickups: [
+      {id:'pk_mead1', x:-4, y:2.2, z:-3, kind:'card', val:'linebounce'},
+      {id:'pk_mead2', x:4, y:2.2, z:4, kind:'tix', val:20}
+    ]
+  },
+  ch1_caves: {
+    name: '[CH1] The Caves (Gua Bawah Tanah)',
+    bg: '#232830', floorCol: '#707780', studded: true,
+    quest: 'Kalahkan Boss Supreme Ant di ujung gua untuk menuju Roadtown!',
+    spawn: [-14, 0, 0],
+    size: [36, 22],
+    objs: [
+      {type:'box', x:-5, y:0, z:-5, w:6, h:2, d:5, col:'#586069'},
+      {type:'box', x:4, y:0, z:5, w:6, h:2, d:5, col:'#586069'},
+      {type:'door', x:-17, y:0, z:0, w:1.4, h:3.2, d:3.2, col:'#2e8b57', to:'pro_meadow', label:'Kembali ke Meadow'},
+      {type:'door', x:17, y:0, z:0, w:1.8, h:3.6, d:4, col:'#d8e2dc', to:'ch1_roadtown', reqFlag:'supremeAntDefeated', label:'Keluar ke Roadtown (Salju)'}
+    ],
+    npcs: [
+      {name:'Supreme Ant', x:12, z:0, model:'critter', kind:'supreme_ant', dlg:[
+        {s:'Supreme Ant', t:'HUZZAH!! Kau berani memasuki wilayah Kerajaan Semut?!'},
+        {s:'Supreme Ant', t:'Tunduklah di hadapan keagungan Supreme Ant, atau rasakan capitanku!!'}
+      ], onEnd:()=>{
+        if (!G.flags.supremeAntDefeated) {
+          startBattle([
+            {name:'Ant Army', hp:4, maxHp:4, atk:2, type:'ant'},
+            {name:'Supreme Ant', hp:18, maxHp:18, atk:3, type:'supreme_ant'}
+          ], false, ()=>{
+            G.flags.supremeAntDefeated = true;
+            showDialogue([
+              {s:'Supreme Ant', t:'Tidak mungkin... capitanku patah...'},
+              {s:'SISTEM', t:'Jalan menuju Roadtown (Kota Salju) terbuka!'}
+            ]);
+          });
+        }
+      }}
+    ],
+    enemies: [
+      {id:'cave_1', name:'Smugupine', x:-6, z:3, party:[{name:'Smugupine',hp:6,maxHp:6,atk:2,type:'smugupine'}], xp:8, tix:12},
+      {id:'cave_2', name:'Ant Army', x:2, z:-3, party:[{name:'Ant Army',hp:5,maxHp:5,atk:2,type:'ant'},{name:'Ant Army',hp:5,maxHp:5,atk:2,type:'ant'}], xp:10, tix:15}
+    ],
+    pickups: [
+      {id:'pk_cave1', x:-5, y:2.7, z:-5, kind:'card', val:'hp_plus'},
+      {id:'pk_cave2', x:4, y:2.7, z:5, kind:'card', val:'fireball'}
+    ]
+  },
+  ch1_roadtown: {
+    name: '[CH1] Roadtown (Kota Salju)',
+    bg: '#b8d0e8', floorCol: '#eef4f8', studded: true,
+    quest: 'Temui Mayor Monty di Town Hall untuk mendapat Adventurer ID!',
+    spawn: [-14, 0, 0],
+    size: [36, 24],
+    objs: [
+      {type:'box', x:-6, y:0, z:-7, w:7, h:5, d:6, col:'#6f4e37'}, // Shop
+      {type:'box', x:3, y:0, z:-7, w:7, h:5, d:6, col:'#8b5a2b'}, // Inn
+      {type:'box', x:11, y:0, z:-7, w:6, h:5, d:6, col:'#c49a6c'}, // Town Hall
+      {type:'door', x:-17, y:0, z:0, w:1.4, h:3.2, d:3.2, col:'#4a4e69', to:'ch1_caves', label:'Kembali ke Gua'},
+      {type:'door', x:17, y:0, z:0, w:1.8, h:3.5, d:4, col:'#d90429', to:'ch1_mountain', reqFlag:'hasAdventurerID', label:'Lewati Pos Tol → Blackrock Mountain'}
+    ],
+    npcs: [
+      {name:'Penjaga Toko', x:-6, z:-3, model:'r6', opts:{torso:'#e09f3e'}, dlg:[
+        {s:'Penjaga Toko', t:'Selamat datang di Roadtown Shop! Mau belanja item atau kartu kuat?'}
+      ], onEnd:()=>openShop()},
+      {name:'Ye Olde Inn', x:3, z:-3, model:'r6', opts:{torso:'#3a86ff'}, dlg:[
+        {s:'Ye Olde Inn', t:'Selamat datang! Tidur sebentar di sini? (HP & SP pulih penuh!)'}
+      ], choices:[
+        {label:'Tidur & Pulihkan (Gratis)', fn:()=>{ G.hp=G.maxHp; G.sp=G.maxSp; updateHUD(); sfx.win(); }},
+        {label:'Nanti saja', fn:()=>{}}
+      ]},
+      {name:'Mayor Monty', x:11, z:-3, model:'r6', opts:{head:'#f5cd30',torso:'#888',leg:'#333'}, dlg:[
+        {s:'Mayor Monty', t:'Oh, halo petualang muda! Salju turun deras karena ICE DAGGER dicuri menuju Blackrock Castle!'},
+        {s:'Mayor Monty', t:'Akuntanku JIM hilang di gunung salju. Ini kuperikan ADVENTURER ID agar kamu bisa melewati Pos Tol ke kanan!'}
+      ], onEnd:()=>{ G.flags.hasAdventurerID=true; sfx.nice(); updateHUD(); }},
+      {name:'Toll Officer', x:15, z:2.5, model:'r6', opts:{torso:'#2b2d42'}, dlg:[
+        {s:'Toll Officer', t: ()=> G.flags.hasAdventurerID ? 'Adventurer ID terverifikasi! Hati-hati dengan serigala di gunung!' : 'Berhenti! Kamu butuh ADVENTURER ID dari Mayor Monty dulu.'}
+      ]}
+    ],
+    pickups: [
+      {id:'pk_rt1', x:0, y:0.8, z:6, kind:'tix', val:30}
+    ]
+  },
+  ch1_mountain: {
+    name: '[CH1] Blackrock Mountain',
+    bg: '#a5bdd4', floorCol: '#f1f5f9', studded: true,
+    quest: 'Ambil Dynamite di kanan atas, selamatkan Jim & ledakkan tembok merah menuju Castle!',
+    spawn: [-14, 0, 0],
+    size: [38, 24],
+    objs: [
+      {type:'box', x:-5, y:0, z:-5, w:7, h:2, d:6, col:'#6c757d'},
+      {type:'box', x:5, y:0, z:5, w:7, h:2, d:6, col:'#6c757d'},
+      {type:'crack', id:'crack_jim', x:10, y:0, z:-7, w:3, h:2.5, d:3, col:'#c94c4c'},
+      {type:'crack', id:'crack_wall', x:16.5, y:0, z:0, w:1.8, h:3.6, d:4.5, col:'#b83b3b'},
+      {type:'door', x:-18, y:0, z:0, w:1.4, h:3.2, d:3.2, col:'#e9d8a6', to:'ch1_roadtown', label:'Kembali ke Roadtown'},
+      {type:'door', x:18, y:0, z:0, w:1.8, h:3.6, d:4, col:'#343a40', to:'ch1_castle', reqBroken:'crack_wall', label:'Masuk ke Blackrock Castle'}
+    ],
+    npcs: [
+      {name:'Accountant Jim', x:13, z:-7, model:'r6', opts:{torso:'#e9c46a',leg:'#264653'}, dlg:[
+        {s:'Accountant Jim', t:()=> G.brokenBlocks['crack_jim'] ? 'TERIMA KASIH!! Aku bebas! Gunakan Dynamite (tekan R lalu F) untuk meledakkan batu merah ke Castle!' : 'TOLONG!! Aku terjebak batu! Ambil DYNAMITE di atas bukit, tekan [R] pilih Dynamite, lalu tekan [F] di dekat batu merah ini!'}
+      ], onEnd:()=>{ if(G.brokenBlocks['crack_jim'] && !G.flags.jimSaved){ G.flags.jimSaved=true; G.tix+=50; updateHUD(); } }}
+    ],
+    enemies: [
+      {id:'mnt_1', name:'Hungry Wolf', x:-6, z:4, party:[{name:'Hungry Wolf',hp:6,maxHp:6,atk:3,type:'wolf'}], xp:8, tix:12},
+      {id:'mnt_2', name:'Snory Bear', x:1, z:-2, party:[{name:'Snory Bear',hp:8,maxHp:8,atk:3,type:'bear'}], xp:10, tix:15},
+      {id:'mnt_3', name:'Banished Knight', x:8, z:1, party:[{name:'Banished Knight',hp:12,maxHp:12,atk:3,type:'knight',def:1}], xp:15, tix:25}
+    ],
+    pickups: [
+      {id:'pk_mnt_dyn', x:-5, y:2.8, z:-5, kind:'tool_dynamite'},
+      {id:'pk_mnt_sg', x:5, y:2.8, z:5, kind:'card', val:'safe_guard'}
+    ]
+  },
+  ch1_castle: {
+    name: '[CH1] Blackrock Castle',
+    bg: '#1c1d24', floorCol: '#595e66', studded: true,
+    quest: 'Ambil Shrinking di dapur, buka gerbang/pintu mini, dan kalahkan CRUEL KING!',
+    spawn: [-16, 0, 0],
+    size: [42, 26],
+    objs: [
+      // Kitchen pile area (North)
+      {type:'box', x:-4, y:0, z:-8, w:8, h:1.8, d:5, col:'#2f3e46'},
+      // Locked big gate + tiny door
+      {type:'box', x:4, y:0, z:-5, w:1.5, h:5, d:9, col:'#495057'},
+      {type:'box', x:4, y:0, z:7, w:1.5, h:5, d:8, col:'#495057'},
+      {type:'gate', id:'castle_gate', x:4, y:0, z:1.2, w:1.4, h:4, d:3.6, col:'#9c7a38'},
+      // Tiny door next to gate
+      {type:'tinydoor', x:4, y:0, z:11.5, w:1.4, h:1.5, d:2, col:'#8b4513'},
+      // Cruel King Ice Throne
+      {type:'box', x:16, y:0, z:0, w:6, h:1.2, d:10, col:'#a8dadc'},
+      {type:'box', x:18, y:1.2, z:0, w:2.2, h:2.8, d:2.6, col:'#457b9d'},
+      {type:'door', x:-20, y:0, z:0, w:1.4, h:3.2, d:3.2, col:'#6c757d', to:'ch1_mountain', label:'Kembali ke Gunung'}
+    ],
+    npcs: [
+      {name:'Freimund (Tahanan)', x:-10, z:8, model:'r6', opts:{torso:'#888',leg:'#444'}, dlg:[
+        {s:'Freimund', t:'Psst! Penjaga gerbang ketiduran... Kode passcode gerbangnya adalah [260]!'}
+      ]},
+      {name:'Gerbang Passcode', x:2.8, z:1.2, model:'invisible', dlg:[
+        {s:'Sistem Gerbang', t:'Masukkan Passcode 3 digit untuk membuka Gerbang Blackrock!'}
+      ], onEnd:()=>{ if(!G.flags.castleUnlocked) openPasscode(); }},
+      {name:'Kitchen Wizard', x:-4, y:1.8, z:-8, model:'r6', opts:{torso:'#2e55d4',hat:'wizard'}, dlg:[
+        {s:'Kitchen Wizard', t:'Astaga! Dapurnya meledak! Ambil alat [SHRINKING] di sebelahku ini!'},
+        {s:'Kitchen Wizard', t:'Kamu bisa tekan [R] lalu [Q] untuk mengecilkan badan dan menyelinap lewat pintu kecil di pojok kanan bawah!'}
+      ], onEnd:()=>{ G.flags.hasShrink=true; updateHUD(); }},
+      {name:'Cruel King', x:16.5, y:1.2, z:0, model:'r6', opts:{torso:'#3b5266',arm:'#3b5266',leg:'#222',face:'king',hat:'crown',hasSwordVis:true,swordColor:'#7ec8f2'}, dlg:[
+        {s:'Cruel King', t:'Jadi... kamulah penyusup yang mengalahkan para ksatriaku.'},
+        {s:'Cruel King', t:'Aku telah melihat masa depan... Blackrock Kingdom akan lenyap. Dengan ICE DAGGER ini, aku akan menyelamatkan rakyatku!'},
+        {s:'Cruel King', t:'Jika kau ingin mengambilnya... lewati mayatku dulu!! FOR BLACKROCK!!'}
+      ], onEnd:()=>{
+        if (!G.flags.gotIceDagger) {
+          startBattle([
+            {name:'Loyal Knight', hp:6, maxHp:6, atk:2, type:'knight', def:1},
+            {name:'Cruel King', hp:26, maxHp:26, atk:4, type:'cruel_king', def:1}
+          ], false, ()=>{
+            G.flags.gotIceDagger = true;
+            showDialogue([
+              {s:'Cruel King', t:'Aku gagal melindungi mereka... Aku merasa... sangat dingin...'},
+              {s:'SISTEM', t:'✨ Kamu mendapatkan ICE DAGGER (Pedang Pertama dari Sword Fight on the Heights)!!'},
+              {s:'SELAMAT!', t:'🎉 CHAPTER 1 TAMAT! Terima kasih sudah bermain BLOCK TALES 3D Web Edition! Kamu bisa terus eksplorasi atau ulang dari Menu [TAB].'}
+            ], ()=>{
+              showChapterCard('END OF CHAPTER 1', 'Kamu mendapatkan ICE DAGGER! Demo Complete!');
+            });
+          });
+        } else {
+          showDialogue([{s:'Ice Throne', t:'Tahta Es kini tenang. Ice Dagger sudah aman di tanganmu!'}]);
+        }
+      }}
+    ],
+    enemies: [
+      {id:'cst_1', name:'Loyal Knight', x:-5, z:2, party:[{name:'Loyal Knight',hp:7,maxHp:7,atk:2,type:'knight',def:1}], xp:10, tix:15},
+      {id:'cst_2', name:'Sentient Statue', x:9, z:0, party:[{name:'Sentient Statue',hp:16,maxHp:16,atk:3,type:'statue',def:1}], xp:22, tix:30}
+    ],
+    pickups: [
+      {id:'pk_cst_res', x:-12, y:0.8, z:-8, kind:'card', val:'cure'},
+      {id:'pk_cst_pie', x:12, y:0.8, z:8, kind:'item', val:{id:'apple_pie',name:'Apple Pie',desc:'Pulihkan 10 HP',hp:10,sp:0}}
+    ]
+  }
+};
+
+// ================= ZONE BUILDER =================
+let currentZoneObj = null;
+function clearZone() {
+  while(zoneGroup.children.length) zoneGroup.remove(zoneGroup.children[0]);
+  colliders = []; interactables = []; activeEnemies = []; activePickups = [];
+}
+
+function addBoxMesh(x,y,z,w,h,d,col,studded=true) {
+  const mat = new THREE.MeshLambertMaterial({
+    map: makeStudTex(col, studded),
+  });
+  if (studded) {
+    mat.map.repeat.set(Math.max(1, w/2), Math.max(1, d/2));
+  }
+  const m = new THREE.Mesh(new THREE.BoxGeometry(w,h,d), mat);
+  m.position.set(x, y + h/2, z);
+  m.castShadow = true; m.receiveShadow = true;
+  zoneGroup.add(m);
+  return m;
+}
+
+function loadZone(zoneId, spawnOverride) {
+  clearZone();
+  G.zone = zoneId;
+  const Z = ZONES[zoneId];
+  currentZoneObj = Z;
+  scene.background = new THREE.Color(Z.bg);
+  scene.fog = new THREE.Fog(Z.bg, 28, 70);
+
+  // Floor
+  addBoxMesh(0, -1, 0, Z.size[0], 1, Z.size[1], Z.floorCol, Z.studded);
+
+  // Border walls invisible
+  const hw = Z.size[0]/2, hd = Z.size[1]/2;
+  colliders.push({x:-hw-1,y:0,z:0,w:2,h:10,d:Z.size[1]+4});
+  colliders.push({x:hw+1,y:0,z:0,w:2,h:10,d:Z.size[1]+4});
+  colliders.push({x:0,y:0,z:-hd-1,w:Z.size[0]+4,h:10,d:2});
+  colliders.push({x:0,y:0,z:hd+1,w:Z.size[0]+4,h:10,d:2});
+
+  // Objects
+  (Z.objs||[]).forEach(o => {
+    if ((o.type==='plank' || o.type==='crack') && G.brokenBlocks[o.id]) return;
+    if (o.type==='gate' && G.flags.castleUnlocked) return;
+
+    const m = addBoxMesh(o.x, o.y, o.z, o.w, o.h, o.d, o.col, Z.studded);
+    if (o.type==='box' || o.type==='plank' || o.type==='crack' || o.type==='gate') {
+      colliders.push({x:o.x, y:o.y, z:o.z, w:o.w, h:o.h, d:o.d, type:o.type, id:o.id, mesh:m});
+    }
+    if (o.type==='door') {
+      interactables.push({x:o.x, y:o.y, z:o.z, label:o.label||'Masuk', onInteract:()=>{
+        if (o.reqFlag && !G.flags[o.reqFlag]) {
+          showDialogue([{s:'Terkunci', t:'Kamu belum bisa lewat! Selesaikan tugas di area ini dulu.'}]);
+          return;
+        }
+        if (o.reqBroken && !G.brokenBlocks[o.reqBroken]) {
+          showDialogue([{s:'Terhalang', t:'Masih ada batu retak yang menghalangi jalan! Ledakkan pakai Dynamite.'}]);
+          return;
+        }
+        changeZone(o.to);
+      }});
+    }
+    if (o.type==='tinydoor') {
+      interactables.push({x:o.x, y:o.y, z:o.z, label:'Pintu Mini', onInteract:()=>{
+        if (!G.isShrunk) {
+          showDialogue([{s:'Pintu Mini', t:'Pintunya terlalu kecil! Gunakan alat [SHRINKING] (tekan R pilih Shrink lalu Q) untuk masuk.'}]);
+        } else {
+          playerState.x = 6.5; playerState.z = 11.5;
+          sfx.blip();
+        }
+      }});
+    }
+  });
+
+  // NPCs
+  (Z.npcs||[]).forEach(n => {
+    let mesh;
+    if (n.model==='penguin') mesh = buildPenguin();
+    else if (n.model==='r6') mesh = buildR6(n.opts);
+    else if (n.model==='critter') mesh = buildCritter(n.kind);
+    else { mesh = new THREE.Group(); }
+    mesh.position.set(n.x, n.y||0, n.z);
+    zoneGroup.add(mesh);
+
+    interactables.push({x:n.x, y:n.y||0, z:n.z, label:n.name, mesh, onInteract:()=>{
+      const lines = n.dlg.map(d => ({...d, t: typeof d.t==='function'?d.t():d.t}));
+      showDialogue(lines, n.onEnd, n.choices);
+    }});
+  });
+
+  // Enemies
+  (Z.enemies||[]).forEach(e => {
+    if (G.defeatedEnemies[e.id]) return;
+    let mesh;
+    const t = e.party[0].type;
+    if (t==='nooblet' || t==='winged') mesh = buildR6({torso:'#2e8b57',leg:'#222',scale:0.85});
+    else if (t==='knight') mesh = buildR6({torso:'#adb5bd',arm:'#adb5bd',leg:'#495057',face:'knight',hat:'helmet',hasSwordVis:true,swordColor:'#dee2e6'});
+    else mesh = buildCritter(t);
+    mesh.position.set(e.x, 0, e.z);
+    zoneGroup.add(mesh);
+    activeEnemies.push({...e, homeX:e.x, homeZ:e.z, mesh, phase:Math.random()*6});
+  });
+
+  // Pickups
+  (Z.pickups||[]).forEach(p => {
+    if (G.collectedPickups[p.id]) return;
+    const col = p.kind==='tix' ? '#ffd84d' : p.kind==='card' ? '#ff5e7e' : p.kind==='tool_dynamite' ? '#e63946' : '#67f589';
+    const mesh = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.75, 0.75), new THREE.MeshLambertMaterial({color:col}));
+    mesh.position.set(p.x, p.y, p.z);
+    zoneGroup.add(mesh);
+    activePickups.push({...p, mesh});
+  });
+
+  const sp = spawnOverride || Z.spawn;
+  playerState.x = sp[0]; playerState.y = sp[1]+0.5; playerState.z = sp[2];
+  playerState.vx = playerState.vy = playerState.vz = 0;
+  document.getElementById('zone-name').textContent = Z.name;
+  document.getElementById('quest-text').textContent = Z.quest;
+  updateHUD();
+}
+
+function changeZone(id, sp) {
+  const f = document.getElementById('fade-overlay');
+  f.style.opacity = 1;
+  setTimeout(()=>{
+    loadZone(id, sp);
+    f.style.opacity = 0;
+  }, 320);
+}
+
+// ================= INPUT & CONTROLS =================
+const keys = {};
+let mode = 'title'; // 'title' | 'overworld' | 'dialogue' | 'battle' | 'modal'
+
+window.addEventListener('keydown', e => {
+  if (['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Tab'].includes(e.code)) e.preventDefault();
+  keys[e.code] = true;
+
+  if (e.code === 'Tab' && (mode==='overworld' || mode==='modal')) {
+    toggleMenu(); return;
+  }
+  if (mode === 'dialogue') {
+    if (e.code==='KeyE' || e.code==='Space' || e.code==='Enter') advanceDialogue();
+    return;
+  }
+  if (mode === 'battle') {
+    if (e.code==='Space') handleBattleSpace();
+    return;
+  }
+  if (mode === 'overworld') {
+    if (e.code==='Space' && playerState.onGround) {
+      playerState.vy = 11.5; playerState.onGround = false; sfx.jump();
+    }
+    if (e.code==='ShiftLeft' || e.code==='ShiftRight') doDash();
+    if (e.code==='KeyE') tryInteract();
+    if (e.code==='KeyQ') useToolQ();
+    if (e.code==='KeyF') useToolF();
+    if (e.code==='KeyR') switchTool();
+  }
+});
+window.addEventListener('keyup', e => { keys[e.code] = false; });
+
+function doDash() {
+  if (mode!=='overworld' || playerState.dashCd>0) return;
+  playerState.dashTimer = 0.16;
+  playerState.dashCd = 0.65;
+  sfx.dash();
+}
+
+function switchTool() {
+  const list = ['ball'];
+  if (G.flags.hasDynamite) list.push('dynamite');
+  if (G.flags.hasShrink) list.push('shrink');
+  const idx = (list.indexOf(G.activeTool) + 1) % list.length;
+  G.activeTool = list[idx];
+  sfx.blip();
+  updateHUD();
+}
+
+function useToolQ() {
+  if (mode!=='overworld') return;
+  if (G.activeTool === 'ball') {
+    // Throw Ball projectile
+    const dirX = Math.sin(playerState.rotY), dirZ = Math.cos(playerState.rotY);
+    const b = new THREE.Mesh(new THREE.SphereGeometry(0.35, 10, 10), new THREE.MeshLambertMaterial({color:'#e63946'}));
+    b.position.set(playerState.x + dirX*0.9, playerState.y + 1.2, playerState.z + dirZ*0.9);
+    zoneGroup.add(b);
+    projectiles.push({mesh:b, vx:dirX*18, vz:dirZ*18, life:0.7});
+    sfx.jump();
+  } else if (G.activeTool === 'shrink') {
+    G.isShrunk = !G.isShrunk;
+    playerMesh.scale.setScalar(G.isShrunk ? 0.42 : 1.0);
+    sfx.nice();
+  } else if (G.activeTool === 'dynamite') {
+    placeDynamite();
+  }
+}
+
+function useToolF() {
+  if (mode!=='overworld') return;
+  if (G.activeTool === 'dynamite') { placeDynamite(); return; }
+  if (!G.flags.hasSword) return;
+  sfx.dash();
+  // Swing sword animation & check planks / enemies in front
+  const fx = playerState.x + Math.sin(playerState.rotY)*1.8;
+  const fz = playerState.z + Math.cos(playerState.rotY)*1.8;
+  playerMesh.userData.armR.rotation.x = -1.6;
+  setTimeout(()=>{ if(playerMesh.userData.armR) playerMesh.userData.armR.rotation.x=0; }, 160);
+
+  // Break planks
+  for (let i = colliders.length-1; i>=0; i--) {
+    const c = colliders[i];
+    if (c.type==='plank' && Math.hypot(c.x-fx, c.z-fz) < 2.6) {
+      G.brokenBlocks[c.id] = true;
+      zoneGroup.remove(c.mesh);
+      colliders.splice(i,1);
+      sfx.hit();
+    }
+  }
+  // Strike enemies first!
+  for (const en of activeEnemies) {
+    if (Math.hypot(en.x-fx, en.z-fz) < 2.5) {
+      triggerOverworldBattle(en, true);
+      return;
+    }
+  }
+}
+
+function placeDynamite() {
+  if (!G.flags.hasDynamite) return;
+  sfx.boom();
+  for (let i = colliders.length-1; i>=0; i--) {
+    const c = colliders[i];
+    if (c.type==='crack' && Math.hypot(c.x-playerState.x, c.z-playerState.z) < 4.5) {
+      G.brokenBlocks[c.id] = true;
+      zoneGroup.remove(c.mesh);
+      colliders.splice(i,1);
+    }
+  }
+}
+
+// ================= DIALOGUE SYSTEM =================
+let dlgQueue = [], dlgIdx = 0, dlgOnEnd = null, dlgChoices = null, typingTimer = null, isTyping = false;
+function showDialogue(lines, onEnd=null, choices=null) {
+  mode = 'dialogue';
+  dlgQueue = lines; dlgIdx = 0; dlgOnEnd = onEnd; dlgChoices = choices;
+  document.getElementById('dialogue-wrap').style.display = 'block';
+  document.getElementById('interact-prompt').style.display = 'none';
+  renderDialogueLine();
+}
+function renderDialogueLine() {
+  const line = dlgQueue[dlgIdx];
+  const box = document.getElementById('dialogue-box');
+  box.className = line.dark ? 'dark-dlg' : '';
+  document.getElementById('dialogue-speaker').textContent = line.s;
+  document.getElementById('dialogue-choices').innerHTML = '';
+  const el = document.getElementById('dialogue-text');
+  el.textContent = '';
+  clearInterval(typingTimer);
+  isTyping = true;
+  let i = 0;
+  typingTimer = setInterval(()=>{
+    if (i < line.t.length) {
+      el.textContent += line.t[i++];
+      if (i%2===0) sfx.blip();
+    } else {
+      clearInterval(typingTimer); isTyping = false;
+      if (dlgIdx === dlgQueue.length-1 && dlgChoices) showChoices();
+    }
+  }, 18);
+}
+function showChoices() {
+  const wrap = document.getElementById('dialogue-choices');
+  wrap.innerHTML = '';
+  dlgChoices.forEach(ch => {
+    const b = document.createElement('button');
+    b.className = 'bt-btn choice-btn'; b.textContent = ch.label;
+    b.onclick = () => {
+      document.getElementById('dialogue-wrap').style.display = 'none';
+      mode = 'overworld';
+      ch.fn();
+    };
+    wrap.appendChild(b);
+  });
+}
+function advanceDialogue() {
+  if (isTyping) {
+    clearInterval(typingTimer); isTyping = false;
+    document.getElementById('dialogue-text').textContent = dlgQueue[dlgIdx].t;
+    if (dlgIdx === dlgQueue.length-1 && dlgChoices) showChoices();
+    return;
+  }
+  if (dlgIdx === dlgQueue.length-1 && dlgChoices) return; // wait choice click
+  dlgIdx++;
+  if (dlgIdx < dlgQueue.length) {
+    renderDialogueLine();
+  } else {
+    document.getElementById('dialogue-wrap').style.display = 'none';
+    mode = 'overworld';
+    if (dlgOnEnd) dlgOnEnd();
+  }
+}
+document.getElementById('dialogue-box').addEventListener('click', (e)=>{
+  if (!e.target.classList.contains('choice-btn')) advanceDialogue();
+});
+
+// ================= BATTLE ENGINE (BLOCK TALES STYLE!) =================
+let B = null; // battle state
+let battleGroup = new THREE.Group();
+scene.add(battleGroup);
+
+function triggerOverworldBattle(en, struckFirst) {
+  startBattle(en.party.map(p=>({...p})), struckFirst, ()=>{
+    G.defeatedEnemies[en.id] = true;
+    zoneGroup.remove(en.mesh);
+    activeEnemies = activeEnemies.filter(x=>x!==en);
+    G.xp += en.xp; G.tix += en.tix;
+    // Heal small HP+SP drop like Block Tales!
+    G.hp = Math.min(G.maxHp, G.hp + 2);
+    G.sp = Math.min(G.maxSp, G.sp + 2);
+    checkLevelUp();
+  });
+}
+
+function startBattle(enemies, struckFirst, onWin, withPenguin=false) {
+  mode = 'battle';
+  zoneGroup.visible = false;
+  battleGroup.visible = true;
+  while(battleGroup.children.length) battleGroup.remove(battleGroup.children[0]);
+
+  document.getElementById('hud').style.display = 'none';
+  document.getElementById('interact-prompt').style.display = 'none';
+  document.getElementById('battle-ui').style.display = 'block';
+
+  // Battle stage floor & backdrop
+  const floor = new THREE.Mesh(new THREE.BoxGeometry(28,1,12), new THREE.MeshLambertMaterial({map:makeStudTex(currentZoneObj.floorCol,true)}));
+  floor.position.set(1, -0.5, 0); battleGroup.add(floor);
+
+  // Player in battle
+  const pMesh = buildR6({ head:'#f5cd30', torso:'#0d69ac', arm:'#f5cd30', leg:'#4b974b', noobLogo:true, hasSwordVis:G.flags.hasSword });
+  pMesh.position.set(-4.5, 0, 0); pMesh.rotation.y = Math.PI/2;
+  battleGroup.add(pMesh);
+
+  let allyMesh = null;
+  if (withPenguin) {
+    allyMesh = buildPenguin();
+    allyMesh.position.set(-6.5, 0, -1.2); allyMesh.rotation.y = Math.PI/2;
+    battleGroup.add(allyMesh);
+  }
+
+  // Spawn enemies
+  enemies.forEach((en, idx) => {
+    let m;
+    if (en.type==='nooblet' || en.type==='winged') m = buildR6({torso:'#2e8b57',leg:'#222',scale:0.9});
+    else if (en.type==='helmet') m = buildR6({torso:'#2e8b57',leg:'#222',hat:'helmet'});
+    else if (en.type==='red_noob') m = buildR6({head:'#e03e3e',torso:'#e03e3e',arm:'#e03e3e',leg:'#a02020',face:'red',hasSwordVis:true,swordColor:'#e03e3e'});
+    else if (en.type==='blue_noob') m = buildR6({head:'#3b7dd8',torso:'#3b7dd8',arm:'#3b7dd8',leg:'#1d4ed8',face:'blue',hasSwordVis:true,swordColor:'#3b7dd8'});
+    else if (en.type==='noobador') m = buildR6({head:'#f5cd30',torso:'#e03e3e',arm:'#f5cd30',leg:'#ffd84d',scale:1.25});
+    else if (en.type==='knight') m = buildR6({torso:'#adb5bd',arm:'#adb5bd',leg:'#495057',face:'knight',hat:'helmet',hasSwordVis:true,swordColor:'#dee2e6'});
+    else if (en.type==='cruel_king') m = buildR6({torso:'#3b5266',arm:'#3b5266',leg:'#222',face:'king',hat:'crown',hasSwordVis:true,swordColor:'#7ec8f2',scale:1.15});
+    else m = buildCritter(en.type);
+
+    m.position.set(2.5 + idx*2.7, 0, 0);
+    m.rotation.y = -Math.PI/2;
+    battleGroup.add(m);
+    en.mesh = m;
+    en.baseX = m.position.x;
+    en.burn = 0;
+  });
+
+  // Side-view RPG Camera!
+  camera.position.set(0.5, 4.2, 13.5);
+  camera.lookAt(0.5, 2.0, 0);
+
+  B = {
+    enemies, pMesh, allyMesh, onWin,
+    defending: false, turn: 'player', ac: null
+  };
+
+  if (struckFirst) {
+    enemies[0].hp = Math.max(1, enemies[0].hp - 1);
+    setBattleLog('⚡ YOU STRUCK FIRST! Musuh terkena 1 DMG!');
+  } else {
+    setBattleLog('⚔️ Pertarungan dimulai! Pilih aksimu!');
+  }
+  updateBattleHUD();
+  openBattleSub('ball');
+}
+
+function setBattleLog(txt) { document.getElementById('battle-log').textContent = txt; }
+
+function updateBattleHUD() {
+  document.getElementById('b-hp').textContent = `${G.hp}/${G.maxHp}`;
+  document.getElementById('b-sp').textContent = `${G.sp}/${G.maxSp}`;
+  document.getElementById('b-shield').style.display = B.defending ? 'inline' : 'none';
+  document.getElementById('b-btn-sword').disabled = (!G.flags.hasSword || hasCard('baller'));
+
+  const eh = document.getElementById('battle-enemies-hud');
+  eh.innerHTML = '';
+  B.enemies.forEach((en,i) => {
+    if (en.hp <= 0) return;
+    const div = document.createElement('div');
+    div.className = 'bt-box enemy-hp-pill';
+    const pct = Math.max(0, (en.hp/en.maxHp)*100);
+    div.innerHTML = `${en.name} ${en.burn>0?'🔥':''}<br>${en.hp}/${en.maxHp} ${en.def?'🛡️':''}<div class="hp-bar-outer"><div class="hp-bar-inner" style="width:${pct}%"></div></div>`;
+    eh.appendChild(div);
+  });
+}
+
+function openBattleSub(cat) {
+  if (!B || B.turn !== 'player') return;
+  const sub = document.getElementById('battle-sub');
+  sub.innerHTML = '';
+
+  if (cat === 'ball') {
+    if (hasCard('knight')) { sub.innerHTML = '<small>Dinonaktifkan oleh kartu Knight!</small>'; return; }
+    addSubBtn('🔴 Ball (Gratis)', ()=> pickEnemyTarget('ball', 1, 0));
+    if (hasCard('linebounce')) addSubBtn('💥 Linebounce (2 SP)', ()=> { if(G.sp>=2) execLinebounce(); else setBattleLog('SP tidak cukup!'); });
+    if (hasCard('fireball')) addSubBtn('🔥 Fireball (2 SP)', ()=> { if(G.sp>=2) pickEnemyTarget('fireball', 2, 2); else setBattleLog('SP tidak cukup!'); });
+  }
+  else if (cat === 'sword') {
+    if (!G.flags.hasSword || hasCard('baller')) { sub.innerHTML = '<small>Pedang belum dimiliki / dinonaktifkan Baller!</small>'; return; }
+    addSubBtn('🗡️ Sword (Gratis)', ()=> pickEnemyTarget('sword', 2, 0));
+    if (hasCard('power_stab')) addSubBtn('⚡ Power Stab (3 SP)', ()=> { if(G.sp>=3) pickEnemyTarget('power_stab', 4, 3); else setBattleLog('SP tidak cukup!'); });
+  }
+  else if (cat === 'items') {
+    G.items.filter(it=>it.qty>0).forEach(it => {
+      addSubBtn(`${it.name} (x${it.qty})`, ()=>{
+        it.qty--;
+        G.hp = Math.min(G.maxHp, G.hp + it.hp);
+        G.sp = Math.min(G.maxSp, G.sp + it.sp);
+        sfx.nice();
+        setBattleLog(`Kamu memakai ${it.name}! (+${it.hp} HP, +${it.sp} SP)`);
+        updateBattleHUD();
+        endPlayerTurn();
+      });
+    });
+    if (hasCard('cure')) {
+      addSubBtn('💚 Cure (3 SP, +5 HP)', ()=>{
+        if (G.sp<3) { setBattleLog('SP kurang!'); return; }
+        G.sp -= 3; G.hp = Math.min(G.maxHp, G.hp+5); sfx.nice();
+        setBattleLog('Cure berhasil! +5 HP!');
+        updateBattleHUD(); endPlayerTurn();
+      });
+    }
+  }
+  else if (cat === 'strat') {
+    addSubBtn('🛡️ Defend (+2 SP)', ()=>{
+      B.defending = true; G.sp = Math.min(G.maxSp, G.sp+2); sfx.blip();
+      setBattleLog('Kamu bertahan & memulihkan +2 SP!');
+      updateBattleHUD(); endPlayerTurn();
+    });
+    addSubBtn('🏃 Run Away', ()=>{
+      const hasBoss = B.enemies.some(e=>['noobador','supreme_ant','statue','cruel_king'].includes(e.type));
+      if (hasBoss) { setBattleLog('Tidak bisa kabur dari Boss!'); sfx.hurt(); return; }
+      setBattleLog('Kamu berhasil kabur!');
+      setTimeout(()=>exitBattle(false), 600);
+    });
+  }
+
+  function addSubBtn(txt, fn) {
+    const b = document.createElement('button');
+    b.className = 'bt-btn'; b.style.fontSize='13px'; b.textContent=txt; b.onclick=fn;
+    sub.appendChild(b);
+  }
+}
+
+function pickEnemyTarget(skill, baseDmg, spCost) {
+  const alive = B.enemies.filter(e=>e.hp>0);
+  if (alive.length === 1) { startPlayerActionCommand(skill, baseDmg, spCost, alive[0]); return; }
+  const sub = document.getElementById('battle-sub');
+  sub.innerHTML = '<small style="color:#ffd84d">Pilih Target:</small>';
+  alive.forEach(en => {
+    const b = document.createElement('button');
+    b.className='bt-btn'; b.textContent=`🎯 ${en.name} (${en.hp} HP)`;
+    b.onclick = ()=> startPlayerActionCommand(skill, baseDmg, spCost, en);
+    sub.appendChild(b);
+  });
+}
+
+// Action Command Timing Bar!
+function startPlayerActionCommand(skill, baseDmg, spCost, target) {
+  B.turn = 'anim';
+  G.sp -= spCost;
+  updateBattleHUD();
+  document.getElementById('battle-commands').style.display = 'none';
+  const acBox = document.getElementById('ac-container');
+  acBox.style.display = 'block';
+  document.getElementById('ac-prompt').textContent = `Tekan [SPACE] pas garis kuning di ZONA HIJAU!`;
+
+  let pos = 0;
+  let done = false;
+  const sweetStart = 62, sweetEnd = 86;
+  document.getElementById('ac-sweet').style.left = sweetStart+'%';
+  document.getElementById('ac-sweet').style.width = (sweetEnd-sweetStart)+'%';
+
+  const timer = setInterval(()=>{
+    pos += 2.3;
+    document.getElementById('ac-cursor').style.left = Math.min(98, pos)+'%';
+    if (pos >= 100 && !done) { finish(false); }
+  }, 16);
+
+  B.ac = () => { if (!done) finish(pos >= sweetStart-4 && pos <= sweetEnd+4); };
+
+  function finish(good) {
+    done = true; clearInterval(timer); B.ac = null;
+    acBox.style.display = 'none';
+
+    let dmg = baseDmg + (good ? 1 : 0);
+    if ((skill==='ball' || skill==='fireball') && hasCard('baller')) dmg += 1;
+    if ((skill==='sword' || skill==='power_stab') && hasCard('knight')) dmg += 1;
+    if ((skill==='ball' || skill==='fireball') && target.def && !good) dmg = Math.max(1, dmg - target.def);
+
+    // Attack anim
+    B.pMesh.position.x = skill.includes('sword') ? target.baseX - 1.6 : -3.5;
+    if (good) { showCallout('NICE!'); sfx.nice(); } else { showCallout('OK'); sfx.hit(); }
+
+    target.hp = Math.max(0, target.hp - dmg);
+    if (skill==='fireball') target.burn = 3;
+    setBattleLog(`Noob menggunakan ${skill.toUpperCase()} → ${target.name} (-${dmg} HP)!`);
+
+    setTimeout(()=>{
+      B.pMesh.position.x = -4.5;
+      if (target.hp <= 0) target.mesh.visible = false;
+      updateBattleHUD();
+      if (B.enemies.every(e=>e.hp<=0)) { victoryBattle(); }
+      else endPlayerTurn();
+    }, 550);
+  }
+}
+
+function execLinebounce() {
+  B.turn = 'anim'; G.sp -= 2; updateBattleHUD();
+  document.getElementById('battle-commands').style.display = 'none';
+  const acBox = document.getElementById('ac-container');
+  acBox.style.display = 'block';
+  document.getElementById('ac-prompt').textContent = 'LINEBOUNCE! Tekan [SPACE] di zona hijau!';
+  let pos = 0, done = false;
+  const timer = setInterval(()=>{
+    pos += 2.5; document.getElementById('ac-cursor').style.left = Math.min(98,pos)+'%';
+    if (pos>=100 && !done) finish(false);
+  },16);
+  B.ac = ()=> { if(!done) finish(pos>=58 && pos<=90); };
+  function finish(good) {
+    done=true; clearInterval(timer); B.ac=null; acBox.style.display='none';
+    const dmg = (good?2:1) + (hasCard('baller')?1:0);
+    if (good) { showCallout('GREAT!'); sfx.nice(); } else sfx.hit();
+    B.enemies.forEach(en=>{ if(en.hp>0){ en.hp=Math.max(0,en.hp-dmg); if(en.hp<=0)en.mesh.visible=false; }});
+    setBattleLog(`Linebounce mengenai semua musuh (-${dmg} HP)!`);
+    updateBattleHUD();
+    setTimeout(()=>{ if(B.enemies.every(e=>e.hp<=0)) victoryBattle(); else endPlayerTurn(); }, 550);
+  }
+}
+
+function handleBattleSpace() {
+  if (B && B.ac) B.ac();
+}
+
+function endPlayerTurn() {
+  B.turn = 'enemy';
+  document.getElementById('battle-commands').style.display = 'none';
+
+  // Ally penguin turn if present!
+  if (B.allyMesh) {
+    const t = B.enemies.find(e=>e.hp>0);
+    if (t) {
+      t.hp = Math.max(0, t.hp - 2);
+      if (t.hp<=0) t.mesh.visible = false;
+      setBattleLog(`Elder Penguin membantu menyerang ${t.name} (-2 HP)!`);
+      updateBattleHUD();
+      if (B.enemies.every(e=>e.hp<=0)) { setTimeout(victoryBattle, 600); return; }
+    }
+  }
+
+  // Burn ticks + enemy attacks
+  const attackers = B.enemies.filter(e=>e.hp>0);
+  let i = 0;
+  function nextEnemy() {
+    if (i >= attackers.length) {
+      B.defending = false;
+      B.turn = 'player';
+      document.getElementById('battle-commands').style.display = 'block';
+      setBattleLog('Giliranmu! Pilih serangan!');
+      updateBattleHUD(); openBattleSub('ball');
+      return;
+    }
+    const en = attackers[i++];
+    if (en.burn > 0) {
+      en.burn--; en.hp = Math.max(0, en.hp - 1);
+      if (en.hp<=0) { en.mesh.visible=false; updateBattleHUD(); if(B.enemies.every(e=>e.hp<=0)){victoryBattle();return;} nextEnemy(); return; }
+    }
+    // Cruel King heal/summon flavor
+    if (en.type==='cruel_king' && en.hp<=10 && Math.random()<0.35) {
+      en.hp = Math.min(en.maxHp, en.hp+4);
+      setBattleLog('Cruel King menggunakan Refreshing Heal (+4 HP)!');
+      sfx.nice(); updateBattleHUD();
+      setTimeout(nextEnemy, 700);
+      return;
+    }
+
+    // Enemy lunge + Block/Counter [SPACE] prompt!
+    setBattleLog(`${en.name} menyerang! Tekan [SPACE] tepat sebelum kena untuk BLOCK!`);
+    const acBox = document.getElementById('ac-container');
+    acBox.style.display = 'block';
+    document.getElementById('ac-prompt').textContent = 'TEKAN [SPACE] UNTUK BLOCK / COUNTER!';
+    let pos = 0, blocked = false, done = false;
+
+    const timer = setInterval(()=>{
+      pos += 2.2;
+      document.getElementById('ac-cursor').style.left = Math.min(98, pos)+'%';
+      // Move enemy toward player
+      en.mesh.position.x = en.baseX - (pos/100)*5.5;
+      if (pos >= 88 && !done) finishHit();
+    }, 16);
+
+    B.ac = ()=> {
+      if (!done && pos >= 56 && pos <= 88) { blocked = true; finishHit(); }
+    };
+
+    function finishHit() {
+      done = true; clearInterval(timer); B.ac = null; acBox.style.display = 'none';
+      en.mesh.position.x = en.baseX;
+      let dmg = en.atk;
+      if (B.defending) dmg = Math.max(0, dmg - 1);
+      if (blocked) {
+        dmg = Math.max(0, dmg - (hasCard('safe_guard') ? 2 : 1));
+        en.hp = Math.max(0, en.hp - 1); // Counter damage!
+        if (en.hp<=0) en.mesh.visible=false;
+        showCallout('COUNTER!'); sfx.nice();
+      } else {
+        sfx.hurt();
+      }
+      G.hp = Math.max(0, G.hp - dmg);
+      updateBattleHUD();
+
+      if (G.hp <= 0) {
+        setBattleLog('Kamu pingsan... Dibangkitkan kembali di awal area!');
+        setTimeout(()=>{ G.hp = G.maxHp; G.sp = G.maxSp; exitBattle(false); }, 1100);
+      } else if (B.enemies.every(e=>e.hp<=0)) {
+        setTimeout(victoryBattle, 500);
+      } else {
+        setTimeout(nextEnemy, 550);
+      }
+    }
+  }
+  setTimeout(nextEnemy, 650);
+}
+
+function victoryBattle() {
+  sfx.win();
+  setBattleLog('🎉 YOU WON! (+XP & +TIX)');
+  setTimeout(()=>exitBattle(true), 1000);
+}
+
+function exitBattle(won) {
+  const cb = B.onWin;
+  B = null;
+  battleGroup.visible = false;
+  zoneGroup.visible = true;
+  document.getElementById('battle-ui').style.display = 'none';
+  document.getElementById('battle-commands').style.display = 'block';
+  document.getElementById('hud').style.display = 'block';
+  mode = 'overworld';
+  playerState.invuln = 1.5;
+  updateHUD();
+  if (won && cb) cb();
+}
+
+function showCallout(txt) {
+  const el = document.getElementById('battle-callout');
+  el.textContent = txt; el.style.display = 'block';
+  setTimeout(()=> el.style.display = 'none', 550);
+}
+
+// ================= LEVEL UP, MENU, SHOP, PASSCODE =================
+function checkLevelUp() {
+  if (G.xp >= G.lvl * 12) {
+    G.xp -= G.lvl * 12;
+    G.lvl++;
+    mode = 'modal';
+    document.getElementById('modal-lvlup').style.display = 'flex';
+  }
+  updateHUD();
+}
+function pickLevelUp(what) {
+  if (what==='hp') { G.lvlUpHp = (G.lvlUpHp||0)+1; G.hp += 5; }
+  if (what==='sp') { G.maxSp += 5; G.sp += 5; }
+  if (what==='bp') { G.bp += 3; }
+  recalcStats();
+  G.hp = G.maxHp; G.sp = G.maxSp;
+  document.getElementById('modal-lvlup').style.display = 'none';
+  mode = 'overworld'; sfx.win(); updateHUD();
+}
+
+function toggleMenu() {
+  const m = document.getElementById('modal-menu');
+  if (m.style.display === 'flex') {
+    m.style.display = 'none'; mode = 'overworld';
+  } else {
+    m.style.display = 'flex'; mode = 'modal'; renderMenuTab('profile');
+  }
+}
+
+function renderMenuTab(tab) {
+  const el = document.getElementById('menu-content');
+  if (tab==='profile') {
+    el.innerHTML = `
+      <div class="bt-box" style="padding:14px;">
+        <h3 style="margin-top:0;color:#ffd84d;">CLASSIC NOOB (Logo R Lama)</h3>
+        <p>Level: <b>${G.lvl}</b> | XP: <b>${G.xp}/${G.lvl*12}</b></p>
+        <p>HP: <b>${G.hp}/${G.maxHp}</b> | SP: <b>${G.sp}/${G.maxSp}</b> | BP: <b>${getUsedBP()}/${G.bp}</b></p>
+        <p>TIX: <b>${G.tix}</b> | Tools: <b>Ball${G.flags.hasSword?', Wooden Sword':''}${G.flags.hasDynamite?', Dynamite':''}${G.flags.hasShrink?', Shrinking':''}</b></p>
+        <p>Key Items: ${G.flags.hasAdventurerID?'🪪 Adventurer ID ':' '}${G.flags.gotIceDagger?'🗡️❄️ ICE DAGGER':''}</p>
+      </div>`;
+  } else if (tab==='cards') {
+    const owned = G.cards.filter(c=>c.owned);
+    if (!owned.length) { el.innerHTML='<p>Belum punya kartu! Cari di peta atau beli di Roadtown Shop.</p>'; return; }
+    el.innerHTML = `<p>BP Terpakai: <b>${getUsedBP()}/${G.bp}</b></p><div class="list-grid">` + owned.map(c=>`
+      <div class="item-card ${c.equipped?'equipped':''}">
+        <div><b>${c.name}</b> (${c.bp} BP)<br><small>${c.desc}</small></div>
+        <button class="bt-btn" onclick="toggleCard('${c.id}')">${c.equipped?'Lepas':'Pasang'}</button>
+      </div>`).join('') + `</div>`;
+  } else if (tab==='items') {
+    el.innerHTML = `<div class="list-grid">` + G.items.filter(i=>i.qty>0).map(i=>`
+      <div class="item-card">
+        <div><b>${i.name}</b> (x${i.qty})<br><small>${i.desc}</small></div>
+        <button class="bt-btn" onclick="useOverworldItem('${i.id}')">Pakai</button>
+      </div>`).join('') + `</div>`;
+  } else if (tab==='chapter') {
+    const zones = [
+      ['pre_hotel','Pre-Prologue: Hotel Modern'],['pre_hq','Pre-Prologue: VIP Convention'],
+      ['pro_hotel','Prologue: Hotel 2010'],['pro_bizville','Prologue: Bizville 2010'],
+      ['pro_meadow','Prologue: Meadow'],['ch1_caves','Ch1: The Caves'],
+      ['ch1_roadtown','Ch1: Roadtown'],['ch1_mountain','Ch1: Snowy Mountain'],['ch1_castle','Ch1: Blackrock Castle']
+    ];
+    el.innerHTML = `<p>Fast Travel antar area untuk latihan / eksplorasi:</p><div class="list-grid">` +
+      zones.map(([id,nm])=>`<button class="bt-btn" onclick="toggleMenu();changeZone('${id}')">${nm}</button>`).join('') + `</div>`;
+  }
+}
+
+function toggleCard(id) {
+  const c = G.cards.find(x=>x.id===id);
+  if (!c) return;
+  if (c.equipped) c.equipped=false;
+  else if (getUsedBP()+c.bp <= G.bp) c.equipped=true;
+  else { alert('BP (Build Points) tidak cukup!'); return; }
+  recalcStats(); renderMenuTab('cards');
+}
+function useOverworldItem(id) {
+  const it = G.items.find(i=>i.id===id && i.qty>0);
+  if (!it) return;
+  it.qty--; G.hp=Math.min(G.maxHp,G.hp+it.hp); G.sp=Math.min(G.maxSp,G.sp+it.sp);
+  sfx.nice(); updateHUD(); renderMenuTab('items');
+}
+
+// SHOP
+const SHOP_STOCK = [
+  {kind:'item', id:'cheezburger', name:'Cheezburger', desc:'Pulihkan 5 HP', hp:5, sp:0, price:15},
+  {kind:'item', id:'bloxy_cola', name:'Bloxy Cola', desc:'Pulihkan 5 SP', hp:0, sp:5, price:15},
+  {kind:'item', id:'apple_pie', name:'Apple Pie', desc:'Pulihkan 10 HP', hp:10, sp:0, price:30},
+  {kind:'card', id:'cure', name:'Card: Cure', desc:'Skill pulih 5 HP (3 SP)', price:50},
+  {kind:'card', id:'baller', name:'Card: Baller', desc:'+1 Ball DMG (4 BP/3 BP)', price:75},
+  {kind:'card', id:'knight', name:'Card: Knight', desc:'+1 Sword DMG', price:75}
+];
+function openShop() {
+  mode = 'modal'; document.getElementById('modal-shop').style.display='flex'; renderShop();
+}
+function closeShop() { document.getElementById('modal-shop').style.display='none'; mode='overworld'; }
+function renderShop() {
+  document.getElementById('shop-tix').textContent = G.tix;
+  document.getElementById('shop-list').innerHTML = SHOP_STOCK.map((s,idx)=>`
+    <div class="item-card">
+      <div><b>${s.name}</b><br><small>${s.desc}</small></div>
+      <button class="bt-btn" onclick="buyShop(${idx})">Beli (${s.price} TIX)</button>
+    </div>`).join('');
+}
+function buyShop(idx) {
+  const s = SHOP_STOCK[idx];
+  if (G.tix < s.price) { sfx.hurt(); return; }
+  G.tix -= s.price;
+  if (s.kind==='item') addItem(s.id,s.name,s.desc,s.hp,s.sp);
+  else unlockCard(s.id);
+  sfx.nice(); updateHUD(); renderShop();
+}
+
+// PASSCODE
+let passStr = '';
+function openPasscode() { passStr=''; document.getElementById('pass-display').textContent='___'; document.getElementById('modal-passcode').style.display='flex'; mode='modal'; }
+function closePasscode() { document.getElementById('modal-passcode').style.display='none'; mode='overworld'; }
+function pressPad(k) {
+  sfx.blip();
+  if (k==='C') passStr='';
+  else if (k==='E') {
+    if (passStr==='260') {
+      G.flags.castleUnlocked = true;
+      for(let i=colliders.length-1;i>=0;i--) if(colliders[i].id==='castle_gate'){ zoneGroup.remove(colliders[i].mesh); colliders.splice(i,1); }
+      sfx.win(); closePasscode();
+      showDialogue([{s:'Gerbang Blackrock', t:'PASSCODE BENAR! Gerbang terbuka!'}]);
+    } else { sfx.hurt(); passStr=''; }
+  } else if (passStr.length<3) passStr+=k;
+  document.getElementById('pass-display').textContent = passStr.padEnd(3,'_');
+}
+
+// ================= INTERACTION & HUD =================
+function tryInteract() {
+  let best = null, bestD = 3.2;
+  for (const it of interactables) {
+    const d = Math.hypot(it.x - playerState.x, it.z - playerState.z);
+    if (d < bestD) { bestD = d; best = it; }
+  }
+  if (best) best.onInteract();
+}
+
+function updateHUD() {
+  document.getElementById('hud-hp').textContent = `${G.hp}/${G.maxHp}`;
+  document.getElementById('hud-sp').textContent = `${G.sp}/${G.maxSp}`;
+  document.getElementById('hud-tix').textContent = G.tix;
+  document.getElementById('hud-lvl').textContent = G.lvl;
+
+  const qIcon = document.getElementById('q-icon'), qLbl = document.getElementById('q-label');
+  if (G.activeTool==='ball') { qIcon.textContent='🔴'; qLbl.textContent='Toss'; }
+  else if (G.activeTool==='dynamite') { qIcon.textContent='🧨'; qLbl.textContent='Ignite'; }
+  else { qIcon.textContent='🔬'; qLbl.textContent='Shrink'; }
+
+  const fLbl = document.getElementById('f-label');
+  fLbl.textContent = G.flags.hasSword ? 'Swing' : 'Locked';
+}
+
+function showChapterCard(title, sub, cb=null) {
+  document.getElementById('cc-title').textContent = title;
+  document.getElementById('cc-sub').textContent = sub;
+  document.getElementById('chapter-card').style.display = 'flex';
+  window._ccCb = cb;
+}
+function closeChapterCard() {
+  document.getElementById('chapter-card').style.display = 'none';
+  if (window._ccCb) { const fn = window._ccCb; window._ccCb = null; fn(); }
+}
+
+// ================= SCREENS FLOW =================
+function showFileSelect() {
+  sfx.nice();
+  document.getElementById('screen-title').style.display = 'none';
+  document.getElementById('screen-files').style.display = 'flex';
+}
+function startGame() {
+  sfx.win();
+  document.getElementById('screen-files').style.display = 'none';
+  document.getElementById('hud').style.display = 'block';
+  mode = 'overworld';
+  loadZone('pre_hotel');
+}
+
+// ================= MAIN LOOP =================
+let lastT = performance.now();
+function animate(now) {
+  requestAnimationFrame(animate);
+  const dt = Math.min(0.05, (now - lastT)/1000);
+  lastT = now;
+
+  if (mode === 'overworld') {
+    if (playerState.dashCd > 0) playerState.dashCd -= dt;
+    if (playerState.invuln > 0) playerState.invuln -= dt;
+
+    let mx = 0, mz = 0;
+    if (keys['KeyW'] || keys['ArrowUp']) mz -= 1;
+    if (keys['KeyS'] || keys['ArrowDown']) mz += 1;
+    if (keys['KeyA'] || keys['ArrowLeft']) mx -= 1;
+    if (keys['KeyD'] || keys['ArrowRight']) mx += 1;
+
+    const len = Math.hypot(mx, mz);
+    let speed = 8.2;
+    if (playerState.dashTimer > 0) {
+      playerState.dashTimer -= dt; speed = 20;
+      if (len===0) { mx = Math.sin(playerState.rotY); mz = Math.cos(playerState.rotY); }
+    } else if (len > 0) {
+      mx /= len; mz /= len;
+      playerState.rotY = Math.atan2(mx, mz);
+    }
+
+    // Move X + Collide
+    playerState.x += mx * speed * dt;
+    for (const c of colliders) {
+      if (playerState.y < c.y+c.h-0.2 && playerState.y+2.5 > c.y &&
+          Math.abs(playerState.x-c.x) < c.w/2 + 0.45 && Math.abs(playerState.z-c.z) < c.d/2 + 0.45) {
+        playerState.x -= mx * speed * dt;
+      }
+    }
+    // Move Z + Collide
+    playerState.z += mz * speed * dt;
+    for (const c of colliders) {
+      if (playerState.y < c.y+c.h-0.2 && playerState.y+2.5 > c.y &&
+          Math.abs(playerState.x-c.x) < c.w/2 + 0.45 && Math.abs(playerState.z-c.z) < c.d/2 + 0.45) {
+        playerState.z -= mz * speed * dt;
+      }
+    }
+
+    // Gravity & Ground/Platform
+    playerState.vy -= 28 * dt;
+    playerState.y += playerState.vy * dt;
+    playerState.onGround = false;
+    let groundY = 0;
+    for (const c of colliders) {
+      if (Math.abs(playerState.x-c.x) < c.w/2 + 0.35 && Math.abs(playerState.z-c.z) < c.d/2 + 0.35) {
+        if (playerState.y >= c.y+c.h-0.6 && playerState.vy <= 0) {
+          groundY = Math.max(groundY, c.y + c.h);
+        }
+      }
+    }
+    if (playerState.y <= groundY) {
+      playerState.y = groundY; playerState.vy = 0; playerState.onGround = true;
+    }
+
+    // Animate R6 Noob legs/arms
+    playerMesh.position.set(playerState.x, playerState.y, playerState.z);
+    playerMesh.rotation.y = playerState.rotY;
+    if (len > 0 && playerState.onGround) {
+      const sw = Math.sin(now * 0.014) * 0.6;
+      playerMesh.userData.legL.rotation.x = sw;
+      playerMesh.userData.legR.rotation.x = -sw;
+      playerMesh.userData.armL.rotation.x = -sw * 0.7;
+    } else {
+      playerMesh.userData.legL.rotation.x = playerMesh.userData.legR.rotation.x = 0;
+      playerMesh.userData.armL.rotation.x = 0;
+    }
+
+    // Angled Block Tales Follow Camera
+    const camTargetX = playerState.x;
+    const camTargetY = playerState.y + 9.5;
+    const camTargetZ = playerState.z + 13.5;
+    camera.position.lerp(new THREE.Vector3(camTargetX, camTargetY, camTargetZ), 0.12);
+    camera.lookAt(playerState.x, playerState.y + 1.5, playerState.z);
+
+    // Interactable prompt check
+    let near = null, minD = 3.2;
+    for (const it of interactables) {
+      const d = Math.hypot(it.x - playerState.x, it.z - playerState.z);
+      if (d < minD) { minD = d; near = it; }
+    }
+    const pr = document.getElementById('interact-prompt');
+    if (near) { pr.style.display='block'; pr.textContent=`[E] ${near.label}`; }
+    else pr.style.display='none';
+
+    // Pickups
+    for (let i=activePickups.length-1; i>=0; i--) {
+      const p = activePickups[i];
+      p.mesh.rotation.y += dt*2;
+      if (Math.hypot(p.x-playerState.x, p.z-playerState.z) < 1.3 && Math.abs(p.y-playerState.y) < 1.8) {
+        G.collectedPickups[p.id] = true;
+        zoneGroup.remove(p.mesh);
+        activePickups.splice(i,1);
+        sfx.nice();
+        if (p.kind==='tix') G.tix += p.val;
+        else if (p.kind==='card') { unlockCard(p.val); showDialogue([{s:'KARTU BARU!', t:`Kamu mendapatkan kartu [${p.val.toUpperCase()}]! Cek di [TAB] → Cards.`}]); }
+        else if (p.kind==='item') { addItem(p.val.id,p.val.name,p.val.desc,p.val.hp,p.val.sp); }
+        else if (p.kind==='tool_dynamite') { G.flags.hasDynamite=true; showDialogue([{s:'TOOL BARU!', t:'Kamu mendapatkan DYNAMITE! Tekan [R] untuk memilih Dynamite, lalu [F] di dekat batu merah retak!'}]); }
+        updateHUD();
+      }
+    }
+
+    // Projectiles (Ball Toss)
+    for (let i=projectiles.length-1; i>=0; i--) {
+      const prj = projectiles[i];
+      prj.life -= dt;
+      prj.mesh.position.x += prj.vx * dt;
+      prj.mesh.position.z += prj.vz * dt;
+      // Hit pickup from afar
+      for (const p of activePickups) {
+        if (Math.hypot(p.x-prj.mesh.position.x, p.z-prj.mesh.position.z)<1.2) { p.x=playerState.x; p.z=playerState.z; p.y=playerState.y+0.5; }
+      }
+      // Hit enemy -> You struck first!
+      for (const en of activeEnemies) {
+        if (Math.hypot(en.x-prj.mesh.position.x, en.z-prj.mesh.position.z)<1.2) {
+          zoneGroup.remove(prj.mesh); projectiles.splice(i,1);
+          triggerOverworldBattle(en, true);
+          break;
+        }
+      }
+      if (prj && prj.life <= 0) { zoneGroup.remove(prj.mesh); projectiles.splice(i,1); }
+    }
+
+    // Enemy patrol & touch
+    for (const en of activeEnemies) {
+      en.phase += dt*1.6;
+      en.x = en.homeX + Math.sin(en.phase)*1.6;
+      en.mesh.position.set(en.x, 0, en.z);
+      if (playerState.invuln <= 0 && Math.hypot(en.x-playerState.x, en.z-playerState.z) < 1.3 && Math.abs(playerState.y) < 1.5) {
+        triggerOverworldBattle(en, false);
+        break;
+      }
+    }
+  }
+
+  renderer.render(scene, camera);
+}
+animate(performance.now());
+</script>
+</body>
+</html>
