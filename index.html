@@ -3,10 +3,10 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>BLOCK TALES: Swords of Time — 100% Accurate Maps & Textures</title>
+<title>BLOCK TALES: Swords of Time — Cinematic 3D Edition</title>
 <style>
   * { box-sizing: border-box; user-select: none; }
-  body { margin: 0; overflow: hidden; background: #0d0818; font-family: 'Courier New', Courier, monospace; color: #fff; }
+  body { margin: 0; overflow: hidden; background: #0b0714; font-family: 'Courier New', Courier, monospace; color: #fff; }
   canvas { display: block; width: 100vw; height: 100vh; }
 
   .bt-box {
@@ -165,10 +165,10 @@
   <div class="title-logo">
     <div class="title-sword">⚔️</div>
     <div class="title-main">BLOCK TALES</div>
-    <div class="title-sub">SWORDS OF TIME — ACCURATE MAPS EDITION</div>
+    <div class="title-sub">SWORDS OF TIME — CINEMATIC 3D</div>
   </div>
   <button class="bt-btn" style="font-size:20px; padding:14px 38px; background:#d99b16; color:#000;" onclick="showFileSelect()">PLAY GAME</button>
-  <p style="margin-top:16px; font-size:13px; opacity:0.9;">Pre-Prologue → Prologue → Chapter 1 (18 Area & Tekstur Asli!)</p>
+  <p style="margin-top:16px; font-size:13px; opacity:0.9;">Pre-Prologue → Prologue → Chapter 1 (Lengkap!)</p>
 </div>
 
 <div id="screen-files">
@@ -177,7 +177,7 @@
     <div class="bt-box file-slot" onclick="startGame(false)">
       <div style="color:#67f589; font-weight:bold;">NEW GAME - CLASSIC NOOB</div>
       <canvas id="noob-preview-canvas" width="110" height="120" style="margin:8px auto; display:block;"></canvas>
-      <div style="font-size:13px; color:#ddd;">Avatar: Noob (Logo R Lama)<br>Mulai dari Pre-Prologue!</div>
+      <div style="font-size:13px; color:#ddd;">Avatar: Noob (Logo R Lama)<br>Pinguin 3D Baru & BGM Tiap Map!</div>
       <div class="bt-btn" style="margin-top:10px; background:#2e8b57;">MULAI BARU</div>
     </div>
     <div class="bt-box file-slot" id="slot-continue" style="display:none;" onclick="startGame(true)">
@@ -320,13 +320,30 @@ function playBrickWipe(colorHex,midCb){
   setTimeout(()=>{if(midCb)midCb();setTimeout(()=>{for(let i=0;i<cells.length;i++){cells[i].className='brick-cell shatter';cells[i].style.transitionDelay=((i%8)*12+Math.random()*80)+'ms';}setTimeout(()=>{for(let c of cells){c.className='brick-cell';c.style.transitionDelay='0ms';}},420);},160);},340);
 }
 
-// ================= AUDIO + BGM =================
+// ================= AUDIO & UNIQUE BGM PER MAP =================
 const AudioCtx=window.AudioContext||window.webkitAudioContext;
 let actx=null,bgmOn=true,bgmMood='none',bgmStep=0;
 function ensureAudio(){if(!actx)actx=new AudioCtx();if(actx.state==='suspended')actx.resume();}
-function beep(freq=440,dur=0.07,type='square',vol=0.07){try{ensureAudio();const o=actx.createOscillator(),g=actx.createGain();o.type=type;o.frequency.setValueAtTime(freq,actx.currentTime);g.gain.setValueAtTime(vol,actx.currentTime);g.gain.exponentialRampToValueAtTime(0.001,actx.currentTime+dur);o.connect(g);g.connect(actx.destination);o.start();o.stop(actx.currentTime+dur);}catch(e){}}
+function beep(freq=440,dur=0.07,type='square',vol=0.07){
+  try{
+    ensureAudio();const o=actx.createOscillator(),g=actx.createGain();
+    o.type=type;o.frequency.setValueAtTime(freq,actx.currentTime);
+    g.gain.setValueAtTime(vol,actx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001,actx.currentTime+dur);
+    o.connect(g);g.connect(actx.destination);o.start();o.stop(actx.currentTime+dur);
+  }catch(e){}
+}
+function speechBlip(speaker=''){
+  let freq = 520, type = 'square';
+  if (speaker.includes('Terry') || speaker.includes('Harry') || speaker.includes('Penguin')) { freq = 680 + Math.random()*80; type = 'triangle'; }
+  else if (speaker.includes('Elder')) { freq = 220 + Math.random()*40; type = 'sawtooth'; }
+  else if (speaker.includes('Shedletsky')) { freq = 420 + Math.random()*60; }
+  else if (speaker.includes('Red') || speaker.includes('Noobador')) { freq = 340 + Math.random()*110; type = 'sawtooth'; }
+  else if (speaker.includes('King') || speaker.includes('Mysterious')) { freq = 160 + Math.random()*30; type = 'sawtooth'; }
+  else { freq = 480 + Math.random()*120; }
+  beep(freq, 0.04, type, 0.035);
+}
 const sfx={
-  blip:()=>beep(540+Math.random()*120,0.04,'square',0.035),
   warn:()=>{beep(760,0.06,'square',0.08);setTimeout(()=>beep(940,0.08,'square',0.08),55);},
   jump:()=>{beep(280,0.06,'triangle',0.08);setTimeout(()=>beep(420,0.08,'triangle',0.07),45);},
   dash:()=>beep(220,0.12,'sawtooth',0.07),
@@ -338,119 +355,107 @@ const sfx={
   win:()=>[523,659,784,1046].forEach((f,i)=>setTimeout(()=>beep(f,0.15,'square',0.08),i*100)),
   hurt:()=>beep(105,0.22,'sawtooth',0.11)
 };
+
+// Unique Melody per Map
 const MELODIES={
-  town:[330,0,392,440,392,0,330,294,262,0,294,330,392,0,330,0],
-  snow:[523,0,659,587,523,494,440,0,440,523,587,659,587,0,494,0],
-  cave:[220,0,247,262,220,0,196,0,220,262,330,0,294,262,247,0],
-  battle:[330,392,440,392,494,440,392,330,349,440,523,440,494,392,330,294],
-  boss:[220,220,330,220,349,330,294,262,220,220,392,330,440,392,349,330]
+  modern_hotel:    [262,330,392,523, 392,330,262,0, 294,349,440,587, 440,349,294,0],
+  modern_bizville: [392,0,440,523, 440,392,330,392, 440,0,523,659, 587,523,440,0],
+  vip_auditorium:  [262,262,392,392, 440,440,392,0, 349,349,330,330, 294,294,262,0],
+  hotel_2010:      [330,0,330,392, 330,294,262,0, 247,0,294,330, 294,0,262,0],
+  bizville_2010:   [330,0,392,440, 392,0,330,294, 262,0,294,330, 392,0,330,0],
+  roblox_hq:       [440,523,659,523, 440,392,440,0, 523,659,784,659, 587,523,440,0],
+  meadow:          [523,587,659,0, 587,523,392,0, 440,523,659,523, 587,0,523,0],
+  caves:           [220,0,247,262, 220,0,196,0, 220,262,330,0, 294,262,247,0],
+  ice_caves:       [330,0,392,494, 440,392,330,0, 392,494,587,494, 440,0,392,0],
+  roadtown:        [523,0,659,587, 523,494,440,0, 440,523,587,659, 587,0,494,0],
+  mountain:        [294,0,349,440, 392,349,294,0, 349,440,523,440, 392,0,349,0],
+  castle_dungeon:  [196,0,220,247, 220,196,165,0, 220,247,294,247, 220,0,196,0],
+  castle_throne:   [220,262,330,262, 220,196,220,0, 330,392,440,392, 330,262,220,0],
+  battle:          [330,392,440,392, 494,440,392,330, 349,440,523,440, 494,392,330,294],
+  boss:            [220,220,330,220, 349,330,294,262, 220,220,392,330, 440,392,349,330]
 };
-setInterval(()=>{if(!bgmOn||bgmMood==='none'||!actx||mode==='title')return;const s=MELODIES[bgmMood];if(!s)return;const n=s[bgmStep%s.length];bgmStep++;if(n>0)beep(n,0.13,bgmMood==='boss'||bgmMood==='battle'?'square':'triangle',0.022);},190);
+setInterval(()=>{
+  if(!bgmOn||bgmMood==='none'||!actx||mode==='title')return;
+  const s=MELODIES[bgmMood] || MELODIES.town;
+  const n=s[bgmStep%s.length]; bgmStep++;
+  if(n>0)beep(n,0.13,bgmMood.includes('boss')||bgmMood.includes('battle')?'square':'triangle',0.024);
+},185);
 function toggleBGM(){bgmOn=!bgmOn;document.getElementById('btn-bgm').textContent=bgmOn?'🔊 BGM: ON':'🔇 BGM: OFF';}
 
-// ================= AUTHENTIC PROCEDURAL TEXTURES =================
-const TEX_CACHE = {};
-function getTex(key, builder, repX=1, repY=1) {
-  const ck = `${key}_${repX}_${repY}`;
-  if (TEX_CACHE[ck]) return TEX_CACHE[ck];
-  const cv = builder();
-  const t = new THREE.CanvasTexture(cv);
-  t.wrapS = t.wrapT = THREE.RepeatWrapping;
-  t.repeat.set(repX, repY);
-  t.magFilter = THREE.NearestFilter;
-  TEX_CACHE[ck] = t;
-  return t;
+// ================= TEXTURES =================
+const TEX_CACHE={};
+function getTex(key,builder,rx=1,ry=1){
+  const ck=`${key}_${rx}_${ry}`;if(TEX_CACHE[ck])return TEX_CACHE[ck];
+  const cv=builder();const t=new THREE.CanvasTexture(cv);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(rx,ry);t.magFilter=THREE.NearestFilter;TEX_CACHE[ck]=t;return t;
 }
-
-function makeMat(texStyle, col='#888', w=2, d=2) {
-  const rx = Math.max(1, Math.round(w/2)), rz = Math.max(1, Math.round(d/2));
-  if (texStyle==='stud') {
-    return new THREE.MeshLambertMaterial({ map: getTex('stud_'+col, ()=>{
+function makeMat(texStyle,col='#888',w=2,d=2){
+  const rx=Math.max(1,Math.round(w/2)),rz=Math.max(1,Math.round(d/2));
+  if(texStyle==='stud'){
+    return new THREE.MeshLambertMaterial({map:getTex('stud_'+col,()=>{
       const c=document.createElement('canvas');c.width=64;c.height=64;const x=c.getContext('2d');
-      x.fillStyle=col;x.fillRect(0,0,64,64);
-      x.fillStyle='rgba(255,255,255,0.18)';x.beginPath();x.arc(32,32,14,0,Math.PI*2);x.fill();
-      x.strokeStyle='rgba(0,0,0,0.22)';x.lineWidth=3;x.beginPath();x.arc(32,32,14,0,Math.PI*2);x.stroke();
-      x.strokeStyle='rgba(0,0,0,0.08)';x.strokeRect(0,0,64,64); return c;
-    }, rx, rz)});
+      x.fillStyle=col;x.fillRect(0,0,64,64);x.fillStyle='rgba(255,255,255,0.18)';x.beginPath();x.arc(32,32,14,0,Math.PI*2);x.fill();
+      x.strokeStyle='rgba(0,0,0,0.22)';x.lineWidth=3;x.beginPath();x.arc(32,32,14,0,Math.PI*2);x.stroke();x.strokeStyle='rgba(0,0,0,0.08)';x.strokeRect(0,0,64,64);return c;
+    },rx,rz)});
   }
-  if (texStyle==='brick') {
-    return new THREE.MeshLambertMaterial({ map: getTex('brick_'+col, ()=>{
+  if(texStyle==='brick'){
+    return new THREE.MeshLambertMaterial({map:getTex('brick_'+col,()=>{
       const c=document.createElement('canvas');c.width=64;c.height=64;const x=c.getContext('2d');
-      x.fillStyle=col;x.fillRect(0,0,64,64);
-      x.strokeStyle='rgba(0,0,0,0.28)';x.lineWidth=3;
-      for(let y=0;y<64;y+=16){
-        x.beginPath();x.moveTo(0,y);x.lineTo(64,y);x.stroke();
-        const off=(y/16)%2===0?0:16;
-        for(let lx=off;lx<64;lx+=32){x.beginPath();x.moveTo(lx,y);x.lineTo(lx,y+16);x.stroke();}
-      }
+      x.fillStyle=col;x.fillRect(0,0,64,64);x.strokeStyle='rgba(0,0,0,0.28)';x.lineWidth=3;
+      for(let y=0;y<64;y+=16){x.beginPath();x.moveTo(0,y);x.lineTo(64,y);x.stroke();const off=(y/16)%2===0?0:16;for(let lx=off;lx<64;lx+=32){x.beginPath();x.moveTo(lx,y);x.lineTo(lx,y+16);x.stroke();}}
       return c;
-    }, rx, rz)});
+    },rx,rz)});
   }
-  if (texStyle==='woodplank') {
-    return new THREE.MeshLambertMaterial({ map: getTex('plank_'+col, ()=>{
+  if(texStyle==='woodplank'){
+    return new THREE.MeshLambertMaterial({map:getTex('plank_'+col,()=>{
       const c=document.createElement('canvas');c.width=64;c.height=64;const x=c.getContext('2d');
-      x.fillStyle=col;x.fillRect(0,0,64,64);
-      x.strokeStyle='rgba(0,0,0,0.26)';x.lineWidth=2;
+      x.fillStyle=col;x.fillRect(0,0,64,64);x.strokeStyle='rgba(0,0,0,0.26)';x.lineWidth=2;
       for(let y=0;y<64;y+=12){x.beginPath();x.moveTo(0,y);x.lineTo(64,y);x.stroke();}
-      x.fillStyle='rgba(255,255,255,0.06)';x.fillRect(0,12,64,12);x.fillRect(0,36,64,12);
-      return c;
-    }, rx, rz)});
+      x.fillStyle='rgba(255,255,255,0.06)';x.fillRect(0,12,64,12);x.fillRect(0,36,64,12);return c;
+    },rx,rz)});
   }
-  if (texStyle==='log') {
-    return new THREE.MeshLambertMaterial({ map: getTex('log_'+col, ()=>{
+  if(texStyle==='log'){
+    return new THREE.MeshLambertMaterial({map:getTex('log_'+col,()=>{
       const c=document.createElement('canvas');c.width=64;c.height=64;const x=c.getContext('2d');
-      x.fillStyle=col;x.fillRect(0,0,64,64);
-      for(let y=0;y<64;y+=16){
-        x.fillStyle='rgba(255,255,255,0.1)';x.fillRect(0,y,64,5);
-        x.fillStyle='rgba(0,0,0,0.28)';x.fillRect(0,y+13,64,3);
-      }
+      x.fillStyle=col;x.fillRect(0,0,64,64);for(let y=0;y<64;y+=16){x.fillStyle='rgba(255,255,255,0.1)';x.fillRect(0,y,64,5);x.fillStyle='rgba(0,0,0,0.28)';x.fillRect(0,y+13,64,3);}
       return c;
-    }, rx, rz)});
+    },rx,rz)});
   }
-  if (texStyle==='checker') {
-    return new THREE.MeshLambertMaterial({ map: getTex('chk', ()=>{
+  if(texStyle==='checker'){
+    return new THREE.MeshLambertMaterial({map:getTex('chk',()=>{
       const c=document.createElement('canvas');c.width=64;c.height=64;const x=c.getContext('2d');
       x.fillStyle='#e9ecef';x.fillRect(0,0,64,64);x.fillStyle='#212529';x.fillRect(0,0,32,32);x.fillRect(32,32,32,32);return c;
-    }, rx, rz)});
+    },rx,rz)});
   }
-  if (texStyle==='crack') {
-    return new THREE.MeshLambertMaterial({ map: getTex('crack_'+col, ()=>{
+  if(texStyle==='crack'){
+    return new THREE.MeshLambertMaterial({map:getTex('crack_'+col,()=>{
       const c=document.createElement('canvas');c.width=64;c.height=64;const x=c.getContext('2d');
-      x.fillStyle=col;x.fillRect(0,0,64,64);
-      x.fillStyle='#3d1010';
+      x.fillStyle=col;x.fillRect(0,0,64,64);x.fillStyle='#3d1010';
       [[14,14],[46,16],[22,44],[50,48]].forEach(([cx,cy])=>{x.beginPath();x.arc(cx,cy,7,0,Math.PI*2);x.fill();});
-      x.strokeStyle='#111';x.lineWidth=2;x.beginPath();x.moveTo(8,8);x.lineTo(30,28);x.lineTo(54,22);x.moveTo(28,28);x.lineTo(20,56);x.stroke();
-      return c;
-    }, rx, rz)});
+      x.strokeStyle='#111';x.lineWidth=2;x.beginPath();x.moveTo(8,8);x.lineTo(30,28);x.lineTo(54,22);x.moveTo(28,28);x.lineTo(20,56);x.stroke();return c;
+    },rx,rz)});
   }
-  if (texStyle==='glass') {
-    return new THREE.MeshLambertMaterial({ map: getTex('glass_'+col, ()=>{
+  if(texStyle==='glass'){
+    return new THREE.MeshLambertMaterial({map:getTex('glass_'+col,()=>{
       const c=document.createElement('canvas');c.width=64;c.height=64;const x=c.getContext('2d');
-      x.fillStyle=col;x.fillRect(0,0,64,64);
-      x.strokeStyle='#181820';x.lineWidth=4;x.strokeRect(2,2,60,60);
-      x.fillStyle='rgba(255,255,255,0.35)';x.beginPath();x.moveTo(10,50);x.lineTo(38,10);x.lineTo(48,10);x.lineTo(20,50);x.fill();
-      return c;
-    }, rx, rz)});
+      x.fillStyle=col;x.fillRect(0,0,64,64);x.strokeStyle='#181820';x.lineWidth=4;x.strokeRect(2,2,60,60);
+      x.fillStyle='rgba(255,255,255,0.35)';x.beginPath();x.moveTo(10,50);x.lineTo(38,10);x.lineTo(48,10);x.lineTo(20,50);x.fill();return c;
+    },rx,rz)});
   }
   return new THREE.MeshLambertMaterial({color:col});
 }
 
 function makeSpawnPadTex(){
   const c=document.createElement('canvas');c.width=128;c.height=128;const x=c.getContext('2d');
-  x.fillStyle='#adb5bd';x.fillRect(0,0,128,128);
-  x.strokeStyle='#495057';x.lineWidth=6;x.strokeRect(3,3,122,122);
-  x.strokeStyle='#fff';x.lineWidth=7;x.beginPath();x.arc(64,64,34,0,Math.PI*2);x.stroke();
-  x.fillStyle='#fff';
+  x.fillStyle='#adb5bd';x.fillRect(0,0,128,128);x.strokeStyle='#495057';x.lineWidth=6;x.strokeRect(3,3,122,122);
+  x.strokeStyle='#fff';x.lineWidth=7;x.beginPath();x.arc(64,64,34,0,Math.PI*2);x.stroke();x.fillStyle='#fff';
   for(let i=0;i<8;i++){x.save();x.translate(64,64);x.rotate(i*Math.PI/4);x.fillRect(-4,-46,8,14);x.restore();}
   const t=new THREE.CanvasTexture(c);t.magFilter=THREE.NearestFilter;return t;
 }
 function makeFishRugTex(){
   const c=document.createElement('canvas');c.width=128;c.height=64;const x=c.getContext('2d');
   x.fillStyle='#5c87c7';x.fillRect(0,0,128,64);x.strokeStyle='#fff';x.lineWidth=4;x.strokeRect(4,4,120,56);
-  x.fillStyle='#fff';x.fillRect(28,30,72,4);
-  for(let px=40;px<90;px+=16){x.fillRect(px,18,4,28);}
-  x.beginPath();x.arc(96,32,12,0,Math.PI*2);x.fill();
-  const t=new THREE.CanvasTexture(c);t.magFilter=THREE.NearestFilter;return t;
+  x.fillStyle='#fff';x.fillRect(28,30,72,4);for(let px=40;px<90;px+=16)x.fillRect(px,18,4,28);
+  x.beginPath();x.arc(96,32,12,0,Math.PI*2);x.fill();const t=new THREE.CanvasTexture(c);t.magFilter=THREE.NearestFilter;return t;
 }
 function makeRobloxRugTex(){
   const c=document.createElement('canvas');c.width=128;c.height=64;const x=c.getContext('2d');
@@ -460,38 +465,30 @@ function makeRobloxRugTex(){
 }
 function makeTVNewsTex(){
   const c=document.createElement('canvas');c.width=256;c.height=128;const x=c.getContext('2d');
-  x.fillStyle='#2a6fdb';x.fillRect(0,0,256,128);
-  x.fillStyle='#e52521';x.fillRect(10,66,95,22);
-  x.fillStyle='#fff';x.font='900 16px monospace';x.fillText('NEWS',34,82);
-  x.fillStyle='#111';x.fillRect(10,92,236,26);
+  x.fillStyle='#2a6fdb';x.fillRect(0,0,256,128);x.fillStyle='#e52521';x.fillRect(10,66,95,22);
+  x.fillStyle='#fff';x.font='900 16px monospace';x.fillText('NEWS',34,82);x.fillStyle='#111';x.fillRect(10,92,236,26);
   x.fillStyle='#ffd84d';x.font='bold 15px monospace';x.fillText('Roblox Convention 13:37',18,110);
-  // Anchor mini figure
   x.fillStyle='#f5cd30';x.fillRect(165,24,24,24);x.fillStyle='#222';x.fillRect(160,48,34,40);
   const t=new THREE.CanvasTexture(c);t.magFilter=THREE.NearestFilter;return t;
 }
 function makeDoorTex(style='wood'){
   const c=document.createElement('canvas');c.width=64;c.height=128;const x=c.getContext('2d');
   if(style==='castle'){
-    x.fillStyle='#5c3d24';x.fillRect(0,0,64,128);
-    x.strokeStyle='#2e1c0e';x.lineWidth=4;x.strokeRect(2,2,60,124);
+    x.fillStyle='#5c3d24';x.fillRect(0,0,64,128);x.strokeStyle='#2e1c0e';x.lineWidth=4;x.strokeRect(2,2,60,124);
     x.beginPath();x.moveTo(32,0);x.lineTo(32,128);x.stroke();
-    x.fillStyle='#ffd84d';x.fillRect(22,54,20,24); // Gold padlock!
-    x.strokeStyle='#ffd84d';x.lineWidth=4;x.beginPath();x.arc(32,54,7,Math.PI,0);x.stroke();
+    x.fillStyle='#ffd84d';x.fillRect(22,54,20,24);x.strokeStyle='#ffd84d';x.lineWidth=4;x.beginPath();x.arc(32,54,7,Math.PI,0);x.stroke();
   } else if(style==='keepout'){
-    x.fillStyle='#111';x.fillRect(0,0,64,128);
-    x.strokeStyle='#8b5a2b';x.lineWidth=9;
+    x.fillStyle='#111';x.fillRect(0,0,64,128);x.strokeStyle='#8b5a2b';x.lineWidth=9;
     x.beginPath();x.moveTo(0,20);x.lineTo(64,60);x.moveTo(64,20);x.lineTo(0,60);x.moveTo(0,80);x.lineTo(64,110);x.stroke();
-    x.fillStyle='#e9d8a6';x.fillRect(14,36,36,26);
-    x.fillStyle='#b00';x.font='bold 9px monospace';x.fillText('KEEP',20,48);x.fillText('OUT!',21,58);
+    x.fillStyle='#e9d8a6';x.fillRect(14,36,36,26);x.fillStyle='#b00';x.font='bold 9px monospace';x.fillText('KEEP',20,48);x.fillText('OUT!',21,58);
   } else {
     x.fillStyle=style==='glass'?'#6ec1e4':'#9c6644';x.fillRect(0,0,64,128);
     x.strokeStyle='#3a2414';x.lineWidth=5;x.strokeRect(3,3,58,122);
     x.fillStyle='rgba(0,0,0,0.18)';x.fillRect(10,14,44,44);x.fillRect(10,68,44,46);
-    x.fillStyle='#ffd84d';x.beginPath();x.arc(50,66,5,0,Math.PI*2);x.fill(); // Doorknob!
+    x.fillStyle='#ffd84d';x.beginPath();x.arc(50,66,5,0,Math.PI*2);x.fill();
   }
   const t=new THREE.CanvasTexture(c);t.magFilter=THREE.NearestFilter;return t;
 }
-
 function makeSignTex(text,bg='#8b5a2b',fg='#fff'){
   const c=document.createElement('canvas');c.width=256;c.height=96;const ctx=c.getContext('2d');
   ctx.fillStyle=bg;ctx.fillRect(0,0,256,96);ctx.strokeStyle='#000';ctx.lineWidth=8;ctx.strokeRect(4,4,248,88);
@@ -509,8 +506,12 @@ function makeFaceTex(type='noob'){
   const c=document.createElement('canvas');c.width=64;c.height=64;const ctx=c.getContext('2d');
   const bg=type==='red'?'#e03e3e':type==='blue'?'#3b7dd8':type==='knight'?'#444':type==='king'?'#f0d8c0':'#f5cd30';
   ctx.fillStyle=bg;ctx.fillRect(0,0,64,64);ctx.fillStyle='#111';
-  if(type==='king'){ctx.fillRect(18,22,7,9);ctx.fillRect(39,22,7,9);ctx.fillStyle='#eee';ctx.fillRect(16,40,32,18);ctx.fillStyle='#111';ctx.fillRect(24,42,16,4);}
-  else{ctx.fillRect(18,20,7,10);ctx.fillRect(39,20,7,10);ctx.lineWidth=4;ctx.strokeStyle='#111';ctx.beginPath();if(type==='red'||type==='knight'){ctx.moveTo(18,44);ctx.lineTo(46,44);}else ctx.arc(32,36,13,0.15*Math.PI,0.85*Math.PI);ctx.stroke();}
+  if(type==='king'){
+    ctx.fillRect(18,22,7,9);ctx.fillRect(39,22,7,9);ctx.fillStyle='#eee';ctx.fillRect(16,40,32,18);ctx.fillStyle='#111';ctx.fillRect(24,42,16,4);
+  } else {
+    ctx.fillRect(18,20,7,10);ctx.fillRect(39,20,7,10);ctx.lineWidth=4;ctx.strokeStyle='#111';ctx.beginPath();
+    if(type==='red'||type==='knight'){ctx.moveTo(18,44);ctx.lineTo(46,44);}else ctx.arc(32,36,13,0.15*Math.PI,0.85*Math.PI);ctx.stroke();
+  }
   const t=new THREE.CanvasTexture(c);t.magFilter=THREE.NearestFilter;return t;
 }
 (function drawPreview(){
@@ -547,7 +548,7 @@ function addItem(id,name,desc,hp,sp){const f=G.items.find(i=>i.id===id);if(f)f.q
 function unlockCard(id){const c=G.cards.find(x=>x.id===id);if(c&&!c.owned){c.owned=true;if(getUsedBP()+c.bp<=G.bp)c.equipped=true;}recalcStats();}
 function recalcStats(){G.maxHp=10+G.lvlUpHp*5+(hasCard('hp_plus')?5:0);if(G.hp>G.maxHp)G.hp=G.maxHp;updateHUD();}
 
-// ================= SCENE & PREFAB BUILDERS =================
+// ================= SCENE & OBJECTS =================
 const scene=new THREE.Scene(), camera=new THREE.PerspectiveCamera(46,innerWidth/innerHeight,0.1,300);
 const renderer=new THREE.WebGLRenderer({antialias:true}); renderer.setSize(innerWidth,innerHeight); renderer.shadowMap.enabled=true;
 document.body.appendChild(renderer.domElement);
@@ -575,60 +576,48 @@ function spawnCallout(txt,worldPos,color='#ffe047'){
   document.getElementById('fx-layer').appendChild(d); setTimeout(()=>d.remove(),900);
 }
 
-// 3D Props Builders (Exact Video Landmarks!)
-function addDoorPortalMesh(o) {
-  const g = new THREE.Group();
-  const frameCol = o.style==='castle'?'#343a40':o.style==='cave'?'#111':'#e9ecef';
-  const frame = new THREE.Mesh(new THREE.BoxGeometry(o.w+0.35, o.h+0.25, o.d+0.35), new THREE.MeshLambertMaterial({color:frameCol}));
-  frame.position.y = (o.h+0.25)/2;
-  const leaf = new THREE.Mesh(new THREE.BoxGeometry(o.w, o.h, o.d), new THREE.MeshLambertMaterial({map:makeDoorTex(o.style||'wood')}));
-  leaf.position.y = o.h/2;
-  g.add(frame, leaf); g.position.set(o.x, o.y, o.z);
-  zoneGroup.add(g);
+function addDoorPortalMesh(o){
+  const g=new THREE.Group();
+  const frameCol=o.style==='castle'?'#343a40':o.style==='cave'?'#111':'#e9ecef';
+  const frame=new THREE.Mesh(new THREE.BoxGeometry(o.w+0.35,o.h+0.25,o.d+0.35),new THREE.MeshLambertMaterial({color:frameCol}));
+  frame.position.y=(o.h+0.25)/2;
+  const leaf=new THREE.Mesh(new THREE.BoxGeometry(o.w,o.h,o.d),new THREE.MeshLambertMaterial({map:makeDoorTex(o.style||'wood')}));
+  leaf.position.y=o.h/2;
+  g.add(frame,leaf);g.position.set(o.x,o.y,o.z);zoneGroup.add(g);
 }
-function addBuildingMesh(o) {
-  const g = new THREE.Group();
-  const body = new THREE.Mesh(new THREE.BoxGeometry(o.w, o.h, o.d), makeMat(o.tex||'brick', o.col, o.w, o.h));
-  body.position.y = o.h/2; body.castShadow=true; body.receiveShadow=true; g.add(body);
-  // Roof trim or pitched roof
-  if (o.roofCol) {
-    const roof = new THREE.Mesh(new THREE.BoxGeometry(o.w+0.6, 0.7, o.d+0.6), makeMat('stud', o.roofCol, o.w, o.d));
-    roof.position.y = o.h + 0.35; roof.castShadow=true; g.add(roof);
+function addBuildingMesh(o){
+  const g=new THREE.Group();
+  const body=new THREE.Mesh(new THREE.BoxGeometry(o.w,o.h,o.d),makeMat(o.tex||'brick',o.col,o.w,o.h));
+  body.position.y=o.h/2;body.castShadow=true;body.receiveShadow=true;g.add(body);
+  if(o.roofCol){
+    const roof=new THREE.Mesh(new THREE.BoxGeometry(o.w+0.6,0.7,o.d+0.6),makeMat('stud',o.roofCol,o.w,o.d));
+    roof.position.y=o.h+0.35;roof.castShadow=true;g.add(roof);
   }
-  // Windows on front face (+Z)
-  if (!o.noWin) {
-    const winCol = o.glowWin ? '#ffe066' : '#5ca4e6';
-    const wCount = o.w>=7 ? 2 : 1;
-    for (let i=0;i<wCount;i++) {
-      const wx = wCount===1 ? 0 : (i===0 ? -o.w*0.24 : o.w*0.24);
-      const wm = new THREE.Mesh(new THREE.BoxGeometry(1.6, 1.6, 0.15), makeMat('glass', winCol, 2, 2));
-      wm.position.set(wx, o.h*0.55, o.d/2 + 0.05);
-      g.add(wm);
+  if(!o.noWin){
+    const winCol=o.glowWin?'#ffe066':'#5ca4e6';const wCount=o.w>=7?2:1;
+    for(let i=0;i<wCount;i++){
+      const wx=wCount===1?0:(i===0?-o.w*0.24:o.w*0.24);
+      const wm=new THREE.Mesh(new THREE.BoxGeometry(1.6,1.6,0.15),makeMat('glass',winCol,2,2));
+      wm.position.set(wx,o.h*0.55,o.d/2+0.05);g.add(wm);
     }
   }
-  // Front decorative door if requested
-  if (o.frontDoor) {
-    const dm = new THREE.Mesh(new THREE.BoxGeometry(1.5, 2.6, 0.15), new THREE.MeshLambertMaterial({map:makeDoorTex(o.frontDoor)}));
-    dm.position.set(0, 1.3, o.d/2 + 0.06); g.add(dm);
+  if(o.frontDoor){
+    const dm=new THREE.Mesh(new THREE.BoxGeometry(1.5,2.6,0.15),new THREE.MeshLambertMaterial({map:makeDoorTex(o.frontDoor)}));
+    dm.position.set(0,1.3,o.d/2+0.06);g.add(dm);
   }
-  g.position.set(o.x, o.y, o.z);
-  zoneGroup.add(g);
+  g.position.set(o.x,o.y,o.z);zoneGroup.add(g);
 }
-function addDecorProp(d) {
-  const g = new THREE.Group();
-  if (d.kind==='spawnpad') {
-    const m=new THREE.Mesh(new THREE.BoxGeometry(2.2,0.12,2.2),new THREE.MeshLambertMaterial({map:makeSpawnPadTex()}));
-    m.position.y=0.06; g.add(m);
-  } else if (d.kind==='fishrug') {
-    const m=new THREE.Mesh(new THREE.BoxGeometry(8,0.06,4),new THREE.MeshLambertMaterial({map:makeFishRugTex()}));
-    m.position.y=0.03; g.add(m);
-  } else if (d.kind==='robloxrug') {
-    const m=new THREE.Mesh(new THREE.BoxGeometry(7,0.06,3.5),new THREE.MeshLambertMaterial({map:makeRobloxRugTex()}));
-    m.position.y=0.03; g.add(m);
-  } else if (d.kind==='tvscreen') {
-    const m=new THREE.Mesh(new THREE.BoxGeometry(4.4,2.3,0.15),new THREE.MeshBasicMaterial({map:makeTVNewsTex()}));
-    m.position.y=2.3; g.add(m);
-  } else if (d.kind==='snowman') {
+function addDecorProp(d){
+  const g=new THREE.Group();
+  if(d.kind==='spawnpad'){
+    const m=new THREE.Mesh(new THREE.BoxGeometry(2.2,0.12,2.2),new THREE.MeshLambertMaterial({map:makeSpawnPadTex()}));m.position.y=0.06;g.add(m);
+  } else if(d.kind==='fishrug'){
+    const m=new THREE.Mesh(new THREE.BoxGeometry(8,0.06,4),new THREE.MeshLambertMaterial({map:makeFishRugTex()}));m.position.y=0.03;g.add(m);
+  } else if(d.kind==='robloxrug'){
+    const m=new THREE.Mesh(new THREE.BoxGeometry(7,0.06,3.5),new THREE.MeshLambertMaterial({map:makeRobloxRugTex()}));m.position.y=0.03;g.add(m);
+  } else if(d.kind==='tvscreen'){
+    const m=new THREE.Mesh(new THREE.BoxGeometry(4.4,2.3,0.15),new THREE.MeshBasicMaterial({map:makeTVNewsTex()}));m.position.y=2.3;g.add(m);
+  } else if(d.kind==='snowman'){
     const s1=new THREE.Mesh(new THREE.SphereGeometry(0.95,10,8),new THREE.MeshLambertMaterial({color:'#fff'}));s1.position.y=0.85;
     const s2=new THREE.Mesh(new THREE.SphereGeometry(0.68,10,8),new THREE.MeshLambertMaterial({color:'#fff'}));s2.position.y=2.1;
     const e1=new THREE.Mesh(new THREE.BoxGeometry(0.14,0.18,0.14),new THREE.MeshBasicMaterial({color:'#111'}));e1.position.set(-0.22,2.22,0.62);
@@ -636,25 +625,23 @@ function addDecorProp(d) {
     const arm1=new THREE.Mesh(new THREE.BoxGeometry(1.4,0.1,0.1),new THREE.MeshLambertMaterial({color:'#6f4e37'}));arm1.position.set(-1.1,1.3,0);arm1.rotation.z=-0.3;
     const arm2=arm1.clone();arm2.position.x=1.1;arm2.rotation.z=0.3;
     g.add(s1,s2,e1,e2,arm1,arm2);
-  } else if (d.kind==='chest') {
+  } else if(d.kind==='chest'){
     const b=new THREE.Mesh(new THREE.BoxGeometry(1.6,1.1,1.1),makeMat('woodplank','#8b5a2b',2,2));b.position.y=0.55;
-    const band=new THREE.Mesh(new THREE.BoxGeometry(1.65,0.2,1.15),new THREE.MeshLambertMaterial({color:'#ffd84d'}));band.position.y=0.85;
-    g.add(b,band);
-  } else if (d.kind==='candelabra') {
+    const band=new THREE.Mesh(new THREE.BoxGeometry(1.65,0.2,1.15),new THREE.MeshLambertMaterial({color:'#ffd84d'}));band.position.y=0.85;g.add(b,band);
+  } else if(d.kind==='candelabra'){
     const st=new THREE.Mesh(new THREE.BoxGeometry(0.25,2.2,0.25),new THREE.MeshLambertMaterial({color:'#ffd84d'}));st.position.y=1.1;
     const arm=new THREE.Mesh(new THREE.BoxGeometry(1.4,0.2,0.2),new THREE.MeshLambertMaterial({color:'#ffd84d'}));arm.position.y=2.0;
     [-0.55,0,0.55].forEach(cx=>{const fl=new THREE.Mesh(new THREE.BoxGeometry(0.18,0.32,0.18),new THREE.MeshBasicMaterial({color:'#ffaa00'}));fl.position.set(cx,2.35,0);g.add(fl);});
     g.add(st,arm);
-  } else if (d.kind==='icespike') {
-    const sp=new THREE.Mesh(new THREE.ConeGeometry(0.75,2.6,5),new THREE.MeshLambertMaterial({color:'#a8dadc',transparent:true,opacity:0.88}));
-    sp.position.y=1.3; g.add(sp);
-  } else if (d.kind==='chain') {
+  } else if(d.kind==='icespike'){
+    const sp=new THREE.Mesh(new THREE.ConeGeometry(0.75,2.6,5),new THREE.MeshLambertMaterial({color:'#a8dadc',transparent:true,opacity:0.88}));sp.position.y=1.3;g.add(sp);
+  } else if(d.kind==='chain'){
     for(let cy=2;cy<9;cy+=0.9){const ln=new THREE.Mesh(new THREE.BoxGeometry(0.28,0.55,0.28),new THREE.MeshLambertMaterial({color:'#212529'}));ln.position.y=cy;g.add(ln);}
   }
-  g.position.set(d.x,d.y||0,d.z); zoneGroup.add(g);
+  g.position.set(d.x,d.y||0,d.z);zoneGroup.add(g);
 }
 
-// ================= ARTICULATED R6 & MODELS =================
+// ================= R6 & UPGRADED PENGUIN MODELS =================
 function buildR6(opts={}){
   const root=new THREE.Group(), bodyPivot=new THREE.Group(); root.add(bodyPivot);
   const cHead=opts.head||'#f5cd30', cTorso=opts.torso||'#0d69ac', cArm=opts.arm||'#f5cd30', cLeg=opts.leg||'#4b974b';
@@ -675,14 +662,52 @@ function buildR6(opts={}){
   else if(opts.hat==='helmet'){const hl=new THREE.Mesh(new THREE.BoxGeometry(0.88,0.45,0.88),new THREE.MeshLambertMaterial({color:'#adb5bd'}));hl.position.set(0,2.75,0);bodyPivot.add(hl);}
   root.userData={bodyPivot,legL,legR,armL,armR,head,swordVis:sw,handBall}; if(opts.scale)root.scale.setScalar(opts.scale); return root;
 }
-function buildPenguin(color='#2450a6',scale=1){
-  const g=new THREE.Group();
-  const b=new THREE.Mesh(new THREE.SphereGeometry(0.6,12,10),new THREE.MeshLambertMaterial({color}));b.scale.set(1,1.25,0.95);b.position.y=0.75;b.castShadow=true;
-  const bl=new THREE.Mesh(new THREE.SphereGeometry(0.45,10,8),new THREE.MeshLambertMaterial({color:'#eef'}));bl.position.set(0,0.7,0.25);
-  const bk=new THREE.Mesh(new THREE.ConeGeometry(0.18,0.35,6),new THREE.MeshLambertMaterial({color:'#ff9900'}));bk.rotation.x=Math.PI/2;bk.position.set(0,1.0,0.62);
-  const gl=new THREE.Mesh(new THREE.BoxGeometry(0.65,0.18,0.15),new THREE.MeshLambertMaterial({color:'#111'}));gl.position.set(0,1.15,0.5);
-  g.add(b,bl,bk,gl);g.scale.setScalar(scale);return g;
+
+// Brand New Expressive Penguin (With Animated Flippers & Feet!)
+function buildPenguin(color='#2450a6',scale=1,isOld=false){
+  const root=new THREE.Group(); const bodyPivot=new THREE.Group(); root.add(bodyPivot);
+  // Chubby body
+  const body=new THREE.Mesh(new THREE.BoxGeometry(1.05,1.2,0.95),new THREE.MeshLambertMaterial({color}));
+  body.position.y=0.9; body.castShadow=true; bodyPivot.add(body);
+  // White belly plate
+  const belly=new THREE.Mesh(new THREE.BoxGeometry(0.75,0.88,0.12),new THREE.MeshLambertMaterial({color:'#ffffff'}));
+  belly.position.set(0,0.85,0.5); bodyPivot.add(belly);
+  // Beak
+  const beak=new THREE.Mesh(new THREE.BoxGeometry(0.38,0.18,0.45),new THREE.MeshLambertMaterial({color:'#ff9f1c'}));
+  beak.position.set(0,1.15,0.6); bodyPivot.add(beak);
+
+  // Flippers (Left & Right with Joint Pivot!)
+  function makeFlipper(px){
+    const piv=new THREE.Group(); piv.position.set(px,1.3,0);
+    const m=new THREE.Mesh(new THREE.BoxGeometry(0.18,0.75,0.42),new THREE.MeshLambertMaterial({color}));
+    m.position.y=-0.35; m.castShadow=true; piv.add(m); bodyPivot.add(piv); return piv;
+  }
+  const flipperL=makeFlipper(-0.62), flipperR=makeFlipper(0.62);
+
+  // Feet
+  function makeFoot(px){
+    const piv=new THREE.Group(); piv.position.set(px,0.22,0.1);
+    const m=new THREE.Mesh(new THREE.BoxGeometry(0.38,0.15,0.55),new THREE.MeshLambertMaterial({color:'#ff9f1c'}));
+    m.position.z=0.15; m.castShadow=true; piv.add(m); bodyPivot.add(piv); return piv;
+  }
+  const footL=makeFoot(-0.32), footR=makeFoot(0.32);
+
+  // Glasses / Sunglasses
+  if(isOld){
+    const gl=new THREE.Mesh(new THREE.BoxGeometry(0.75,0.18,0.12),new THREE.MeshLambertMaterial({color:'#d4af37'}));
+    gl.position.set(0,1.35,0.52); bodyPivot.add(gl);
+    const cane=new THREE.Mesh(new THREE.BoxGeometry(0.12,1.3,0.12),new THREE.MeshLambertMaterial({color:'#5c3a21'}));
+    cane.position.set(0.75,0.65,0.3); bodyPivot.add(cane);
+  } else {
+    const shades=new THREE.Mesh(new THREE.BoxGeometry(0.78,0.22,0.14),new THREE.MeshLambertMaterial({color:'#111111'}));
+    shades.position.set(0,1.32,0.52); bodyPivot.add(shades);
+  }
+
+  root.userData={bodyPivot,flipperL,flipperR,footL,footR,isPenguin:true};
+  if(scale)root.scale.setScalar(scale);
+  return root;
 }
+
 function buildCritter(kind){
   const g=new THREE.Group(), piv=new THREE.Group(); g.add(piv);
   if(kind==='wolf'||kind==='bear'||kind==='cow'||kind==='goat'){
@@ -726,10 +751,12 @@ const playerMesh=buildR6({head:'#f5cd30',torso:'#0d69ac',arm:'#f5cd30',leg:'#4b9
 scene.add(playerMesh);
 const P={x:0,y:0,z:0,vx:0,vy:0,vz:0,onGround:false,rotY:0,dashCd:0,dashTimer:0,dashMax:0.28,invuln:0,swordAnim:0,throwAnim:0,safeX:0,safeY:0,safeZ:0,healCd:0};
 
-// ================= 18 DETAILED ZONES (EXACT TEXTURES & DOORS!) =================
+// ================= 18 MAPS WITH INDIVIDUAL MUSIC =================
 let colliders=[],interactables=[],portals=[],ladders=[],trampolines=[],healpads=[],levers=[],activeEnemies=[],activePickups=[],projectiles=[],currentZoneObj=null;
+let activeSpeakerMesh=null;
+
 const ZONES={
-  pre_hotel:{name:'[PRE] Modern Hotel Room',bg:'#1c1829',floorCol:'#a87e58',floorTex:'woodplank',bgm:'town',quest:'Tonton TV Berita lalu keluar lewat pintu kanan!',spawn:[-8,0,2],size:[28,18],
+  pre_hotel:{name:'[PRE] Modern Hotel Room',bg:'#1c1829',floorCol:'#a87e58',floorTex:'woodplank',bgm:'modern_hotel',quest:'Tonton TV Berita lalu keluar lewat pintu kanan!',spawn:[-8,0,2],size:[28,18],
     decor:[{kind:'tvscreen',x:-3,y:0,z:-7.1},{kind:'spawnpad',x:-10,y:0,z:2}],
     objs:[
       {type:'box',tex:'woodplank',x:-10,y:0,z:-5,w:4,h:1.4,d:2.6,col:'#c92a2a'},
@@ -739,7 +766,7 @@ const ZONES={
     ],
     npcs:[{name:'TV Berita (Innovation News)',x:-3,z:-5.8,model:'invisible',dlg:[{s:'Newscaster',t:'Selamat pagi! Hari ini ROBLOX VIP CONVENTION di Roblox HQ!'},{s:'Newscaster',t:'Cepat pergi ke pintu kanan menuju Bizville Plaza!'}]}]
   },
-  pre_bizville:{name:'[PRE] Central & East Bizville',bg:'#7ab6eb',floorCol:'#adb5bd',floorTex:'brick',bgm:'town',quest:'Jalan ke timur (kanan) melewati Playground menuju VIP Plaza!',spawn:[-18,0,2],size:[46,24],
+  pre_bizville:{name:'[PRE] Central & East Bizville',bg:'#7ab6eb',floorCol:'#adb5bd',floorTex:'brick',bgm:'modern_bizville',quest:'Jalan ke timur (kanan) melewati Playground menuju VIP Plaza!',spawn:[-18,0,2],size:[46,24],
     trees:[[-10,-10],[1,-10],[16,-10]], signs:[[-15,0,-3.5,'LIBRARY','#2b59c3'],[6,0,-3.5,'COFFEE','#3a5a40'],[19,0,-3,'ROBLOX HQ ->','#c92a2a']],
     objs:[
       {type:'building',tex:'brick',x:-15,y:0,z:-7,w:8,h:6,d:6,col:'#7a5448',roofCol:'#4a3228',frontDoor:'glass'},
@@ -750,11 +777,11 @@ const ZONES={
     ],
     npcs:[
       {name:'Marcus',x:-15,z:-2,model:'r6',opts:{torso:'#495057',leg:'#212529'},dlg:[{s:'Marcus',t:'Ayo ke VIP Convention di sebelah timur!'}]},
-      {name:'Harry & Mary',x:-2,z:3,model:'penguin',scale:0.75,dlg:[{s:'Harry',t:'Kakek kita (Elder Penguin) sudah duluan ke VIP Convention!'},{s:'Mary',t:'Jangan lupa mampir ke HQ di sebelah kanan!'}]},
+      {name:'Harry & Mary',x:-2,z:3,model:'penguin',scale:0.8,dlg:[{s:'Harry',t:'Kakek kita (Elder Penguin) sudah duluan ke VIP Convention!'},{s:'Mary',t:'Jangan lupa mampir ke HQ di sebelah kanan!'}]},
       {name:'Knights of Redcliff',x:12,z:-3,model:'r6',opts:{torso:'#b87333',hat:'helmet'},dlg:[{s:'Paladin',t:'Hari yang indah untuk mengobrol sebelum konvensi dimulai!'}]}
     ]
   },
-  pre_vip:{name:'[PRE] Outside Roblox HQ (VIP Plaza)',bg:'#74a9db',floorCol:'#e9ecef',floorTex:'brick',bgm:'town',quest:'Masuk ke pintu kaca Roblox HQ di kanan menuju Auditorium!',spawn:[-14,0,0],size:[36,22],
+  pre_vip:{name:'[PRE] Outside Roblox HQ (VIP Plaza)',bg:'#74a9db',floorCol:'#e9ecef',floorTex:'brick',bgm:'modern_bizville',quest:'Masuk ke pintu kaca Roblox HQ di kanan menuju Auditorium!',spawn:[-14,0,0],size:[36,22],
     trees:[[-10,-9],[6,-9]], signs:[[11,0,-5,'ROBLOX HQ','#1d4ed8']],
     objs:[
       {type:'box',tex:'brick',x:-4,y:0,z:-5,w:3.5,h:4,d:3.5,col:'#8d99ae'},
@@ -765,12 +792,12 @@ const ZONES={
     ],
     npcs:[{name:'Statue Plaque',x:-4,z:-2.5,model:'invisible',dlg:[{s:'Statue Plaque',t:'"Untuk menghormati hati sang penyelamat yang menjaga kedamaian Robloxia - 2011."'}]},{name:'Shedletsky Fan',x:4,z:-2,model:'r6',opts:{torso:'#ffd84d',leg:'#222'},dlg:[{s:'Fans',t:'Pintu VIP Convention ada di sebelah kanan!'}]}]
   },
-  pre_hq:{name:'[PRE] Auditorium VIP Convention',bg:'#2b1b17',floorCol:'#a67b5b',floorTex:'woodplank',bgm:'town',quest:'Jalan ke panggung dan bicara dengan David Baszucki!',spawn:[0,0,10],size:[26,28],
+  pre_hq:{name:'[PRE] Auditorium VIP Convention',bg:'#2b1b17',floorCol:'#a67b5b',floorTex:'woodplank',bgm:'vip_auditorium',quest:'Jalan ke panggung dan bicara dengan David Baszucki!',spawn:[0,0,10],size:[26,28],
     signs:[[0,1.4,-11,'V.I.P','#1d4ed8']],
     decor:[{kind:'spawnpad',x:0,y:0,z:10}],
     objs:[{type:'box',tex:'woodplank',x:0,y:0,z:-8,w:16,h:1.4,d:8,col:'#c29b61'},{type:'box',tex:'woodplank',x:-6,y:0,z:3,w:4,h:1.2,d:2,col:'#7a2e2e'},{type:'box',tex:'woodplank',x:6,y:0,z:3,w:4,h:1.2,d:2,col:'#7a2e2e'},{type:'box',tex:'woodplank',x:-6,y:0,z:7,w:4,h:1.2,d:2,col:'#7a2e2e'},{type:'box',tex:'woodplank',x:6,y:0,z:7,w:4,h:1.2,d:2,col:'#7a2e2e'},{type:'portal',style:'glass',x:0,y:0,z:12.8,w:3.0,h:3.6,d:1.6,to:'pre_vip',toSp:[13,0,0]}],
     npcs:[
-      {name:'Elder Penguin',x:3,z:2,model:'penguin',dlg:[{s:'Elder Penguin',t:'Ayo cepat dengarkan pidato Dave di atas panggung!'}]},
+      {name:'Elder Penguin',x:3,z:2,model:'penguin',isOld:true,dlg:[{s:'Elder Penguin',t:'Ayo cepat dengarkan pidato Dave di atas panggung!'}]},
       {name:'David Baszucki',x:0,y:1.4,z:-8,model:'r6',opts:{torso:'#1d4ed8',leg:'#222'},dlg:[
         {s:'David Baszucki',t:'Halo semua! Selamat datang di ROBLOX VIP CONVENTION!'},
         {s:'Mysterious Figure',t:'"Yeah, right." Kau mengambil segalanya dari komunitas kami! Builderman, ikut aku!!',dark:true},
@@ -782,18 +809,18 @@ const ZONES={
       }}
     ]
   },
-  pro_hotel:{name:'[PRO] Kamar Hotel (Tahun 2010)',bg:'#1c2b3a',floorCol:'#7b848c',floorTex:'stud',bgm:'town',quest:'Bicara dengan Tutorial Terry lalu jalan keluar pintu kanan!',spawn:[0,0,2],size:[26,18],
+  pro_hotel:{name:'[PRO] Kamar Hotel (Tahun 2010)',bg:'#1c2b3a',floorCol:'#7b848c',floorTex:'stud',bgm:'hotel_2010',quest:'Bicara dengan Tutorial Terry lalu jalan keluar pintu kanan!',spawn:[0,0,2],size:[26,18],
     decor:[{kind:'spawnpad',x:-7,y:0,z:0},{kind:'fishrug',x:2,y:0,z:0}],
     objs:[{type:'box',tex:'stud',x:-7,y:0,z:-4,w:4,h:1.4,d:2.6,col:'#d62828'},{type:'box',tex:'stud',x:6,y:0,z:-5,w:2.5,h:2.5,d:2.5,col:'#3a86ff'},{type:'portal',style:'wood',x:11.8,y:0,z:0,w:1.8,h:3.6,d:2.4,to:'pro_lobby',toSp:[-8,0,0]}],
     npcs:[{name:'Tutorial Terry',x:-3,z:-2,model:'penguin',dlg:[{s:'Tutorial Terry',t:'WOI BANGUN! KELUAR DARI KASURKU!!'},{s:'Tutorial Terry',t:'Ini tahun 2010 bruh! Turun ke lobi sana!'}]}]
   },
-  pro_lobby:{name:'[PRO] Lorong & Lobby Hotel (2010)',bg:'#1c2b3a',floorCol:'#9da5b0',floorTex:'stud',bgm:'town',quest:'Jalan keluar pintu Lobby di kanan menuju kota Bizville 2010!',spawn:[-8,0,0],size:[26,18],
+  pro_lobby:{name:'[PRO] Lorong & Lobby Hotel (2010)',bg:'#1c2b3a',floorCol:'#9da5b0',floorTex:'stud',bgm:'hotel_2010',quest:'Jalan keluar pintu Lobby di kanan menuju kota Bizville 2010!',spawn:[-8,0,0],size:[26,18],
     signs:[[0,0,-6,'ROBLOX HOTEL','#c92a2a']],
     decor:[{kind:'robloxrug',x:2,y:0,z:0}],
     objs:[{type:'box',tex:'woodplank',x:0,y:0,z:-5,w:8,h:1.8,d:2.5,col:'#8b5a2b'},{type:'box',tex:'stud',x:4,y:0,z:4,w:3,h:1,d:3,col:'#2b2d42'},{type:'portal',style:'wood',x:-11.8,y:0,z:0,w:1.6,h:3.6,d:2.4,to:'pro_hotel',toSp:[8.5,0,0]},{type:'portal',style:'glass',x:11.8,y:0,z:0,w:1.8,h:3.8,d:2.8,to:'pro_bizville',toSp:[-20,0,2]}],
     npcs:[{name:'Resepsionis Hotel',x:0,z:-3,model:'r6',opts:{torso:'#ffd84d',leg:'#222'},dlg:[{s:'Resepsionis',t:'Pintu keluar kota ada di sebelah kanan.'}]}]
   },
-  pro_bizville:{name:'[PRO] Bizville 2010',bg:'#5ca4e6',floorCol:'#4b974b',floorTex:'stud',bgm:'town',quest:'Jalan ke timur (kanan) melewati kota menuju Roblox HQ!',spawn:[-20,0,2],size:[48,24],
+  pro_bizville:{name:'[PRO] Bizville 2010',bg:'#5ca4e6',floorCol:'#4b974b',floorTex:'stud',bgm:'bizville_2010',quest:'Jalan ke timur (kanan) melewati kota menuju Roblox HQ!',spawn:[-20,0,2],size:[48,24],
     trees:[[-12,-10],[0,-10],[12,-10]], signs:[[-18,0,-4,'HOTEL','#495057'],[-6,0,-4,'LIBRARY','#2b59c3'],[6,0,-4,'ARCADE','#d90429'],[18,0,-4,'ROBLOX HQ ->','#c92a2a']],
     objs:[
       {type:'building',tex:'brick',x:-18,y:0,z:-8,w:8,h:6,d:6,col:'#555b6e',roofCol:'#333',frontDoor:'wood'},
@@ -809,39 +836,63 @@ const ZONES={
     enemies:[{id:'biz_1',name:'Nooblet',x:4,z:3,party:[{name:'Nooblet',hp:4,maxHp:4,atk:1,type:'nooblet'}],xp:4,tix:6}],
     pickups:[{id:'pk_biz1',x:-2,y:0.8,z:-2,kind:'tix',val:15},{id:'pk_biz2',x:10,y:1.6,z:7,kind:'item',val:{id:'cheezburger',name:'Cheezburger',desc:'Pulihkan 5 HP',hp:5,sp:0}}]
   },
-  pro_hq_in:{name:'[PRO] Dalam Roblox HQ (2 Lantai)',bg:'#8ecae6',floorCol:'#e9ecef',floorTex:'stud',bgm:'town',quest:'Naik ke lantai 2 Roblox HQ dan keluar lewat pintu balkon kanan!',spawn:[-13,0,0],size:[34,20],
-    signs:[[0,0,-7,'VSCode Dept','#1d4ed8']],
+  pro_hq_in:{name:'[PRO] Roblox HQ Multi-Story Interior',bg:'#8ecae6',floorCol:'#e9ecef',floorTex:'stud',bgm:'roblox_hq',quest:'Naik ke lantai 2 Roblox HQ dan keluar lewat pintu balkon kanan!',spawn:[-13,0,0],size:[36,22],
+    signs:[[-8,0,-7,'Lantai 1: Reception','#1d4ed8'],[8,3.0,-7,'Lantai 2: Senior Scripters','#1d4ed8']],
     objs:[
+      // Floor 1 Reception & Desks
       {type:'box',tex:'woodplank',x:-10,y:0,z:-6,w:5,h:1.5,d:2.5,col:'#8b5a2b'},
-      {type:'box',tex:'stud',x:-1,y:0,z:0,w:4,h:1.4,d:4,col:'#f8f9fa'},
-      {type:'box',tex:'stud',x:3,y:0,z:0,w:4,h:2.8,d:4,col:'#f8f9fa'},
-      {type:'box',tex:'stud',x:10,y:0,z:0,w:10,h:3.0,d:16,col:'#dee2e6'},
-      {type:'box',tex:'woodplank',x:6,y:3.0,z:5,w:2.2,h:1.4,d:2.2,col:'#8b5a2b'},
-      {type:'portal',style:'glass',x:-15.8,y:0,z:0,w:1.6,h:3.6,d:2.8,to:'pro_bizville',toSp:[19,0,2]},
-      {type:'portal',style:'wood',x:15.8,y:3.0,z:0,w:1.8,h:3.8,d:2.8,to:'pro_hq_roof',toSp:[-12,0,0]}
+      {type:'box',tex:'woodplank',x:-8,y:0,z:5,w:3,h:1.2,d:2.2,col:'#495057'},
+      // Grand Staircase to Floor 2
+      {type:'box',tex:'stud',x:-2,y:0,z:0,w:3.5,h:1.1,d:4,col:'#dee2e6'},
+      {type:'box',tex:'stud',x:1.5,y:0,z:0,w:3.5,h:2.2,d:4,col:'#dee2e6'},
+      {type:'box',tex:'stud',x:10,y:0,z:0,w:12,h:3.2,d:18,col:'#ced4da'}, // Floor 2 Mezzanine!
+      {type:'box',tex:'woodplank',x:8,y:3.2,z:-5,w:4,h:1.3,d:2.2,col:'#343a40'}, // Senior dev cubicle
+      {type:'portal',style:'glass',x:-16.8,y:0,z:0,w:1.6,h:3.6,d:2.8,to:'pro_bizville',toSp:[19,0,2]},
+      {type:'portal',style:'wood',x:16.8,y:3.2,z:0,w:1.8,h:3.8,d:2.8,to:'pro_hq_roof',toSp:[-12,0,0]}
     ],
-    npcs:[{name:'Secretary Susie',x:-10,z:-3,model:'r6',opts:{torso:'#3a86ff'},dlg:[{s:'Susie',t:'Manajemen ribut lagi di balkon lantai 2! Naik lewat tangga di tengah!'}]}],
-    enemies:[{id:'hq_1',name:'Nooblet',x:-5,z:4,party:[{name:'Nooblet',hp:4,maxHp:4,atk:1,type:'nooblet'}],xp:4,tix:6},{id:'hq_2',name:'Winged Nooblet',x:10,y:3,z:3,party:[{name:'Winged Nooblet',hp:5,maxHp:5,atk:2,type:'winged'},{name:'Nooblet',hp:4,maxHp:4,atk:1,type:'nooblet'}],xp:8,tix:10}],
-    pickups:[{id:'pk_hq1',x:6,y:3.8,z:-5,kind:'tix',val:20}]
+    npcs:[
+      {name:'Secretary Susie',x:-10,z:-3,model:'r6',opts:{torso:'#3a86ff'},dlg:[{s:'Susie',t:'Manajemen lagi rusuh di atas balkon lantai 2! Naik lewat tangga!'}]},
+      {name:'Sanjay (Senior Scripter)',x:8,y:3.2,z:-2.5,model:'r6',opts:{torso:'#ffd84d',leg:'#222'},dlg:[{s:'Sanjay',t:'Pintu balkon belakang ada di sebelah kanan lantai 2 ini!'}]}
+    ],
+    enemies:[
+      {id:'hq_1',name:'Nooblet',x:-5,z:4,party:[{name:'Nooblet',hp:4,maxHp:4,atk:1,type:'nooblet'}],xp:4,tix:6},
+      {id:'hq_2',name:'Winged Nooblet',x:10,y:3.2,z:3,party:[{name:'Winged Nooblet',hp:5,maxHp:5,atk:2,type:'winged'},{name:'Nooblet',hp:4,maxHp:4,atk:1,type:'nooblet'}],xp:8,tix:10}
+    ],
+    pickups:[{id:'pk_hq1',x:12,y:4.0,z:-5,kind:'tix',val:20}]
   },
-  pro_hq_roof:{name:'[PRO] Balkon Belakang HQ',bg:'#68b6f3',floorCol:'#adb5bd',floorTex:'stud',bgm:'town',quest:'Tolong Shedletsky, ambil Wooden Sword & tebas papan kayu!',spawn:[-12,0,0],size:[32,20],
+  pro_hq_roof:{name:'[PRO] Balkon Belakang HQ (Cutscene)',bg:'#68b6f3',floorCol:'#adb5bd',floorTex:'stud',bgm:'roblox_hq',quest:'Tolong Shedletsky yang dihajar Red & Blue Noob!',spawn:[-12,0,0],size:[32,20],
     objs:[{type:'plank',id:'plank_biz',x:11.5,y:0,z:0,w:1.2,h:3.4,d:4.5,col:'#8b5a2b'},{type:'portal',style:'wood',x:-14.8,y:0,z:0,w:1.6,h:3.6,d:2.8,to:'pro_hq_in',toSp:[12,3.2,0]},{type:'portal',style:'keepout',x:14.8,y:0,z:0,w:1.8,h:3.8,d:3.2,to:'pro_meadow',toSp:[-20,0,0],reqFlag:'hasSword'}],
-    npcs:[{name:'Shedletsky',x:3,z:0,model:'r6',opts:{torso:'#ffffff',leg:'#1d4ed8'},dlg:[{s:'Shedletsky',t:'Ughh... Red & Blue Noob menghajarku! Mereka mengincar pedang SFOTH!'},{s:'Red & Blue Noob',t:'WAHAHAHA! Rasakan kekuatan MERAH dan BIRU!!'}],onEnd:()=>{
-      if(!G.flags.shedletskySaved){
-        startBattle([{name:'Blue Noob',hp:5,maxHp:5,atk:2,type:'blue_noob'},{name:'Red Noob',hp:5,maxHp:5,atk:2,type:'red_noob'}],false,()=>{
-          G.flags.shedletskySaved=true;G.flags.hasSword=true;playerMesh.userData.swordVis.visible=true;updateHUD();
-          showDialogue([{s:'Red & Blue Noob',t:'Aduh!! Lapor ke Boss Noobador!!'},{s:'Shedletsky',t:'Ambil WOODEN SWORD ini! Tekan [F] untuk menebas papan kayu di kanan lalu lanjut ke Meadow!'}]);
-        });
-      } else showDialogue([{s:'Shedletsky',t:'Tebas papan kayu di kanan pakai [F]!'}]);
-    }}]
+    npcs:[
+      {name:'Red & Blue (Rusuh)',x:1,z:0,model:'invisible',dlg:[
+        {s:'Red Noob',t:'...AAAAAND STAY DOWN!! Take THAT, bucko!'},
+        {s:'Blue Noob',t:'Jeez RED... You really knocked him flat on his back...'},
+        {s:'Red Noob',t:'WAHAHAHA!! NOBODY can stop us! We are inseparable!!'},
+        {s:'Blue Noob',t:'...Um, Red? Turn around.'},
+        {s:'Red Noob',t:'Huh?! ...Yo, chump! Who do you think you are?!'},
+        {s:'Blue Noob',t:'You are just in time! Cause we are RED and BLUE! And we will crush you!'}
+      ],onEnd:()=>{
+        if(!G.flags.shedletskySaved){
+          startBattle([{name:'Blue Noob',hp:5,maxHp:5,atk:2,type:'blue_noob'},{name:'Red Noob',hp:5,maxHp:5,atk:2,type:'red_noob'}],false,()=>{
+            G.flags.shedletskySaved=true;G.flags.hasSword=true;playerMesh.userData.swordVis.visible=true;updateHUD();
+            showDialogue([
+              {s:'Red Noob',t:'*cough* This isn\'t over... We\'ll be back... YOU\'LL SEE!!'},
+              {s:'Blue Noob',t:'C\'mon RED!! We gotta tell the boss about this! Make a break for it!'},
+              {s:'Shedletsky',t:'Aaugghh... my head... someone\'s trying to find the Sword Fight on the Heights swords...'},
+              {s:'Shedletsky',t:'They took Builderman... T-take this WOODEN SWORD. Use it to break those planks in the right and go after them!!'}
+            ]);
+          });
+        }
+      }},
+      {name:'Shedletsky (Terkulai)',x:3,z:1.5,model:'r6',opts:{torso:'#ffffff',leg:'#1d4ed8'},dlg:[{s:'Shedletsky',t:'Gunakan [F] untuk menebas papan kayu KEEP OUT di sebelah kanan dan kejar mereka!'}]}
+    ]
   },
-  pro_meadow:{name:'[PRO] Bizville Meadow',bg:'#68b6f3',floorCol:'#4b974b',floorTex:'stud',bgm:'town',quest:'Jelajahi padang rumput & kalahkan Boss Noobador di depan gua!',spawn:[-20,0,0],size:[48,24],
+  pro_meadow:{name:'[PRO] Bizville Meadow',bg:'#68b6f3',floorCol:'#4b974b',floorTex:'stud',bgm:'meadow',quest:'Jelajahi padang rumput & kalahkan Boss Noobador di depan gua!',spawn:[-20,0,0],size:[48,24],
     trees:[[-16,-9],[-4,-10],[10,-10],[18,-9]], signs:[[-15,0,-4,'TO THE CAVES!','#2d7a36']],
     objs:[{type:'box',tex:'stud',x:-8,y:0,z:-4,w:7,h:1.6,d:5,col:'#388e3c'},{type:'box',tex:'stud',x:2,y:0,z:5,w:7,h:3.4,d:6,col:'#388e3c'},{type:'trampoline',x:-3,y:0,z:5,w:2.2,h:0.4,d:2.2,col:'#ff9f1c',power:17.5},{type:'portal',style:'wood',x:-22.8,y:0,z:0,w:1.6,h:3.6,d:2.8,to:'pro_hq_roof',toSp:[10,0,0]},{type:'portal',style:'cave',x:22.8,y:0,z:0,w:1.8,h:3.8,d:4.2,to:'ch1_caves',toSp:[-20,0,0],reqFlag:'noobadorDefeated'}],
     npcs:[
       {name:'Cow',x:-8,z:-4,y:1.6,model:'critter',kind:'cow',dlg:[{s:'Cow',t:'Moo! (Mowin the grass...)'}]},
       {name:'Goat',x:2,z:5,y:3.4,model:'critter',kind:'goat',dlg:[{s:'Goat',t:'Baaaa! Ambil kartu Linebounce di atas tebing ini ya!'}]},
-      {name:'Noobador',x:16,z:0,model:'r6',opts:{torso:'#e03e3e',leg:'#ffd84d',scale:1.25},dlg:[{s:'Noobador',t:'Berhenti di situ, bocah! Makan nih pukulan Noobador + Red & Blue!!'}],onEnd:()=>{
+      {name:'Noobador',x:16,z:0,model:'r6',opts:{torso:'#e03e3e',leg:'#ffd84d',scale:1.25},dlg:[{s:'Noobador',t:'Berhenti di situ, punk! Red dan Blue adalah anak buahku! Makan nih pukulan Noobador!!'}],onEnd:()=>{
         if(!G.flags.noobadorDefeated){
           startBattle([{name:'Red Noob',hp:4,maxHp:4,atk:2,type:'red_noob'},{name:'Blue Noob',hp:4,maxHp:4,atk:2,type:'blue_noob'},{name:'Noobador',hp:15,maxHp:15,atk:3,type:'noobador'}],false,()=>{
             G.flags.noobadorDefeated=true;unlockCard('power_stab');showDialogue([{s:'Tutorial Terry',t:'Mantap! Ini kartu [POWER STAB]! Masuk ke Gua di kanan menuju Chapter 1!'}]);
@@ -852,20 +903,20 @@ const ZONES={
     enemies:[{id:'mead_1',name:'Winged Nooblet',x:-12,z:3,party:[{name:'Winged Nooblet',hp:5,maxHp:5,atk:2,type:'winged'}],xp:6,tix:8},{id:'mead_2',name:'Sharp Nooblet',x:7,z:-3,party:[{name:'Sharp Nooblet',hp:5,maxHp:5,atk:2,type:'nooblet'},{name:'Nooblet',hp:4,maxHp:4,atk:1,type:'nooblet'}],xp:8,tix:10}],
     pickups:[{id:'pk_mead1',x:2,y:4.2,z:5,kind:'card',val:'linebounce'},{id:'pk_mead2',x:-8,y:2.4,z:-4,kind:'tix',val:25}]
   },
-  ch1_caves:{name:'[CH1] Green Caves',bg:'#232830',floorCol:'#707780',floorTex:'stud',bgm:'cave',quest:'Manjat tangga & lempar Ball [Q] ke kartu di tebing tinggi, lalu masuk Ice Caves!',spawn:[-20,0,0],size:[46,24],
+  ch1_caves:{name:'[CH1] Green Caves',bg:'#232830',floorCol:'#707780',floorTex:'stud',bgm:'caves',quest:'Manjat tangga & lempar Ball [Q] ke kartu di tebing tinggi, lalu masuk Ice Caves!',spawn:[-20,0,0],size:[46,24],
     objs:[{type:'box',tex:'stud',x:-7,y:0,z:-6,w:8,h:3.5,d:6,col:'#586069'},{type:'ladder',x:-3.2,y:0,z:-6,w:1.0,h:3.6,d:1.8,col:'#8b5a2b'},{type:'box',tex:'stud',x:6,y:0,z:5,w:8,h:4.2,d:6,col:'#586069'},{type:'portal',style:'cave',x:-21.8,y:0,z:0,w:1.6,h:3.6,d:3.6,to:'pro_meadow',toSp:[19,0,0]},{type:'portal',style:'cave',x:21.8,y:0,z:0,w:1.8,h:3.8,d:4.2,to:'ch1_icecaves',toSp:[-20,0,0]}],
     npcs:[{name:'Tutorial Terry',x:0,z:5,model:'penguin',dlg:[{s:'Tutorial Terry',t:'Gunakan [Q] lempar BALL untuk mengambil kartu [HP+] di atas tebing tinggi itu!'}]}],
     enemies:[{id:'cave_1',name:'Smugupine',x:-11,z:3,party:[{name:'Smugupine',hp:6,maxHp:6,atk:2,type:'smugupine'}],xp:8,tix:12},{id:'cave_2',name:'Ant Army',x:2,z:-3,party:[{name:'Ant Army',hp:5,maxHp:5,atk:2,type:'ant'},{name:'Ant Army',hp:5,maxHp:5,atk:2,type:'ant'}],xp:10,tix:15},{id:'cave_3',name:'Devious Rat',x:14,z:-2,party:[{name:'Devious Rat',hp:6,maxHp:6,atk:2,type:'nooblet'},{name:'Smugupine',hp:6,maxHp:6,atk:2,type:'smugupine'}],xp:12,tix:18}],
     pickups:[{id:'pk_cave1',x:6,y:5.0,z:5,kind:'card',val:'hp_plus'},{id:'pk_cave2',x:-7,y:4.3,z:-6,kind:'item',val:{id:'cheezburger',name:'Cheezburger',desc:'Pulihkan 5 HP',hp:5,sp:0}}]
   },
-  ch1_icecaves:{name:'[CH1] Ice Caves (Supreme Ant)',bg:'#354f69',floorCol:'#b8d4e8',floorTex:'stud',bgm:'cave',quest:'Ambil Fireball, pulih di Heal Pad, dan kalahkan SUPREME ANT!',spawn:[-20,0,0],size:[46,24],
+  ch1_icecaves:{name:'[CH1] Ice Caves (Supreme Ant)',bg:'#354f69',floorCol:'#b8d4e8',floorTex:'stud',bgm:'ice_caves',quest:'Ambil Fireball, pulih di Heal Pad, dan kalahkan SUPREME ANT!',spawn:[-20,0,0],size:[46,24],
     decor:[{kind:'icespike',x:-14,y:0,z:-8},{kind:'icespike',x:4,y:0,z:-8},{kind:'icespike',x:13,y:0,z:-7},{kind:'icespike',x:-4,y:0,z:8}],
     objs:[{type:'box',tex:'stud',x:-7,y:0,z:-6,w:8,h:3.6,d:6,col:'#7ea8c9'},{type:'ladder',x:-3.2,y:0,z:-6,w:1.0,h:3.7,d:1.8,col:'#8b5a2b'},{type:'healpad',x:9,y:0,z:-4,w:2.4,h:0.25,d:2.4,col:'#ff5e7e'},{type:'portal',style:'cave',x:-21.8,y:0,z:0,w:1.6,h:3.6,d:3.6,to:'ch1_caves',toSp:[18,0,0]},{type:'portal',style:'cave',x:21.8,y:0,z:0,w:1.8,h:3.8,d:4.2,to:'ch1_roadtown',toSp:[-20,0,0],reqFlag:'supremeAntDefeated'}],
     npcs:[{name:'Supreme Ant',x:16,z:0,model:'critter',kind:'supreme_ant',dlg:[{s:'Supreme Ant',t:'HUZZAH!! Tunduklah pada Kerajaan Semut atau hadapi capitanku!!'}],onEnd:()=>{if(!G.flags.supremeAntDefeated){startBattle([{name:'Ant Army',hp:4,maxHp:4,atk:2,type:'ant'},{name:'Supreme Ant',hp:18,maxHp:18,atk:3,type:'supreme_ant'}],false,()=>{G.flags.supremeAntDefeated=true;showDialogue([{s:'SISTEM',t:'Supreme Ant kalah! Jalan keluar ke Roadtown terbuka!'}]);},false,'#7ea8c9');}}}],
     enemies:[{id:'icav_1',name:'Ant Army',x:-11,z:3,party:[{name:'Ant Army',hp:5,maxHp:5,atk:2,type:'ant'},{name:'Ant Army',hp:5,maxHp:5,atk:2,type:'ant'}],xp:10,tix:14},{id:'icav_2',name:'Snory Bear',x:2,z:3,party:[{name:'Snory Bear',hp:8,maxHp:8,atk:3,type:'bear'}],xp:12,tix:16}],
     pickups:[{id:'pk_cave2',x:-7,y:4.4,z:-6,kind:'card',val:'fireball'}]
   },
-  ch1_roadtown:{name:'[CH1] Roadtown (Kota Salju)',bg:'#b8d0e8',floorCol:'#eef4f8',floorTex:'stud',bgm:'snow',snow:true,quest:'Belanja di Shop, istirahat di Inn, dan temui Mayor Monty untuk Adventurer ID!',spawn:[-20,0,0],size:[46,26],
+  ch1_roadtown:{name:'[CH1] Roadtown (Kota Salju)',bg:'#b8d0e8',floorCol:'#eef4f8',floorTex:'stud',bgm:'roadtown',snow:true,quest:'Belanja di Shop, istirahat di Inn, dan temui Mayor Monty untuk Adventurer ID!',spawn:[-20,0,0],size:[46,26],
     trees:[[-17,-10],[6,-10],[18,-10]], signs:[[-10,0,-4,'SHOP','#6f4e37'],[0,0,-4,'YE OLDE INN','#8b5a2b'],[11,0,-4,'TOWN HALL','#c49a6c']],
     decor:[{kind:'snowman',x:-14,y:0,z:5},{kind:'snowman',x:6,y:0,z:6}],
     objs:[
@@ -883,7 +934,7 @@ const ZONES={
     ],
     pickups:[{id:'pk_rt1',x:-5,y:0.8,z:7,kind:'tix',val:35}]
   },
-  ch1_mountain:{name:'[CH1] Blackrock Mountain (Lower)',bg:'#a5bdd4',floorCol:'#f1f5f9',floorTex:'stud',bgm:'snow',snow:true,quest:'Tebas Tuas dengan Sword [F] untuk menurunkan jembatan menuju Upper Peaks!',spawn:[-20,0,0],size:[46,24],
+  ch1_mountain:{name:'[CH1] Blackrock Mountain (Lower)',bg:'#a5bdd4',floorCol:'#f1f5f9',floorTex:'stud',bgm:'mountain',snow:true,quest:'Tebas Tuas dengan Sword [F] untuk menurunkan jembatan menuju Upper Peaks!',spawn:[-20,0,0],size:[46,24],
     trees:[[-16,-10],[0,-10],[15,-10]],
     decor:[{kind:'icespike',x:-14,y:0,z:-7},{kind:'icespike',x:13,y:0,z:-7}],
     objs:[
@@ -898,7 +949,7 @@ const ZONES={
     enemies:[{id:'mnt_1',name:'Hungry Wolf',x:-12,z:3,party:[{name:'Hungry Wolf',hp:6,maxHp:6,atk:3,type:'wolf'}],xp:8,tix:12},{id:'mnt_2',name:'Snory Bear',x:-2,z:4,party:[{name:'Snory Bear',hp:8,maxHp:8,atk:3,type:'bear'}],xp:10,tix:15},{id:'mnt_3',name:'Banished Knight',x:15,z:0,party:[{name:'Banished Knight',hp:12,maxHp:12,atk:3,type:'knight',def:1}],xp:16,tix:25}],
     pickups:[{id:'pk_mnt_sg',x:-8,y:3.6,z:-5,kind:'card',val:'safe_guard'}]
   },
-  ch1_peaks:{name:'[CH1] Blackrock Peaks & Ski Lift',bg:'#9cb8d4',floorCol:'#f8fafc',floorTex:'stud',bgm:'snow',snow:true,quest:'Ambil Dynamite di kanan atas, selamatkan Jim & ledakkan jalan menuju Castle!',spawn:[-20,0,0],size:[46,24],
+  ch1_peaks:{name:'[CH1] Blackrock Peaks & Ski Lift',bg:'#9cb8d4',floorCol:'#f8fafc',floorTex:'stud',bgm:'mountain',snow:true,quest:'Ambil Dynamite di kanan atas, selamatkan Jim & ledakkan jalan menuju Castle!',spawn:[-20,0,0],size:[46,24],
     trees:[[-18,-9],[-6,-10],[16,-10]], signs:[[0,0,-8,'ANNIHILATOR BOMBS','#2d7a36']],
     objs:[
       {type:'box',tex:'woodplank',x:-14,y:0,z:-7,w:5,h:2.5,d:5,col:'#d62828'},
@@ -914,7 +965,7 @@ const ZONES={
     enemies:[{id:'pk_1',name:'Cheeky Eagle',x:-9,z:3,party:[{name:'Cheeky Eagle',hp:6,maxHp:6,atk:3,type:'winged'}],xp:9,tix:12},{id:'pk_2',name:'Spiky Killbot',x:6,z:3,party:[{name:'Spiky Killbot',hp:9,maxHp:9,atk:3,type:'killbot',def:2}],xp:14,tix:20}],
     pickups:[{id:'pk_mnt_dyn',x:16,y:0.8,z:-7,kind:'tool_dynamite'},{id:'pk_cst_res',x:-14,y:3.2,z:-7,kind:'card',val:'resurrect'}]
   },
-  ch1_castle_dungeon:{name:'[CH1] Blackrock Castle Dungeon',bg:'#1c1d24',floorCol:'#595e66',floorTex:'brick',bgm:'cave',quest:'Buka Passcode Penjara [260], kalahkan Sentient Statue & pecahkan Kaca Jendela!',spawn:[-20,0,0],size:[46,26],
+  ch1_castle_dungeon:{name:'[CH1] Blackrock Castle Dungeon',bg:'#1c1d24',floorCol:'#595e66',floorTex:'brick',bgm:'castle_dungeon',quest:'Buka Passcode Penjara [260], kalahkan Sentient Statue & pecahkan Kaca Jendela!',spawn:[-20,0,0],size:[46,26],
     decor:[{kind:'candelabra',x:-10,y:0,z:-7},{kind:'candelabra',x:2,y:0,z:-7},{kind:'chain',x:-15,y:0,z:-10},{kind:'chain',x:8,y:0,z:-10}],
     objs:[
       {type:'box',tex:'brick',x:-5,y:0,z:-7,w:1.5,h:5,d:10,col:'#495057'},
@@ -932,7 +983,7 @@ const ZONES={
     enemies:[{id:'cst_1',name:'Loyal Knight',x:-11,z:-2,party:[{name:'Loyal Knight',hp:7,maxHp:7,atk:2,type:'knight',def:1}],xp:10,tix:15},{id:'cst_2',name:'Sentient Statue',x:6,z:0,party:[{name:'Sentient Statue',hp:16,maxHp:16,atk:3,type:'statue',def:1}],xp:24,tix:35}],
     pickups:[{id:'pk_dun_cure',x:2,y:0.8,z:-8,kind:'card',val:'cure'}]
   },
-  ch1_castle_hall:{name:'[CH1] Castle Kitchen & Treasure Room',bg:'#222530',floorCol:'#dee2e6',floorTex:'checker',bgm:'cave',quest:'Ambil Shrinking di puncak dapur, kecilkan badan [R→Q] & masuk pintu mini!',spawn:[-20,0,0],size:[46,26],
+  ch1_castle_hall:{name:'[CH1] Castle Kitchen & Treasure Room',bg:'#222530',floorCol:'#dee2e6',floorTex:'checker',bgm:'castle_dungeon',quest:'Ambil Shrinking di puncak dapur, kecilkan badan [R→Q] & masuk pintu mini!',spawn:[-20,0,0],size:[46,26],
     decor:[{kind:'chest',x:14,y:0,z:3},{kind:'chest',x:14,y:0,z:-3},{kind:'chest',x:17,y:0,z:5},{kind:'candelabra',x:11,y:0,z:0}],
     objs:[
       {type:'box',tex:'woodplank',x:-8,y:0,z:-7,w:7,h:2.2,d:6,col:'#2f3e46'},
@@ -947,7 +998,7 @@ const ZONES={
     enemies:[{id:'hall_1',name:'Royal Guards',x:-10,z:4,party:[{name:'Loyal Knight',hp:7,maxHp:7,atk:2,type:'knight',def:1},{name:'Crossbow Crony',hp:5,maxHp:5,atk:2,type:'winged'}],xp:14,tix:20}],
     pickups:[{id:'pk_cst_pie',x:12,y:0.8,z:-7,kind:'item',val:{id:'apple_pie',name:'Apple Pie',desc:'Pulihkan 10 HP',hp:10,sp:0}}]
   },
-  ch1_castle_throne:{name:'[CH1] Blackrock Ice Throne',bg:'#1b263b',floorCol:'#e0fbfc',floorTex:'stud',bgm:'snow',snow:true,quest:'Pulih di Heal Pad lalu kalahkan CRUEL KING untuk mengambil ICE DAGGER!',spawn:[-16,0,0],size:[40,22],
+  ch1_castle_throne:{name:'[CH1] Blackrock Ice Throne',bg:'#1b263b',floorCol:'#e0fbfc',floorTex:'stud',bgm:'castle_throne',snow:true,quest:'Pulih di Heal Pad lalu kalahkan CRUEL KING untuk mengambil ICE DAGGER!',spawn:[-16,0,0],size:[40,22],
     decor:[{kind:'icespike',x:4,y:0,z:-8},{kind:'icespike',x:4,y:0,z:8},{kind:'icespike',x:14,y:0,z:-8},{kind:'icespike',x:14,y:0,z:8},{kind:'candelabra',x:-2,y:0,z:-6},{kind:'candelabra',x:-2,y:0,z:6}],
     objs:[{type:'healpad',x:-8,y:0,z:0,w:2.6,h:0.25,d:2.6,col:'#ff5e7e'},{type:'box',tex:'stud',x:8,y:0,z:0,w:10,h:1.4,d:14,col:'#a8dadc'},{type:'box',tex:'stud',x:13,y:1.4,z:0,w:3,h:3.2,d:3.2,col:'#457b9d'},{type:'portal',style:'castle',x:-18.8,y:0,z:0,w:1.6,h:3.6,d:3.6,to:'ch1_castle_hall',toSp:[17,0,0]}],
     npcs:[{name:'Cruel King',x:10.5,y:1.4,z:0,model:'r6',opts:{torso:'#3b5266',arm:'#3b5266',leg:'#222',face:'king',hat:'crown',hasSwordVis:true,swordColor:'#7ec8f2'},dlg:[
@@ -966,7 +1017,7 @@ const ZONES={
 };
 
 // ================= ZONE BUILDER =================
-function clearZone(){while(zoneGroup.children.length)zoneGroup.remove(zoneGroup.children[0]);colliders=[];interactables=[];portals=[];ladders=[];trampolines=[];healpads=[];levers=[];activeEnemies=[];activePickups=[];snowParticles=[];}
+function clearZone(){while(zoneGroup.children.length)zoneGroup.remove(zoneGroup.children[0]);colliders=[];interactables=[];portals=[];ladders=[];trampolines=[];healpads=[];levers=[];activeEnemies=[];activePickups=[];snowParticles=[];activeSpeakerMesh=null;}
 function addBoxMesh(x,y,z,w,h,d,col,texStyle='stud'){
   const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),makeMat(texStyle,col,w,d));
   m.position.set(x,y+h/2,z);m.castShadow=true;m.receiveShadow=true;zoneGroup.add(m);return m;
@@ -994,9 +1045,9 @@ function loadZone(zoneId,spOverride){
     if(o.type==='tinydoor')interactables.push({x:o.x,y:o.y,z:o.z,label:'Pintu Mini',onInteract:()=>{if(!G.isShrunk)showDialogue([{s:'Pintu Mini',t:'Gunakan alat [SHRINKING] (R lalu Q) untuk mengecil!'}]);else{P.x=6.5;P.z=11.2;sfx.blip();}}});
   });
   (Z.npcs||[]).forEach(n=>{
-    const mesh=n.model==='penguin'?buildPenguin('#2450a6',n.scale||1):n.model==='r6'?buildR6(n.opts):n.model==='critter'?buildCritter(n.kind):new THREE.Group();
+    const mesh=n.model==='penguin'?buildPenguin('#2450a6',n.scale||1,n.isOld):n.model==='r6'?buildR6(n.opts):n.model==='critter'?buildCritter(n.kind):new THREE.Group();
     mesh.position.set(n.x,n.y||0,n.z);zoneGroup.add(mesh);
-    interactables.push({x:n.x,y:n.y||0,z:n.z,label:n.name,mesh,onInteract:()=>{showDialogue(n.dlg.map(d=>({...d,t:typeof d.t==='function'?d.t():d.t})),n.onEnd,n.choices);}});
+    interactables.push({x:n.x,y:n.y||0,z:n.z,label:n.name,mesh,onInteract:()=>{showDialogue(n.dlg.map(d=>({...d,t:typeof d.t==='function'?d.t():d.t})),n.onEnd,n.choices,mesh);}});
   });
   (Z.enemies||[]).forEach(e=>{
     if(G.defeatedEnemies[e.id])return;
@@ -1064,16 +1115,45 @@ function placeDynamite(){
   for(let i=colliders.length-1;i>=0;i--){const c=colliders[i];if(c.type==='crack'&&Math.hypot(c.x-P.x,c.z-P.z)<4.8){G.brokenBlocks[c.id]=true;spawnBurst(c.x,1.5,c.z,'#c94c4c',20,9);zoneGroup.remove(c.mesh);colliders.splice(i,1);}}
 }
 
-// ================= DIALOGUE =================
+// ================= DIALOGUE & CINEMATIC CAM =================
 let dlgQueue=[],dlgIdx=0,dlgOnEnd=null,dlgChoices=null,typingTimer=null,isTyping=false;
-function showDialogue(lines,onEnd=null,choices=null){mode='dialogue';dlgQueue=lines;dlgIdx=0;dlgOnEnd=onEnd;dlgChoices=choices;document.getElementById('dialogue-wrap').style.display='block';document.getElementById('interact-prompt').style.display='none';renderDialogueLine();}
+function showDialogue(lines,onEnd=null,choices=null,speakerMesh=null){
+  mode='dialogue';dlgQueue=lines;dlgIdx=0;dlgOnEnd=onEnd;dlgChoices=choices;activeSpeakerMesh=speakerMesh;
+  document.getElementById('dialogue-wrap').style.display='block';document.getElementById('interact-prompt').style.display='none';renderDialogueLine();
+}
 function renderDialogueLine(){
   const line=dlgQueue[dlgIdx];document.getElementById('dialogue-box').className=line.dark?'dark-dlg':'';document.getElementById('dialogue-speaker').textContent=line.s;
   document.getElementById('dialogue-choices').innerHTML='';const el=document.getElementById('dialogue-text');el.textContent='';clearInterval(typingTimer);isTyping=true;let i=0;
-  typingTimer=setInterval(()=>{if(i<line.t.length){el.textContent+=line.t[i++];if(i%2===0)sfx.blip();}else{clearInterval(typingTimer);isTyping=false;if(dlgIdx===dlgQueue.length-1&&dlgChoices)showChoices();}},16);
+  typingTimer=setInterval(()=>{
+    if(i<line.t.length){
+      el.textContent+=line.t[i++];
+      if(i%2===0)speechBlip(line.s);
+      // Animated mouth / body bounce during dialogue!
+      if(activeSpeakerMesh&&activeSpeakerMesh.userData.bodyPivot){
+        activeSpeakerMesh.userData.bodyPivot.position.y = (activeSpeakerMesh.userData.isPenguin?0:0) + Math.sin(i*0.8)*0.08;
+        if(activeSpeakerMesh.userData.flipperL){
+          activeSpeakerMesh.userData.flipperL.rotation.z=Math.sin(i*0.8)*0.4;
+          activeSpeakerMesh.userData.flipperR.rotation.z=-Math.sin(i*0.8)*0.4;
+        }
+      }
+    } else {
+      clearInterval(typingTimer);isTyping=false;
+      if(activeSpeakerMesh&&activeSpeakerMesh.userData.bodyPivot)activeSpeakerMesh.userData.bodyPivot.position.y=0;
+      if(dlgIdx===dlgQueue.length-1&&dlgChoices)showChoices();
+    }
+  },16);
 }
 function showChoices(){const w=document.getElementById('dialogue-choices');w.innerHTML='';dlgChoices.forEach(ch=>{const b=document.createElement('button');b.className='bt-btn choice-btn';b.textContent=ch.label;b.onclick=()=>{document.getElementById('dialogue-wrap').style.display='none';mode='overworld';ch.fn();};w.appendChild(b);});}
-function advanceDialogue(){if(isTyping){clearInterval(typingTimer);isTyping=false;document.getElementById('dialogue-text').textContent=dlgQueue[dlgIdx].t;if(dlgIdx===dlgQueue.length-1&&dlgChoices)showChoices();return;}if(dlgIdx===dlgQueue.length-1&&dlgChoices)return;dlgIdx++;if(dlgIdx<dlgQueue.length)renderDialogueLine();else{document.getElementById('dialogue-wrap').style.display='none';mode='overworld';if(dlgOnEnd)dlgOnEnd();}}
+function advanceDialogue(){
+  if(isTyping){
+    clearInterval(typingTimer);isTyping=false;document.getElementById('dialogue-text').textContent=dlgQueue[dlgIdx].t;
+    if(activeSpeakerMesh&&activeSpeakerMesh.userData.bodyPivot)activeSpeakerMesh.userData.bodyPivot.position.y=0;
+    if(dlgIdx===dlgQueue.length-1&&dlgChoices)showChoices();return;
+  }
+  if(dlgIdx===dlgQueue.length-1&&dlgChoices)return;
+  dlgIdx++;if(dlgIdx<dlgQueue.length)renderDialogueLine();
+  else{document.getElementById('dialogue-wrap').style.display='none';mode='overworld';activeSpeakerMesh=null;if(dlgOnEnd)dlgOnEnd();}
+}
 document.getElementById('dialogue-box').addEventListener('click',e=>{if(!e.target.classList.contains('choice-btn'))advanceDialogue();});
 
 // ================= BATTLE ENGINE =================
@@ -1096,7 +1176,7 @@ function startBattle(enemies,struckFirst,onWin,withPenguin=false,wipeCol='#5b3a8
     const pMesh=buildR6({head:'#f5cd30',torso:'#0d69ac',arm:'#f5cd30',leg:'#4b974b',noobLogo:true,hasSwordVis:G.flags.hasSword});
     pMesh.position.set(-4.5,0,0);pMesh.rotation.y=Math.PI/2;battleGroup.add(pMesh);
     let allyMesh=null;
-    if(withPenguin){allyMesh=buildPenguin();allyMesh.position.set(-6.5,0,-1.1);allyMesh.rotation.y=Math.PI/2;battleGroup.add(allyMesh);}
+    if(withPenguin){allyMesh=buildPenguin('#2450a6',1,true);allyMesh.position.set(-6.5,0,-1.1);allyMesh.rotation.y=Math.PI/2;battleGroup.add(allyMesh);}
     enemies.forEach((en,idx)=>{
       let m;
       if(en.type==='nooblet'||en.type==='winged')m=buildR6({torso:'#2e8b57',leg:'#222',scale:0.9});
@@ -1286,12 +1366,13 @@ function startGame(loadSave){
   mode='overworld';loadZone(G.zone);
 }
 
-// ================= MAIN LOOP =================
+// ================= MAIN ANIMATION & CINEMATIC CAMERA LOOP =================
 let lastT=performance.now();
 function animate(now){
   requestAnimationFrame(animate);
   const dt=Math.min(0.05,(now-lastT)/1000); lastT=now;
 
+  // Particle updates
   for(let i=fxParticles.length-1;i>=0;i--){
     const f=fxParticles[i];f.life-=dt;
     if(f.isArc){f.mesh.scale.setScalar(1+(1-f.life/f.maxLife)*0.65);f.mesh.material.opacity=Math.max(0,f.life/f.maxLife);}
@@ -1301,13 +1382,32 @@ function animate(now){
   if(zoneGroup.visible&&snowParticles.length){for(const s of snowParticles){s.position.y-=dt*2.5;s.position.x+=Math.sin(now*0.002+s.position.z)*dt*0.6;if(s.position.y<0)s.position.y=14;}}
   if(currentZoneObj&&currentZoneObj._daggerMesh){currentZoneObj._daggerMesh.rotation.y+=dt*2.2;currentZoneObj._daggerMesh.position.y=4.8+Math.sin(now*0.004)*0.3;}
 
-  if(mode==='overworld'){
+  // Penguin Idle / Waddling Animation
+  zoneGroup.traverse(child=>{
+    if(child.userData&&child.userData.isPenguin){
+      const pu=child.userData;
+      if(child.userData.moving){
+        const sw=Math.sin(now*0.016)*0.45;
+        pu.bodyPivot.rotation.z=sw*0.25;
+        pu.flipperL.rotation.z=sw; pu.flipperR.rotation.z=-sw;
+        pu.footL.rotation.x=-sw*0.5; pu.footR.rotation.x=sw*0.5;
+      } else {
+        pu.bodyPivot.rotation.z=Math.sin(now*0.003)*0.04;
+        pu.flipperL.rotation.z=Math.sin(now*0.004)*0.1;
+        pu.flipperR.rotation.z=-Math.sin(now*0.004)*0.1;
+      }
+    }
+  });
+
+  if(mode==='overworld'||mode==='dialogue'){
     if(P.dashCd>0){P.dashCd=Math.max(0,P.dashCd-dt);document.getElementById('dash-cd-fill').style.height=((P.dashCd/0.72)*100)+'%';}else document.getElementById('dash-cd-fill').style.height='0%';
     if(P.invuln>0)P.invuln-=dt; if(P.swordAnim>0)P.swordAnim-=dt; if(P.throwAnim>0)P.throwAnim-=dt; if(P.healCd>0)P.healCd-=dt;
 
     let mx=0,mz=0;
-    if(keys['KeyW']||keys['ArrowUp'])mz-=1; if(keys['KeyS']||keys['ArrowDown'])mz+=1;
-    if(keys['KeyA']||keys['ArrowLeft'])mx-=1; if(keys['KeyD']||keys['ArrowRight'])mx+=1;
+    if(mode==='overworld'){
+      if(keys['KeyW']||keys['ArrowUp'])mz-=1; if(keys['KeyS']||keys['ArrowDown'])mz+=1;
+      if(keys['KeyA']||keys['ArrowLeft'])mx-=1; if(keys['KeyD']||keys['ArrowRight'])mx+=1;
+    }
     const len=Math.hypot(mx,mz); let speed=8.6;
 
     let onLadder=false;
@@ -1349,12 +1449,21 @@ function animate(now){
         u.bodyPivot.rotation.y=0;u.bodyPivot.rotation.x=len>0?0.12:0;
         if(!P.onGround){u.legL.rotation.x=0.4;u.legR.rotation.x=-0.3;u.armL.rotation.x=-2.2;u.armR.rotation.x=-2.2;}
         else if(len>0){const sw=Math.sin(now*0.015)*0.85;u.legL.rotation.x=sw;u.legR.rotation.x=-sw;u.armL.rotation.x=-sw*0.8;u.armR.rotation.x=sw*0.8;u.bodyPivot.position.y=Math.abs(Math.sin(now*0.015))*0.12;}
-        else{u.legL.rotation.x=u.legR.rotation.x=0;u.armL.rotation.x=Math.sin(now*0.003)*0.08;u.armR.rotation.x=-Math.sin(now*0.003)*0.08;u.bodyPivot.position.y=Math.sin(now*0.004)*0.04;}
+        else{u.legL.rotation.x=0;u.armL.rotation.x=Math.sin(now*0.003)*0.08;u.armR.rotation.x=-Math.sin(now*0.003)*0.08;u.bodyPivot.position.y=Math.sin(now*0.004)*0.04;}
       }
     }
 
+    // Dynamic Camera (Cinematic Zoom on Speaker during Dialogue!)
     const shX=camShake>0?(Math.random()-0.5)*camShake*1.5:0;if(camShake>0)camShake=Math.max(0,camShake-dt*2);
-    camera.position.lerp(new THREE.Vector3(P.x+shX,P.y+7.6,P.z+14.8),0.13);camera.lookAt(P.x,P.y+1.4,P.z);
+    if(mode==='dialogue'&&activeSpeakerMesh){
+      const spx=activeSpeakerMesh.position.x, spz=activeSpeakerMesh.position.z;
+      const midX=(P.x+spx)/2, midZ=(P.z+spz)/2;
+      camera.position.lerp(new THREE.Vector3(midX+shX, P.y+4.2, midZ+8.8), 0.12);
+      camera.lookAt(midX, P.y+1.6, midZ);
+    } else {
+      camera.position.lerp(new THREE.Vector3(P.x+shX,P.y+7.6,P.z+14.8),0.13);
+      camera.lookAt(P.x,P.y+1.4,P.z);
+    }
 
     for(const pt of portals){
       if(Math.abs(P.x-pt.x)<pt.w/2+0.6&&Math.abs(P.z-pt.z)<pt.d/2+0.6){
@@ -1365,7 +1474,7 @@ function animate(now){
     }
 
     let near=null,minD=3.2;for(const it of interactables){const d=Math.hypot(it.x-P.x,it.z-P.z);if(d<minD){minD=d;near=it;}}
-    const pr=document.getElementById('interact-prompt');if(near){pr.style.display='block';pr.textContent=`[E] ${near.label}`;}else pr.style.display='none';
+    const pr=document.getElementById('interact-prompt');if(near&&mode==='overworld'){pr.style.display='block';pr.textContent=`[E] ${near.label}`;}else pr.style.display='none';
 
     for(let i=activePickups.length-1;i>=0;i--){
       const p=activePickups[i];p.mesh.rotation.y+=dt*2.4;p.mesh.position.y=p.y+Math.sin(now*0.005+i)*0.18;
@@ -1394,38 +1503,122 @@ function animate(now){
     }
   }
 
-  // BATTLE LOOP
+  // ================= BATTLE ANIMATIONS =================
   if(mode==='battle'&&B){
     const pu=B.pMesh.userData;
-    if(B.phase==='menu'||B.phase==='pause'){pu.bodyPivot.position.y=Math.sin(now*0.005)*0.05;pu.bodyPivot.rotation.set(0,0,0);pu.armL.rotation.x=0;pu.armR.rotation.x=0;pu.legL.rotation.x=0;pu.legR.rotation.x=0;pu.handBall.visible=false;}
-    B.enemies.forEach((en,i)=>{if(en.hp>0){if(en.hitFlash>0){en.hitFlash-=dt;en.mesh.position.x=en.baseX+Math.sin(now*0.09)*0.25;}else if(B.phase==='menu'||B.phase==='pause'){en.mesh.position.x=en.baseX;en.mesh.position.y=Math.sin(now*0.004+i)*0.07;if(en.mesh.userData.bodyPivot)en.mesh.userData.bodyPivot.rotation.set(0,0,0);if(en.mesh.userData.armR)en.mesh.userData.armR.rotation.x=0;if(en.mesh.userData.legL){en.mesh.userData.legL.rotation.x=0;en.mesh.userData.legR.rotation.x=0;}}}});
+    if(B.phase==='menu'||B.phase==='pause'){
+      pu.bodyPivot.position.y=Math.sin(now*0.005)*0.05;
+      pu.bodyPivot.rotation.set(0,0,0);
+      pu.armL.rotation.x=0; pu.armR.rotation.x=0; pu.legL.rotation.x=0; pu.legR.rotation.x=0;
+      pu.handBall.visible=false;
+    }
+    B.enemies.forEach((en,i)=>{
+      if(en.hp>0){
+        if(en.hitFlash>0){en.hitFlash-=dt;en.mesh.position.x=en.baseX+Math.sin(now*0.09)*0.25;}
+        else if(B.phase==='menu'||B.phase==='pause'){
+          en.mesh.position.x=en.baseX; en.mesh.position.y=Math.sin(now*0.004+i)*0.07;
+          if(en.mesh.userData.bodyPivot)en.mesh.userData.bodyPivot.rotation.set(0,0,0);
+          if(en.mesh.userData.armR)en.mesh.userData.armR.rotation.x=0;
+          if(en.mesh.userData.legL){en.mesh.userData.legL.rotation.x=0;en.mesh.userData.legR.rotation.x=0;}
+        }
+      }
+    });
 
     if(B.phase==='pause'){B.pauseTimer-=dt;if(B.pauseTimer<=0){const fn=B.pauseNext;B.pauseNext=null;if(fn)fn();}}
-    else if(B.phase==='sword_walk'&&B.anim){const A=B.anim;A.t+=dt/0.38;B.pMesh.position.x=THREE.MathUtils.lerp(-4.5,A.target.baseX-1.6,Math.min(1,A.t));pu.legL.rotation.x=Math.sin(now*0.025)*0.8;pu.legR.rotation.x=-Math.sin(now*0.025)*0.8;pu.armL.rotation.x=-Math.sin(now*0.025)*0.6;pu.bodyPivot.rotation.x=0.15;if(A.t>=1){pu.legL.rotation.x=pu.legR.rotation.x=pu.armL.rotation.x=0;B.phase='sword_charge';}}
-    else if(B.phase==='sword_charge'&&B.anim){const A=B.anim;if(A.charging){A.charge+=dt*1.15;pu.bodyPivot.rotation.x=-0.18;pu.bodyPivot.rotation.y=-0.55*Math.min(1,A.charge);pu.armR.rotation.x=-2.65*Math.min(1,A.charge);document.getElementById('sword-fill').style.width=Math.min(100,A.charge*100)+'%';document.getElementById('sword-cursor').style.left=Math.min(98,A.charge*100)+'%';if(A.charge>=1.02&&!A.released){A.released=true;A.acGood=false;resolveSwordStrike();}}}
-    else if(B.phase==='sword_slash_exec'&&B.anim){const A=B.anim;A.t+=dt/0.24;const p=Math.min(1,A.t);pu.bodyPivot.rotation.y=THREE.MathUtils.lerp(-0.55,0.65,p);pu.bodyPivot.rotation.x=0.2;pu.armR.rotation.x=THREE.MathUtils.lerp(-2.65,0.85,p);if(A.t>=1){B.phase='sword_slash_finish';A.t=0;}}
-    else if(B.phase==='sword_slash_finish'&&B.anim){const A=B.anim;A.t+=dt/0.40;B.pMesh.position.x=THREE.MathUtils.lerp(A.target.baseX-1.6,-4.5,Math.min(1,A.t));pu.legL.rotation.x=Math.sin(now*0.025)*0.7;pu.legR.rotation.x=-Math.sin(now*0.025)*0.7;pu.bodyPivot.rotation.y=THREE.MathUtils.lerp(pu.bodyPivot.rotation.y,0,0.2);pu.armR.rotation.x=THREE.MathUtils.lerp(pu.armR.rotation.x,0,0.2);if(A.t>=1){B.pMesh.position.x=-4.5;pu.bodyPivot.rotation.set(0,0,0);pu.armR.rotation.x=0;if(A.target.hp<=0)A.target.mesh.visible=false;B.anim=null;if(B.enemies.every(e=>e.hp<=0))schedulePause(0.65,victoryBattle);else schedulePause(0.65,startEnemyPhase);}}
-    else if(B.phase==='ball_windup'&&B.anim){const A=B.anim;A.t+=dt/A.dur;const p=Math.min(1,A.t);pu.armR.rotation.x=-2.5*p;pu.bodyPivot.rotation.x=-0.28*p;pu.bodyPivot.rotation.y=-0.4*p;if(A.t>=1){pu.handBall.visible=false;const proj=new THREE.Mesh(new THREE.SphereGeometry(0.42,12,10),new THREE.MeshLambertMaterial({color:A.skill==='fireball'?'#ff6b35':'#e63946'}));proj.position.set(-4.0,2.1,0);battleGroup.add(proj);A.proj=proj;B.phase='ball_anim';A.t=0;A.dur=0.72;}}
+    else if(B.phase==='sword_walk'&&B.anim){
+      const A=B.anim;A.t+=dt/0.38;B.pMesh.position.x=THREE.MathUtils.lerp(-4.5,A.target.baseX-1.6,Math.min(1,A.t));
+      pu.legL.rotation.x=Math.sin(now*0.025)*0.8;pu.legR.rotation.x=-Math.sin(now*0.025)*0.8;
+      pu.armL.rotation.x=-Math.sin(now*0.025)*0.6;pu.bodyPivot.rotation.x=0.15;
+      if(A.t>=1){pu.legL.rotation.x=pu.legR.rotation.x=pu.armL.rotation.x=0;B.phase='sword_charge';}
+    }
+    else if(B.phase==='sword_charge'&&B.anim){
+      const A=B.anim;
+      if(A.charging){
+        A.charge+=dt*1.15;
+        pu.bodyPivot.rotation.x=-0.18; pu.bodyPivot.rotation.y=-0.55*Math.min(1,A.charge);
+        pu.armR.rotation.x=-2.65*Math.min(1,A.charge);
+        document.getElementById('sword-fill').style.width=Math.min(100,A.charge*100)+'%';
+        document.getElementById('sword-cursor').style.left=Math.min(98,A.charge*100)+'%';
+        if(A.charge>=1.02&&!A.released){A.released=true;A.acGood=false;resolveSwordStrike();}
+      }
+    }
+    else if(B.phase==='sword_slash_exec'&&B.anim){
+      const A=B.anim;A.t+=dt/0.24;const p=Math.min(1,A.t);
+      pu.bodyPivot.rotation.y=THREE.MathUtils.lerp(-0.55,0.65,p);
+      pu.bodyPivot.rotation.x=0.2;
+      pu.armR.rotation.x=THREE.MathUtils.lerp(-2.65,0.85,p);
+      if(A.t>=1){B.phase='sword_slash_finish';A.t=0;}
+    }
+    else if(B.phase==='sword_slash_finish'&&B.anim){
+      const A=B.anim;A.t+=dt/0.40;
+      B.pMesh.position.x=THREE.MathUtils.lerp(A.target.baseX-1.6,-4.5,Math.min(1,A.t));
+      pu.legL.rotation.x=Math.sin(now*0.025)*0.7;pu.legR.rotation.x=-Math.sin(now*0.025)*0.7;
+      pu.bodyPivot.rotation.y=THREE.MathUtils.lerp(pu.bodyPivot.rotation.y,0,0.2);
+      pu.armR.rotation.x=THREE.MathUtils.lerp(pu.armR.rotation.x,0,0.2);
+      if(A.t>=1){B.pMesh.position.x=-4.5;pu.bodyPivot.rotation.set(0,0,0);pu.armR.rotation.x=0;if(A.target.hp<=0)A.target.mesh.visible=false;B.anim=null;if(B.enemies.every(e=>e.hp<=0))schedulePause(0.65,victoryBattle);else schedulePause(0.65,startEnemyPhase);}
+    }
+    else if(B.phase==='ball_windup'&&B.anim){
+      const A=B.anim;A.t+=dt/A.dur;const p=Math.min(1,A.t);
+      pu.armR.rotation.x=-2.5*p; pu.bodyPivot.rotation.x=-0.28*p; pu.bodyPivot.rotation.y=-0.4*p;
+      if(A.t>=1){
+        pu.handBall.visible=false;
+        const proj=new THREE.Mesh(new THREE.SphereGeometry(0.42,12,10),new THREE.MeshLambertMaterial({color:A.skill==='fireball'?'#ff6b35':'#e63946'}));
+        proj.position.set(-4.0,2.1,0);battleGroup.add(proj); A.proj=proj;
+        B.phase='ball_anim';A.t=0;A.dur=0.72;
+      }
+    }
     else if(B.phase==='ball_anim'&&B.anim){
       const A=B.anim;A.t+=dt/A.dur;
       if(A.stage==='fly'){
-        const p=Math.min(1,A.t);if(p<0.35){pu.armR.rotation.x=THREE.MathUtils.lerp(-2.5,0.6,p/0.35);pu.bodyPivot.rotation.x=THREE.MathUtils.lerp(-0.28,0.25,p/0.35);pu.bodyPivot.rotation.y=THREE.MathUtils.lerp(-0.4,0.25,p/0.35);}else{pu.armR.rotation.x=THREE.MathUtils.lerp(pu.armR.rotation.x,0,0.18);pu.bodyPivot.rotation.x=THREE.MathUtils.lerp(pu.bodyPivot.rotation.x,0,0.18);pu.bodyPivot.rotation.y=THREE.MathUtils.lerp(pu.bodyPivot.rotation.y,0,0.18);}
+        const p=Math.min(1,A.t);
+        if(p<0.35){pu.armR.rotation.x=THREE.MathUtils.lerp(-2.5,0.6,p/0.35);pu.bodyPivot.rotation.x=THREE.MathUtils.lerp(-0.28,0.25,p/0.35);pu.bodyPivot.rotation.y=THREE.MathUtils.lerp(-0.4,0.25,p/0.35);}
+        else{pu.armR.rotation.x=THREE.MathUtils.lerp(pu.armR.rotation.x,0,0.18);pu.bodyPivot.rotation.x=THREE.MathUtils.lerp(pu.bodyPivot.rotation.x,0,0.18);pu.bodyPivot.rotation.y=THREE.MathUtils.lerp(pu.bodyPivot.rotation.y,0,0.18);}
         A.proj.position.x=THREE.MathUtils.lerp(-4.0,A.target.baseX,p);A.proj.position.y=1.6+Math.sin(p*Math.PI)*2.9;A.proj.rotation.z-=dt*14;
         if(A.t>=1){
-          if(A.acGood){const d1=A.baseDmg+(hasCard('baller')?1:0);A.target.hp=Math.max(0,A.target.hp-d1);A.target.hitFlash=0.25;if(A.skill==='fireball')A.target.burn=3;spawnBurst(A.target.baseX,1.5,0,A.skill==='fireball'?'#ff6b35':'#e63946',12,6);spawnCallout(`NICE! -${d1}`,new THREE.Vector3(A.target.baseX,3.2,0),'#69c0ff');sfx.nice();camShake=0.18;updateBattleHUD();A.stage='bounce';A.t=0;A.dur=0.45;document.getElementById('ac-prompt-box').style.display='none';}
-          else{const d1=Math.max(1,A.baseDmg-(A.target.def?1:0));A.target.hp=Math.max(0,A.target.hp-d1);A.target.hitFlash=0.2;spawnBurst(A.target.baseX,1.5,0,'#e63946',6,4);spawnCallout(`-${d1}`,new THREE.Vector3(A.target.baseX,3.1,0),'#fff');sfx.hit();updateBattleHUD();battleGroup.remove(A.proj);A.proj=null;if(A.target.hp<=0)A.target.mesh.visible=false;document.getElementById('ac-prompt-box').style.display='none';setBattleLog(`Ball mengenai ${A.target.name} (-${d1} HP).`);B.anim=null;if(B.enemies.every(e=>e.hp<=0))schedulePause(0.65,victoryBattle);else schedulePause(0.65,startEnemyPhase);}
+          if(A.acGood){
+            const d1=A.baseDmg+(hasCard('baller')?1:0);A.target.hp=Math.max(0,A.target.hp-d1);A.target.hitFlash=0.25;if(A.skill==='fireball')A.target.burn=3;
+            spawnBurst(A.target.baseX,1.5,0,A.skill==='fireball'?'#ff6b35':'#e63946',12,6);spawnCallout(`NICE! -${d1}`,new THREE.Vector3(A.target.baseX,3.2,0),'#69c0ff');
+            sfx.nice();camShake=0.18;updateBattleHUD();A.stage='bounce';A.t=0;A.dur=0.45;document.getElementById('ac-prompt-box').style.display='none';
+          } else {
+            const d1=Math.max(1,A.baseDmg-(A.target.def?1:0));A.target.hp=Math.max(0,A.target.hp-d1);A.target.hitFlash=0.2;
+            spawnBurst(A.target.baseX,1.5,0,'#e63946',6,4);spawnCallout(`-${d1}`,new THREE.Vector3(A.target.baseX,3.1,0),'#fff');
+            sfx.hit();updateBattleHUD();battleGroup.remove(A.proj);A.proj=null;if(A.target.hp<=0)A.target.mesh.visible=false;
+            document.getElementById('ac-prompt-box').style.display='none';setBattleLog(`Ball mengenai ${A.target.name} (-${d1} HP).`);
+            B.anim=null;if(B.enemies.every(e=>e.hp<=0))schedulePause(0.65,victoryBattle);else schedulePause(0.65,startEnemyPhase);
+          }
         }
       } else if(A.stage==='bounce'){
         const p=Math.min(1,A.t);A.proj.position.x=A.target.baseX;A.proj.position.y=1.6+Math.sin(p*Math.PI)*3.2;
-        if(A.t>=1){battleGroup.remove(A.proj);A.proj=null;if(A.target.hp>0){A.target.hp=Math.max(0,A.target.hp-1);A.target.hitFlash=0.25;spawnBurst(A.target.baseX,1.5,0,'#ffe047',10,5);spawnCallout('-1',new THREE.Vector3(A.target.baseX,3.0,0),'#ffe047');sfx.hit();updateBattleHUD();}if(A.target.hp<=0)A.target.mesh.visible=false;setBattleLog(`Ball memantul 2x ke ${A.target.name}!`);B.anim=null;if(B.enemies.every(e=>e.hp<=0))schedulePause(0.65,victoryBattle);else schedulePause(0.65,startEnemyPhase);}
+        if(A.t>=1){
+          battleGroup.remove(A.proj);A.proj=null;
+          if(A.target.hp>0){A.target.hp=Math.max(0,A.target.hp-1);A.target.hitFlash=0.25;spawnBurst(A.target.baseX,1.5,0,'#ffe047',10,5);spawnCallout('-1',new THREE.Vector3(A.target.baseX,3.0,0),'#ffe047');sfx.hit();updateBattleHUD();}
+          if(A.target.hp<=0)A.target.mesh.visible=false;setBattleLog(`Ball memantul 2x ke ${A.target.name}!`);
+          B.anim=null;if(B.enemies.every(e=>e.hp<=0))schedulePause(0.65,victoryBattle);else schedulePause(0.65,startEnemyPhase);
+        }
       }
     }
-    else if(B.phase==='linebounce_windup'&&B.anim){const A=B.anim;A.t+=dt/A.dur;const p=Math.min(1,A.t);pu.armR.rotation.x=-2.5*p;pu.bodyPivot.rotation.x=-0.28*p;if(A.t>=1){pu.handBall.visible=false;const proj=new THREE.Mesh(new THREE.SphereGeometry(0.42,12,10),new THREE.MeshLambertMaterial({color:'#e63946'}));proj.position.set(-4.0,2.0,0);battleGroup.add(proj);A.proj=proj;B.phase='linebounce_anim';A.t=0;A.dur=0.65;}}
+    else if(B.phase==='linebounce_windup'&&B.anim){
+      const A=B.anim;A.t+=dt/A.dur;const p=Math.min(1,A.t);
+      pu.armR.rotation.x=-2.5*p;pu.bodyPivot.rotation.x=-0.28*p;
+      if(A.t>=1){
+        pu.handBall.visible=false;
+        const proj=new THREE.Mesh(new THREE.SphereGeometry(0.42,12,10),new THREE.MeshLambertMaterial({color:'#e63946'}));
+        proj.position.set(-4.0,2.0,0);battleGroup.add(proj);A.proj=proj;
+        B.phase='linebounce_anim';A.t=0;A.dur=0.65;
+      }
+    }
     else if(B.phase==='linebounce_anim'&&B.anim){
       const A=B.anim;A.t+=dt/A.dur;const curTarget=A.list[A.idx];const p=Math.min(1,A.t);
       if(p<0.3){pu.armR.rotation.x=THREE.MathUtils.lerp(-2.5,0,p/0.3);pu.bodyPivot.rotation.x=THREE.MathUtils.lerp(-0.28,0,p/0.3);}
       A.proj.position.x=THREE.MathUtils.lerp(A.startX,curTarget.baseX,p);A.proj.position.y=1.6+Math.sin(p*Math.PI)*2.7;
-      if(A.t>=1){const dmg=(A.acGood?2:1)+(hasCard('baller')?1:0);curTarget.hp=Math.max(0,curTarget.hp-dmg);curTarget.hitFlash=0.25;const words=['NICE!','GOOD!','GREAT!','AMAZING!'];spawnBurst(curTarget.baseX,1.5,0,'#e63946',10,5);spawnCallout(`${A.acGood?words[Math.min(3,A.idx)]:'OK'} -${dmg}`,new THREE.Vector3(curTarget.baseX,3.3,0),'#ffe047');if(A.acGood)sfx.great();else sfx.hit();if(curTarget.hp<=0)curTarget.mesh.visible=false;updateBattleHUD();A.idx++;if(A.acGood&&A.idx<A.list.length){A.startX=curTarget.baseX;A.t=0;A.acPressed=false;A.acGood=false;}else{battleGroup.remove(A.proj);A.proj=null;document.getElementById('ac-prompt-box').style.display='none';setBattleLog('Linebounce selesai!');B.anim=null;if(B.enemies.every(e=>e.hp<=0))schedulePause(0.65,victoryBattle);else schedulePause(0.65,startEnemyPhase);}}
+      if(A.t>=1){
+        const dmg=(A.acGood?2:1)+(hasCard('baller')?1:0);curTarget.hp=Math.max(0,curTarget.hp-dmg);curTarget.hitFlash=0.25;
+        const words=['NICE!','GOOD!','GREAT!','AMAZING!'];spawnBurst(curTarget.baseX,1.5,0,'#e63946',10,5);
+        spawnCallout(`${A.acGood?words[Math.min(3,A.idx)]:'OK'} -${dmg}`,new THREE.Vector3(curTarget.baseX,3.3,0),'#ffe047');
+        if(A.acGood)sfx.great();else sfx.hit();if(curTarget.hp<=0)curTarget.mesh.visible=false;updateBattleHUD();A.idx++;
+        if(A.acGood&&A.idx<A.list.length){A.startX=curTarget.baseX;A.t=0;A.acPressed=false;A.acGood=false;}
+        else{battleGroup.remove(A.proj);A.proj=null;document.getElementById('ac-prompt-box').style.display='none';setBattleLog('Linebounce selesai!');B.anim=null;if(B.enemies.every(e=>e.hp<=0))schedulePause(0.65,victoryBattle);else schedulePause(0.65,startEnemyPhase);}
+      }
     }
     else if(B.phase==='enemy_approach'&&B.anim){
       const A=B.anim,en=A.en,eu=en.mesh.userData;A.t+=dt/0.45;
@@ -1450,7 +1643,7 @@ function animate(now){
       if(!A.isRanged){en.mesh.position.x=THREE.MathUtils.lerp(-2.2,en.baseX,Math.min(1,A.t));if(eu.legL){const sw=Math.sin(now*0.025)*0.7;eu.legL.rotation.x=sw;eu.legR.rotation.x=-sw;}}
       if(eu.bodyPivot)eu.bodyPivot.rotation.x=THREE.MathUtils.lerp(eu.bodyPivot.rotation.x,0,0.25);if(eu.armR)eu.armR.rotation.x=THREE.MathUtils.lerp(eu.armR.rotation.x,0,0.25);
       pu.bodyPivot.rotation.x=THREE.MathUtils.lerp(pu.bodyPivot.rotation.x,0,0.2);pu.armL.rotation.x=THREE.MathUtils.lerp(pu.armL.rotation.x,0,0.2);pu.armR.rotation.x=THREE.MathUtils.lerp(pu.armR.rotation.x,0,0.2);
-      if(A.t>=1){en.mesh.position.x=en.baseX;if(eu.bodyPivot)eu.bodyPivot.rotation.x=0;if(eu.legL){eu.legL.rotation.x=eu.legR.rotation.x=0;}if(eu.armR)eu.armR.rotation.x=0;pu.bodyPivot.rotation.x=0;pu.armL.rotation.x=pu.armR.rotation.x=0;if(en.hp<=0)en.mesh.visible=false;B.anim=null;if(G.hp<=0){setBattleLog('Kamu pingsan! Bangkit di awal area...');schedulePause(0.9,()=>{G.hp=G.maxHp;G.sp=G.maxSp;exitBattle(false);});}else if(B.enemies.every(e=>e.hp<=0))schedulePause(0.65,victoryBattle);else schedulePause(0.65,nextEnemyTurn);}
+      if(A.t>=1){en.mesh.position.x=en.baseX;if(eu.bodyPivot)eu.bodyPivot.rotation.x=0;if(eu.legL){eu.legL.rotation.x=0;}if(eu.armR)eu.armR.rotation.x=0;pu.bodyPivot.rotation.x=0;pu.armL.rotation.x=pu.armR.rotation.x=0;if(en.hp<=0)en.mesh.visible=false;B.anim=null;if(G.hp<=0){setBattleLog('Kamu pingsan! Bangkit di awal area...');schedulePause(0.9,()=>{G.hp=G.maxHp;G.sp=G.maxSp;exitBattle(false);});}else if(B.enemies.every(e=>e.hp<=0))schedulePause(0.65,victoryBattle);else schedulePause(0.6,nextEnemyTurn);}
     }
     const sx=camShake>0?(Math.random()-0.5)*camShake*1.8:0;if(camShake>0)camShake=Math.max(0,camShake-dt*2.4);camera.position.set(0.5+sx,4.2,13.5);
   }
