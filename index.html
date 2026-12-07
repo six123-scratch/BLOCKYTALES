@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>BLOCK TALES: Swords of Time (3D Web Edition)</title>
+<title>BLOCK TALES: Swords of Time — Enhanced 3D</title>
 <style>
   * { box-sizing: border-box; user-select: none; }
   body {
@@ -12,68 +12,58 @@
   }
   canvas { display: block; width: 100vw; height: 100vh; }
 
-  /* Retro Block Tales Panel Style */
   .bt-box {
     background: #1b0f2e;
     border: 4px solid #fff;
-    box-shadow: 0 0 0 4px #000, 0 6px 0 rgba(0,0,0,0.6);
+    box-shadow: 0 0 0 4px #000, 0 6px 0 rgba(0,0,0,0.65);
     border-radius: 6px;
   }
   .bt-btn {
     background: #2b1847; color: #fff;
-    border: 3px solid #fff;
-    box-shadow: 0 3px 0 #000;
+    border: 3px solid #fff; box-shadow: 0 3px 0 #000;
     padding: 8px 14px; font-family: inherit; font-weight: bold;
     font-size: 14px; cursor: pointer; border-radius: 4px;
     transition: transform 0.08s, background 0.1s;
   }
   .bt-btn:hover:not(:disabled) { background: #4a2a7a; transform: translateY(-2px); }
   .bt-btn:active:not(:disabled) { transform: translateY(1px); }
-  .bt-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+  .bt-btn:disabled { opacity: 0.4; cursor: not-allowed; }
 
-  /* Overlays */
   #screen-title, #screen-files, #fade-overlay {
     position: fixed; inset: 0; z-index: 50;
     display: flex; flex-direction: column; align-items: center; justify-content: center;
   }
-  #screen-title {
-    background: radial-gradient(circle at center, #137a6e 0%, #093b36 100%);
-  }
-  .title-logo {
-    text-align: center; animation: floaty 2.4s ease-in-out infinite;
-  }
-  .title-sword {
-    font-size: 56px; filter: drop-shadow(0 5px 0 #000);
-  }
+  #screen-title { background: radial-gradient(circle at center, #137a6e 0%, #072926 100%); }
+  .title-logo { text-align: center; animation: floaty 2.4s ease-in-out infinite; }
+  .title-sword { font-size: 64px; filter: drop-shadow(0 6px 0 #000); }
   .title-main {
-    font-size: 54px; font-weight: 900; letter-spacing: 3px;
-    color: #ffd84d; text-shadow: 4px 4px 0 #000, -2px -2px 0 #000;
-    margin: 6px 0;
+    font-size: 56px; font-weight: 900; letter-spacing: 3px;
+    color: #ffd84d; text-shadow: 5px 5px 0 #000, -2px -2px 0 #000; margin: 6px 0;
   }
   .title-sub {
-    font-size: 20px; color: #fff; text-shadow: 2px 2px 0 #000;
-    letter-spacing: 4px; margin-bottom: 30px;
+    font-size: 18px; color: #fff; text-shadow: 2px 2px 0 #000;
+    letter-spacing: 4px; margin-bottom: 28px;
   }
-  @keyframes floaty { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-8px)} }
+  @keyframes floaty { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-10px)} }
 
-  #screen-files {
-    background: linear-gradient(180deg, #4b6cb7 0%, #182848 100%);
-    display: none;
-  }
-  .file-cards { display: flex; gap: 20px; margin-top: 20px; flex-wrap: wrap; justify-content: center; }
+  #screen-files { background: linear-gradient(180deg, #4b6cb7 0%, #182848 100%); display: none; }
   .file-slot {
-    width: 220px; padding: 16px; text-align: center; cursor: pointer;
-    transition: transform 0.15s;
+    width: 240px; padding: 18px; text-align: center; cursor: pointer; transition: transform 0.15s;
   }
-  .file-slot:hover { transform: scale(1.05); border-color: #ffd84d; }
-  .noob-preview {
-    width: 96px; height: 112px; margin: 10px auto; position: relative;
-  }
+  .file-slot:hover { transform: scale(1.06); border-color: #ffd84d; }
 
-  #fade-overlay {
-    background: #000; pointer-events: none; opacity: 0; z-index: 80;
-    transition: opacity 0.35s ease;
+  #fade-overlay { background: #000; pointer-events: none; opacity: 0; z-index: 80; transition: opacity 0.3s ease; }
+
+  /* Brick Battle Transition */
+  #brick-wipe {
+    position: fixed; inset: 0; z-index: 75; pointer-events: none;
+    display: grid; grid-template-columns: repeat(8, 1fr); grid-template-rows: repeat(5, 1fr);
   }
+  .brick-cell {
+    background: #5b3a82; border: 2px solid #2b1847;
+    transform: translateY(-120vh); transition: transform 0.28s cubic-bezier(.2,.8,.3,1);
+  }
+  .brick-cell.down { transform: translateY(0); }
 
   /* HUD */
   #hud { position: fixed; inset: 0; pointer-events: none; z-index: 10; display: none; }
@@ -81,8 +71,8 @@
 
   #quest-banner {
     position: absolute; top: 12px; left: 50%; transform: translateX(-50%);
-    padding: 8px 20px; font-size: 14px; font-weight: bold; text-align: center;
-    background: rgba(20, 12, 34, 0.9); border: 3px solid #fff; border-radius: 6px;
+    padding: 8px 22px; font-size: 14px; font-weight: bold; text-align: center;
+    background: rgba(20, 12, 34, 0.92); border: 3px solid #fff; border-radius: 6px;
     box-shadow: 0 4px 0 #000; max-width: 90vw;
   }
   #zone-name { color: #ffd84d; font-size: 12px; display: block; margin-bottom: 2px; }
@@ -90,22 +80,20 @@
   #stats-box {
     position: absolute; bottom: 14px; left: 14px;
     padding: 10px 14px; display: grid; grid-template-columns: 1fr 1fr; gap: 6px 14px;
-    font-size: 15px; font-weight: bold; min-width: 195px;
+    font-size: 15px; font-weight: bold; min-width: 200px;
   }
-  .stat-hp { color: #ff5e7e; }
-  .stat-sp { color: #ffe047; }
-  .stat-tix { color: #ffd24d; }
-  .stat-lvl { color: #67f589; }
+  .stat-hp { color: #ff5e7e; } .stat-sp { color: #ffe047; }
+  .stat-tix { color: #ffd24d; } .stat-lvl { color: #67f589; }
 
   #action-bar {
-    position: absolute; bottom: 14px; left: 50%; transform: translateX(-50%);
-    display: flex; gap: 8px;
+    position: absolute; bottom: 14px; left: 50%; transform: translateX(-50%); display: flex; gap: 8px;
   }
   .act-slot {
     width: 74px; height: 74px; display: flex; flex-direction: column;
     align-items: center; justify-content: center; font-size: 11px; font-weight: bold;
-    cursor: pointer; position: relative;
+    cursor: pointer; position: relative; transition: transform 0.1s;
   }
+  .act-slot:hover { transform: translateY(-3px); }
   .act-key {
     position: absolute; top: -8px; background: #000; border: 2px solid #fff;
     padding: 1px 5px; font-size: 10px; border-radius: 3px;
@@ -113,33 +101,32 @@
   .act-icon { font-size: 24px; margin-bottom: 2px; }
   .act-slot.active-tool { border-color: #ffd84d; background: #3b2063; }
 
-  #btn-menu-top {
-    position: absolute; top: 14px; right: 14px; padding: 10px 16px; font-size: 14px;
+  .top-right-btns {
+    position: absolute; top: 14px; right: 14px; display: flex; gap: 8px;
   }
 
   #controls-hint {
     position: absolute; bottom: 14px; right: 14px;
-    background: rgba(0,0,0,0.65); border: 2px solid #777; border-radius: 6px;
-    padding: 8px 10px; font-size: 11px; line-height: 1.5; color: #ddd;
-    pointer-events: none;
+    background: rgba(0,0,0,0.7); border: 2px solid #777; border-radius: 6px;
+    padding: 8px 10px; font-size: 11px; line-height: 1.5; color: #ddd; pointer-events: none;
   }
 
-  /* Interaction Prompt */
   #interact-prompt {
-    position: fixed; bottom: 115px; left: 50%; transform: translateX(-50%);
+    position: fixed; bottom: 112px; left: 50%; transform: translateX(-50%);
     background: #fff; color: #000; font-weight: 900; padding: 6px 14px;
     border: 3px solid #000; border-radius: 6px; z-index: 15; display: none;
     box-shadow: 0 4px 0 rgba(0,0,0,0.5); font-size: 14px;
+    animation: popBounce 0.6s ease-in-out infinite alternate;
   }
+  @keyframes popBounce { from{transform:translate(-50%,0)} to{transform:translate(-50%,-4px)} }
 
-  /* Dialogue Box */
   #dialogue-wrap {
     position: fixed; top: 75px; left: 50%; transform: translateX(-50%);
     width: min(640px, 92vw); z-index: 30; display: none;
   }
   #dialogue-box {
-    background: #d8d8df; color: #111; border: 4px solid #222;
-    box-shadow: 0 6px 0 rgba(0,0,0,0.65); border-radius: 8px; padding: 14px 18px;
+    background: #dcdce4; color: #111; border: 4px solid #222;
+    box-shadow: 0 6px 0 rgba(0,0,0,0.7); border-radius: 8px; padding: 14px 18px;
   }
   #dialogue-box.dark-dlg { background: #1e1233; color: #fff; border-color: #fff; }
   #dialogue-speaker {
@@ -148,117 +135,103 @@
   }
   #dialogue-text { font-size: 16px; font-weight: bold; min-height: 44px; line-height: 1.4; }
   #dialogue-next { text-align: right; font-size: 12px; opacity: 0.75; margin-top: 6px; }
-  #dialogue-choices {
-    display: flex; flex-direction: column; gap: 8px; margin-top: 10px; align-items: center;
-  }
-  .choice-btn { width: 260px; font-size: 15px; }
+  #dialogue-choices { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; align-items: center; }
+  .choice-btn { width: 270px; font-size: 15px; }
 
-  /* Chapter Banner */
   #chapter-card {
-    position: fixed; inset: 0; z-index: 45; background: rgba(10,10,18,0.92);
-    display: none; flex-direction: column; align-items: center; justify-content: center;
-    text-align: center;
+    position: fixed; inset: 0; z-index: 45; background: rgba(10,10,18,0.94);
+    display: none; flex-direction: column; align-items: center; justify-content: center; text-align: center;
   }
-  #chapter-card h1 { font-size: 42px; color: #ffd84d; text-shadow: 4px 4px 0 #000; margin: 0 0 10px; }
+  #chapter-card h1 { font-size: 46px; color: #ffd84d; text-shadow: 4px 4px 0 #000; margin: 0 0 10px; }
   #chapter-card p { font-size: 20px; color: #fff; margin: 0 0 28px; }
 
   /* Battle UI */
-  #battle-ui {
-    position: fixed; inset: 0; z-index: 25; pointer-events: none; display: none;
-  }
+  #battle-ui { position: fixed; inset: 0; z-index: 25; pointer-events: none; display: none; }
   #battle-ui > * { pointer-events: auto; }
   #battle-log {
     position: absolute; top: 14px; left: 50%; transform: translateX(-50%);
-    width: min(620px, 92vw); padding: 12px 18px; text-align: center;
-    font-size: 17px; font-weight: bold;
+    width: min(640px, 92vw); padding: 12px 18px; text-align: center; font-size: 17px; font-weight: bold;
   }
-  #battle-commands {
-    position: absolute; top: 82px; left: 20px; width: 280px; padding: 12px;
-  }
+  #battle-commands { position: absolute; top: 82px; left: 20px; width: 290px; padding: 12px; }
   .cmd-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-  #battle-sub { margin-top: 10px; display: flex; flex-direction: column; gap: 6px; max-height: 210px; overflow-y: auto; }
+  #battle-sub { margin-top: 10px; display: flex; flex-direction: column; gap: 6px; max-height: 220px; overflow-y: auto; }
   #battle-player-card {
     position: absolute; bottom: 18px; left: 50%; transform: translateX(-50%);
-    padding: 10px 20px; display: flex; gap: 20px; align-items: center; font-weight: bold;
+    padding: 10px 22px; display: flex; gap: 20px; align-items: center; font-weight: bold;
   }
-  #battle-enemies-hud {
-    position: absolute; bottom: 95px; right: 30px; display: flex; gap: 14px;
-  }
-  .enemy-hp-pill {
-    padding: 6px 10px; text-align: center; font-size: 12px; font-weight: bold; min-width: 110px;
-  }
+  #battle-enemies-hud { position: absolute; bottom: 95px; right: 28px; display: flex; gap: 12px; flex-wrap: wrap; justify-content: flex-end; }
+  .enemy-hp-pill { padding: 6px 10px; text-align: center; font-size: 12px; font-weight: bold; min-width: 115px; }
   .hp-bar-outer { width: 100%; height: 10px; background: #000; border: 1px solid #fff; margin-top: 4px; }
   .hp-bar-inner { height: 100%; background: #ff4769; transition: width 0.2s; }
 
-  /* Action Command Bar */
   #ac-container {
-    position: absolute; bottom: 130px; left: 50%; transform: translateX(-50%);
-    width: 360px; padding: 12px; text-align: center; display: none;
+    position: absolute; bottom: 132px; left: 50%; transform: translateX(-50%);
+    width: 380px; padding: 12px; text-align: center; display: none;
   }
   #ac-track {
     width: 100%; height: 24px; background: #111; border: 3px solid #fff;
     position: relative; margin-top: 8px; border-radius: 4px; overflow: hidden;
   }
-  #ac-sweet {
-    position: absolute; top: 0; bottom: 0; background: #38e563;
-  }
-  #ac-cursor {
-    position: absolute; top: 0; bottom: 0; width: 8px; background: #ffe047;
-    box-shadow: 0 0 8px #fff;
-  }
-  #battle-callout {
-    position: fixed; top: 38%; left: 50%; transform: translate(-50%,-50%);
-    font-size: 42px; font-weight: 900; color: #ffe047;
+  #ac-sweet { position: absolute; top: 0; bottom: 0; background: #38e563; }
+  #ac-cursor { position: absolute; top: 0; bottom: 0; width: 8px; background: #ffe047; box-shadow: 0 0 8px #fff; }
+
+  /* Floating Callouts */
+  #fx-layer { position: fixed; inset: 0; pointer-events: none; z-index: 42; overflow: hidden; }
+  .float-callout {
+    position: absolute; font-size: 38px; font-weight: 900; color: #ffe047;
     text-shadow: 4px 4px 0 #000, -2px -2px 0 #000;
-    pointer-events: none; z-index: 40; display: none;
+    transform: translate(-50%,-50%); animation: popUpFade 0.85s ease-out forwards;
+  }
+  @keyframes popUpFade {
+    0% { opacity: 1; transform: translate(-50%,-50%) scale(0.6); }
+    30% { opacity: 1; transform: translate(-50%,-75%) scale(1.25); }
+    100% { opacity: 0; transform: translate(-50%,-130%) scale(0.95); }
   }
 
-  /* Modals: Menu [TAB], Shop, Passcode, Level Up */
   .modal-bg {
-    position: fixed; inset: 0; background: rgba(0,0,0,0.75);
+    position: fixed; inset: 0; background: rgba(0,0,0,0.78);
     z-index: 40; display: none; align-items: center; justify-content: center;
   }
   .modal-panel { width: min(680px, 94vw); max-height: 86vh; padding: 18px; overflow-y: auto; }
   .tab-row { display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
-  .list-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 10px; }
+  .list-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(195px, 1fr)); gap: 10px; }
   .item-card {
     background: #2b1847; border: 2px solid #8c68c9; padding: 10px; border-radius: 6px;
     display: flex; flex-direction: column; justify-content: space-between; gap: 6px;
   }
   .item-card.equipped { border-color: #ffe047; background: #41246e; }
-
   .numpad { display: grid; grid-template-columns: repeat(3, 60px); gap: 8px; justify-content: center; margin-top: 12px; }
 </style>
 </head>
 <body>
 
 <div id="fade-overlay"></div>
+<div id="brick-wipe"></div>
+<div id="fx-layer"></div>
 
 <!-- TITLE SCREEN -->
 <div id="screen-title">
   <div class="title-logo">
     <div class="title-sword">⚔️</div>
     <div class="title-main">BLOCK TALES</div>
-    <div class="title-sub">SWORDS OF TIME — 3D WEB EDITION</div>
+    <div class="title-sub">SWORDS OF TIME — ENHANCED 3D</div>
   </div>
-  <button class="bt-btn" style="font-size:20px; padding:14px 36px; background:#d99b16; color:#000;" onclick="showFileSelect()">PLAY GAME</button>
-  <p style="margin-top:16px; font-size:13px; opacity:0.85;">Pre-Prologue → Prologue → Chapter 1 (Ice Dagger)</p>
+  <button class="bt-btn" style="font-size:20px; padding:14px 38px; background:#d99b16; color:#000;" onclick="showFileSelect()">PLAY GAME</button>
+  <p style="margin-top:16px; font-size:13px; opacity:0.9;">Pre-Prologue → Prologue → Chapter 1 (Ice Dagger)</p>
 </div>
 
 <!-- FILE SELECT -->
 <div id="screen-files">
   <h1 style="text-shadow:3px 3px 0 #000; letter-spacing:2px;">SELECT A FILE</h1>
-  <div class="file-cards">
-    <div class="bt-box file-slot" onclick="startGame()">
-      <div style="color:#67f589; font-weight:bold;">SLOT 1 - CLASSIC NOOB</div>
-      <canvas id="noob-preview-canvas" width="110" height="120" style="margin:8px auto; display:block;"></canvas>
-      <div style="font-size:13px; color:#ddd;">Avatar: Noob (Logo R Lama)<br>Mulai dari Pre-Prologue!</div>
-      <div class="bt-btn" style="margin-top:10px; background:#2e8b57;">MULAI PETUALANGAN</div>
-    </div>
+  <div class="bt-box file-slot" onclick="startGame()">
+    <div style="color:#67f589; font-weight:bold;">SLOT 1 - CLASSIC NOOB</div>
+    <canvas id="noob-preview-canvas" width="110" height="120" style="margin:8px auto; display:block;"></canvas>
+    <div style="font-size:13px; color:#ddd;">Avatar: Noob (Logo R Lama)<br>Full Animasi 3D + BGM Retro</div>
+    <div class="bt-btn" style="margin-top:10px; background:#2e8b57;">MULAI PETUALANGAN</div>
   </div>
 </div>
 
-<!-- CHAPTER TRANSITION CARD -->
+<!-- CHAPTER CARD -->
 <div id="chapter-card">
   <h1 id="cc-title">Prologue</h1>
   <p id="cc-sub">Hello World!</p>
@@ -272,7 +245,10 @@
     <span id="quest-text">Tonton TV atau bicara dengan orang-orang!</span>
   </div>
 
-  <button id="btn-menu-top" class="bt-btn" onclick="toggleMenu()">[TAB] Menu</button>
+  <div class="top-right-btns">
+    <button id="btn-bgm" class="bt-btn" onclick="toggleBGM()">🔊 BGM: ON</button>
+    <button class="bt-btn" onclick="toggleMenu()">[TAB] Menu</button>
+  </div>
 
   <div id="stats-box" class="bt-box">
     <div class="stat-hp">❤️ HP: <span id="hud-hp">10/10</span></div>
@@ -289,7 +265,7 @@
     </div>
     <div class="bt-box act-slot" id="slot-f" onclick="useToolF()">
       <span class="act-key">F</span>
-      <span class="act-icon" id="f-icon">🗡️</span>
+      <span class="act-icon">🗡️</span>
       <span id="f-label">Locked</span>
     </div>
     <div class="bt-box act-slot" onclick="switchTool()">
@@ -306,7 +282,7 @@
 
   <div id="controls-hint">
     <b>WASD / Panah:</b> Jalan &nbsp;|&nbsp; <b>Spasi:</b> Lompat / Timing Battle<br>
-    <b>E:</b> Bicara / Masuk Pintu &nbsp;|&nbsp; <b>Q / F:</b> Ball / Pedang &nbsp;|&nbsp; <b>R:</b> Ganti Tool
+    <b>E:</b> Bicara / Pintu &nbsp;|&nbsp; <b>Q / F:</b> Ball / Pedang &nbsp;|&nbsp; <b>R:</b> Ganti Tool
   </div>
 </div>
 
@@ -349,7 +325,6 @@
     <span id="b-shield" style="color:#69c0ff; display:none;">🛡️ Defend</span>
   </div>
 </div>
-<div id="battle-callout">NICE!</div>
 
 <!-- MENU [TAB] -->
 <div id="modal-menu" class="modal-bg">
@@ -368,7 +343,7 @@
   </div>
 </div>
 
-<!-- SHOP MODAL -->
+<!-- SHOP -->
 <div id="modal-shop" class="modal-bg">
   <div class="bt-box modal-panel">
     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
@@ -379,31 +354,23 @@
   </div>
 </div>
 
-<!-- PASSCODE MODAL -->
+<!-- PASSCODE -->
 <div id="modal-passcode" class="modal-bg">
   <div class="bt-box modal-panel" style="max-width:320px; text-align:center;">
     <h3 style="margin-top:0; color:#ffd84d;">BLACKROCK PASSCODE</h3>
-    <p style="font-size:12px; color:#ccc;">Hint: Penjaga tertidur 5 menit... (260)</p>
+    <p style="font-size:12px; color:#ccc;">Petunjuk Freimund: [260]</p>
     <div id="pass-display" style="font-size:28px; letter-spacing:8px; background:#000; padding:8px; border:2px solid #fff;">___</div>
     <div class="numpad">
-      <button class="bt-btn" onclick="pressPad('1')">1</button>
-      <button class="bt-btn" onclick="pressPad('2')">2</button>
-      <button class="bt-btn" onclick="pressPad('3')">3</button>
-      <button class="bt-btn" onclick="pressPad('4')">4</button>
-      <button class="bt-btn" onclick="pressPad('5')">5</button>
-      <button class="bt-btn" onclick="pressPad('6')">6</button>
-      <button class="bt-btn" onclick="pressPad('7')">7</button>
-      <button class="bt-btn" onclick="pressPad('8')">8</button>
-      <button class="bt-btn" onclick="pressPad('9')">9</button>
-      <button class="bt-btn" style="background:#8b2635;" onclick="pressPad('C')">CLR</button>
-      <button class="bt-btn" onclick="pressPad('0')">0</button>
-      <button class="bt-btn" style="background:#2e8b57;" onclick="pressPad('E')">OK</button>
+      <button class="bt-btn" onclick="pressPad('1')">1</button><button class="bt-btn" onclick="pressPad('2')">2</button><button class="bt-btn" onclick="pressPad('3')">3</button>
+      <button class="bt-btn" onclick="pressPad('4')">4</button><button class="bt-btn" onclick="pressPad('5')">5</button><button class="bt-btn" onclick="pressPad('6')">6</button>
+      <button class="bt-btn" onclick="pressPad('7')">7</button><button class="bt-btn" onclick="pressPad('8')">8</button><button class="bt-btn" onclick="pressPad('9')">9</button>
+      <button class="bt-btn" style="background:#8b2635;" onclick="pressPad('C')">CLR</button><button class="bt-btn" onclick="pressPad('0')">0</button><button class="bt-btn" style="background:#2e8b57;" onclick="pressPad('E')">OK</button>
     </div>
     <button class="bt-btn" style="margin-top:12px;" onclick="closePasscode()">Batal</button>
   </div>
 </div>
 
-<!-- LEVEL UP MODAL -->
+<!-- LEVEL UP -->
 <div id="modal-lvlup" class="modal-bg">
   <div class="bt-box modal-panel" style="text-align:center; max-width:520px;">
     <h1 style="color:#ffe047; margin-top:0;">LEVEL UP!</h1>
@@ -418,15 +385,34 @@
 
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
 <script>
-// ================= AUDIO SYNTH (NO EXTERNAL FILES) =================
+// ================= BRICK TRANSITION INIT =================
+const brickWipe = document.getElementById('brick-wipe');
+for (let i=0; i<40; i++) {
+  const d = document.createElement('div'); d.className='brick-cell';
+  d.style.transitionDelay = ((i%8)*18 + Math.floor(i/8)*22)+'ms';
+  brickWipe.appendChild(d);
+}
+function playBrickWipe(midCb) {
+  const cells = brickWipe.children;
+  for (let c of cells) c.classList.add('down');
+  setTimeout(()=>{
+    if (midCb) midCb();
+    setTimeout(()=>{ for (let c of cells) c.classList.remove('down'); }, 180);
+  }, 360);
+}
+
+// ================= AUDIO + CHIPTUNE BGM SYNTH =================
 const AudioCtx = window.AudioContext || window.webkitAudioContext;
-let actx = null;
-function beep(freq=440, dur=0.07, type='square', vol=0.08) {
+let actx = null, bgmOn = true, bgmMood = 'none', bgmStep = 0;
+
+function ensureAudio() {
+  if (!actx) actx = new AudioCtx();
+  if (actx.state === 'suspended') actx.resume();
+}
+function beep(freq=440, dur=0.07, type='square', vol=0.07) {
   try {
-    if (!actx) actx = new AudioCtx();
-    if (actx.state === 'suspended') actx.resume();
-    const o = actx.createOscillator();
-    const g = actx.createGain();
+    ensureAudio();
+    const o = actx.createOscillator(), g = actx.createGain();
     o.type = type; o.frequency.setValueAtTime(freq, actx.currentTime);
     g.gain.setValueAtTime(vol, actx.currentTime);
     g.gain.exponentialRampToValueAtTime(0.001, actx.currentTime + dur);
@@ -435,15 +421,36 @@ function beep(freq=440, dur=0.07, type='square', vol=0.08) {
   } catch(e){}
 }
 const sfx = {
-  blip: () => beep(520 + Math.random()*140, 0.04, 'square', 0.04),
-  jump: () => beep(320, 0.12, 'triangle', 0.09),
-  dash: () => beep(200, 0.1, 'sawtooth', 0.07),
-  hit:  () => beep(140, 0.14, 'sawtooth', 0.12),
-  nice: () => { beep(587,0.08,'square',0.09); setTimeout(()=>beep(880,0.14,'square',0.09),70); },
-  boom: () => beep(75, 0.35, 'sawtooth', 0.16),
-  win:  () => [523,659,784,1046].forEach((f,i)=>setTimeout(()=>beep(f,0.16,'square',0.09), i*110)),
-  hurt: () => beep(110, 0.2, 'sawtooth', 0.12)
+  blip: () => beep(540 + Math.random()*130, 0.04, 'square', 0.035),
+  jump: () => { beep(290,0.06,'triangle',0.08); setTimeout(()=>beep(420,0.09,'triangle',0.07),45); },
+  dash: () => beep(210, 0.11, 'sawtooth', 0.07),
+  hit:  () => beep(135, 0.14, 'sawtooth', 0.11),
+  nice: () => { beep(587,0.08,'square',0.08); setTimeout(()=>beep(880,0.14,'square',0.09),65); },
+  great:() => { beep(659,0.07,'square',0.09); setTimeout(()=>beep(988,0.08,'square',0.09),60); setTimeout(()=>beep(1318,0.16,'square',0.09),120); },
+  boom: () => beep(70, 0.38, 'sawtooth', 0.15),
+  win:  () => [523,659,784,1046].forEach((f,i)=>setTimeout(()=>beep(f,0.15,'square',0.08), i*100)),
+  hurt: () => beep(105, 0.22, 'sawtooth', 0.11)
 };
+
+const MELODIES = {
+  town:   [330,0,392,440, 392,0,330,294, 262,0,294,330, 392,0,330,0],
+  snow:   [523,0,659,587, 523,494,440,0, 440,523,587,659, 587,0,494,0],
+  cave:   [220,0,247,262, 220,0,196,0, 220,262,330,0, 294,262,247,0],
+  battle: [330,392,440,392, 494,440,392,330, 349,440,523,440, 494,392,330,294],
+  boss:   [220,220,330,220, 349,330,294,262, 220,220,392,330, 440,392,349,330]
+};
+setInterval(()=>{
+  if (!bgmOn || bgmMood==='none' || !actx || mode==='title') return;
+  const seq = MELODIES[bgmMood]; if (!seq) return;
+  const n = seq[bgmStep % seq.length];
+  bgmStep++;
+  if (n > 0) beep(n, 0.13, bgmMood==='boss'||bgmMood==='battle'?'square':'triangle', 0.025);
+}, 190);
+
+function toggleBGM() {
+  bgmOn = !bgmOn;
+  document.getElementById('btn-bgm').textContent = bgmOn ? '🔊 BGM: ON' : '🔇 BGM: OFF';
+}
 
 // ================= PROCEDURAL TEXTURES =================
 function makeStudTex(colorHex, stud=true) {
@@ -451,118 +458,84 @@ function makeStudTex(colorHex, stud=true) {
   const ctx = c.getContext('2d');
   ctx.fillStyle = colorHex; ctx.fillRect(0,0,64,64);
   if (stud) {
-    ctx.fillStyle = 'rgba(255,255,255,0.18)';
+    ctx.fillStyle = 'rgba(255,255,255,0.2)';
     ctx.beginPath(); ctx.arc(32,32,14,0,Math.PI*2); ctx.fill();
     ctx.strokeStyle = 'rgba(0,0,0,0.22)'; ctx.lineWidth = 3;
     ctx.beginPath(); ctx.arc(32,32,14,0,Math.PI*2); ctx.stroke();
   }
   ctx.strokeStyle = 'rgba(0,0,0,0.08)'; ctx.strokeRect(0,0,64,64);
   const t = new THREE.CanvasTexture(c);
-  t.wrapS = t.wrapT = THREE.RepeatWrapping;
-  t.magFilter = THREE.NearestFilter;
+  t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.NearestFilter;
   return t;
 }
 
 function makeNoobChestTex() {
   const c = document.createElement('canvas'); c.width = 128; c.height = 128;
   const ctx = c.getContext('2d');
-  // Classic Roblox Blue Torso
   ctx.fillStyle = '#0d69ac'; ctx.fillRect(0,0,128,128);
-  // Subtle shading
-  ctx.strokeStyle = '#084878'; ctx.lineWidth = 6; ctx.strokeRect(3,3,122,122);
-  // Classic Retro Tilted 'R' Roblox Logo
-  ctx.save();
-  ctx.translate(64, 60);
-  ctx.rotate(-0.14);
-  // Red/White classic badge outline
-  ctx.fillStyle = '#e52521';
-  ctx.fillRect(-30, -34, 60, 68);
-  ctx.strokeStyle = '#ffffff';
-  ctx.lineWidth = 5;
-  ctx.strokeRect(-30, -34, 60, 68);
-  // Bold 'R'
-  ctx.fillStyle = '#ffffff';
-  ctx.font = '900 50px Impact, Arial Black, sans-serif';
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-  ctx.fillText('R', 0, 3);
+  ctx.strokeStyle = '#074470'; ctx.lineWidth = 6; ctx.strokeRect(3,3,122,122);
+  ctx.save(); ctx.translate(64,60); ctx.rotate(-0.14);
+  ctx.fillStyle = '#e52521'; ctx.fillRect(-30,-34,60,68);
+  ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 5; ctx.strokeRect(-30,-34,60,68);
+  ctx.fillStyle = '#ffffff'; ctx.font = '900 50px Impact, Arial Black, sans-serif';
+  ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillText('R', 0, 3);
   ctx.restore();
-  const t = new THREE.CanvasTexture(c);
-  t.magFilter = THREE.NearestFilter;
-  return t;
+  const t = new THREE.CanvasTexture(c); t.magFilter = THREE.NearestFilter; return t;
 }
 
 function makeFaceTex(type='noob') {
   const c = document.createElement('canvas'); c.width = 64; c.height = 64;
   const ctx = c.getContext('2d');
   const bg = type==='red'?'#e03e3e' : type==='blue'?'#3b7dd8' : type==='knight'?'#444' :
-             type==='king'?'#f0d8c0' : type==='terry'?'#2450a6' : '#f5cd30';
+             type==='king'?'#f0d8c0' : '#f5cd30';
   ctx.fillStyle = bg; ctx.fillRect(0,0,64,64);
   ctx.fillStyle = '#111';
-  if (type==='terry') {
-    // Sunglasses
-    ctx.fillRect(10,20,20,12); ctx.fillRect(34,20,20,12); ctx.fillRect(28,23,8,4);
-    ctx.fillStyle = '#ff9900'; ctx.fillRect(22,36,20,10); // beak
-  } else if (type==='king') {
+  if (type==='king') {
     ctx.fillRect(18,22,7,9); ctx.fillRect(39,22,7,9);
-    ctx.fillStyle='#eee'; ctx.fillRect(16,40,32,18); // beard
+    ctx.fillStyle='#eee'; ctx.fillRect(16,40,32,18);
     ctx.fillStyle='#111'; ctx.fillRect(24,42,16,4);
   } else {
     ctx.fillRect(18,20,7,10); ctx.fillRect(39,20,7,10);
-    ctx.lineWidth = 4; ctx.strokeStyle = '#111';
-    ctx.beginPath();
-    if (type==='red' || type==='knight') {
-      ctx.moveTo(18,44); ctx.lineTo(46,44); // serious
-    } else {
-      ctx.arc(32,36,13,0.15*Math.PI,0.85*Math.PI); // classic smile
-    }
+    ctx.lineWidth = 4; ctx.strokeStyle = '#111'; ctx.beginPath();
+    if (type==='red' || type==='knight') { ctx.moveTo(18,44); ctx.lineTo(46,44); }
+    else { ctx.arc(32,36,13,0.15*Math.PI,0.85*Math.PI); }
     ctx.stroke();
   }
-  const t = new THREE.CanvasTexture(c);
-  t.magFilter = THREE.NearestFilter;
-  return t;
+  const t = new THREE.CanvasTexture(c); t.magFilter = THREE.NearestFilter; return t;
 }
 
-// Draw File Select Preview of Classic Noob
 (function drawPreview(){
-  const cv = document.getElementById('noob-preview-canvas');
-  const ctx = cv.getContext('2d');
-  ctx.fillStyle = '#f5cd30'; ctx.fillRect(40,8,30,28); // head
+  const cv = document.getElementById('noob-preview-canvas'); const ctx = cv.getContext('2d');
+  ctx.fillStyle = '#f5cd30'; ctx.fillRect(40,8,30,28);
   ctx.fillStyle = '#111'; ctx.fillRect(47,16,4,6); ctx.fillRect(59,16,4,6);
   ctx.beginPath(); ctx.arc(55,25,7,0.1*Math.PI,0.9*Math.PI); ctx.stroke();
-  ctx.fillStyle = '#f5cd30'; ctx.fillRect(20,38,16,36); ctx.fillRect(74,38,16,36); // arms
-  ctx.fillStyle = '#0d69ac'; ctx.fillRect(37,38,36,38); // torso
+  ctx.fillStyle = '#f5cd30'; ctx.fillRect(20,38,16,36); ctx.fillRect(74,38,16,36);
+  ctx.fillStyle = '#0d69ac'; ctx.fillRect(37,38,36,38);
   ctx.fillStyle = '#e52521'; ctx.fillRect(45,45,20,22);
   ctx.strokeStyle='#fff'; ctx.lineWidth=2; ctx.strokeRect(45,45,20,22);
   ctx.fillStyle='#fff'; ctx.font='bold 16px sans-serif'; ctx.fillText('R',49,62);
-  ctx.fillStyle = '#4b974b'; ctx.fillRect(37,78,17,34); ctx.fillRect(56,78,17,34); // legs
+  ctx.fillStyle = '#4b974b'; ctx.fillRect(37,78,17,34); ctx.fillRect(56,78,17,34);
 })();
 
 // ================= GAME STATE =================
 const G = {
   hp: 10, maxHp: 10, sp: 5, maxSp: 5, bp: 3, maxBp: 3,
-  lvl: 1, xp: 0, tix: 50, bux: 0,
+  lvl: 1, xp: 0, tix: 50, lvlUpHp: 0,
   zone: 'pre_hotel',
   flags: {
     hasSword: false, hasDynamite: false, hasShrink: false,
-    watchedTV: false, convTriggered: false, terryTalked: false,
     shedletskySaved: false, noobadorDefeated: false, supremeAntDefeated: false,
-    hasAdventurerID: false, jimSaved: false, castleUnlocked: false,
-    statueDefeated: false, gotIceDagger: false
+    hasAdventurerID: false, jimSaved: false, castleUnlocked: false, gotIceDagger: false
   },
-  activeTool: 'ball', // 'ball' | 'dynamite' | 'shrink'
-  isShrunk: false,
-  defeatedEnemies: {},
-  collectedPickups: {},
-  brokenBlocks: {},
+  activeTool: 'ball', isShrunk: false,
+  defeatedEnemies: {}, collectedPickups: {}, brokenBlocks: {},
   cards: [
-    // {id, name, cost, sp, type, desc, owned, equipped}
     {id:'power_stab', name:'Power Stab', bp:1, sp:3, type:'Action', desc:'Serangan pedang kuat (+2 DMG).', owned:false, equipped:false},
     {id:'hp_plus', name:'HP+', bp:2, sp:0, type:'Passive', desc:'Tambah +5 Max HP.', owned:false, equipped:false},
     {id:'linebounce', name:'Linebounce', bp:1, sp:2, type:'Action', desc:'Bola memantul ke semua musuh.', owned:false, equipped:false},
-    {id:'fireball', name:'Fireball', bp:2, sp:2, type:'Action', desc:'Lempar bola api (Burn 3 giliran).', owned:false, equipped:false},
-    {id:'safe_guard', name:'Safe Guard', bp:2, sp:0, type:'Passive', desc:'Kurangi damage saat Block.', owned:false, equipped:false},
-    {id:'cure', name:'Cure', bp:1, sp:3, type:'Action', desc:'Pulihkan 5 HP di battle.', owned:false, equipped:false},
+    {id:'fireball', name:'Fireball', bp:2, sp:2, type:'Action', desc:'Bola api membakar musuh 3 giliran.', owned:false, equipped:false},
+    {id:'safe_guard', name:'Safe Guard', bp:2, sp:0, type:'Passive', desc:'Kurangi damage lebih besar saat Block.', owned:false, equipped:false},
+    {id:'cure', name:'Cure', bp:1, sp:3, type:'Action', desc:'Pulihkan 5 HP saat battle.', owned:false, equipped:false},
     {id:'baller', name:'Baller', bp:3, sp:0, type:'Passive', desc:'+1 Ball DMG (nonaktifkan Sword).', owned:false, equipped:false},
     {id:'knight', name:'Knight', bp:3, sp:0, type:'Passive', desc:'+1 Sword DMG (nonaktifkan Ball).', owned:false, equipped:false}
   ],
@@ -571,12 +544,10 @@ const G = {
     {id:'bloxy_cola', name:'Bloxy Cola', desc:'Pulihkan 5 SP', hp:0, sp:5, qty:1}
   ]
 };
-
 function getUsedBP() { return G.cards.filter(c=>c.equipped).reduce((a,b)=>a+b.bp,0); }
 function hasCard(id) { return G.cards.some(c=>c.id===id && c.equipped); }
 function addItem(id, name, desc, hp, sp) {
-  const f = G.items.find(i=>i.id===id);
-  if (f) f.qty++; else G.items.push({id,name,desc,hp,sp,qty:1});
+  const f = G.items.find(i=>i.id===id); if (f) f.qty++; else G.items.push({id,name,desc,hp,sp,qty:1});
 }
 function unlockCard(id) {
   const c = G.cards.find(x=>x.id===id);
@@ -584,1506 +555,1241 @@ function unlockCard(id) {
   recalcStats();
 }
 function recalcStats() {
-  const bonusHp = hasCard('hp_plus') ? 5 : 0;
-  const baseMax = 10 + (G.lvlUpHp||0)*5;
-  G.maxHp = baseMax + bonusHp;
+  G.maxHp = 10 + G.lvlUpHp*5 + (hasCard('hp_plus')?5:0);
   if (G.hp > G.maxHp) G.hp = G.maxHp;
   updateHUD();
 }
 
-// ================= THREE.JS SCENE SETUP =================
+// ================= THREE.JS SCENE & VFX =================
 const scene = new THREE.Scene();
-const camera = new THREE.PerspectiveCamera(50, innerWidth/innerHeight, 0.1, 300);
+const camera = new THREE.PerspectiveCamera(48, innerWidth/innerHeight, 0.1, 300);
 const renderer = new THREE.WebGLRenderer({antialias:true});
 renderer.setSize(innerWidth, innerHeight);
 renderer.shadowMap.enabled = true;
 document.body.appendChild(renderer.domElement);
 
-const ambLight = new THREE.AmbientLight(0xffffff, 0.72);
-scene.add(ambLight);
-const dirLight = new THREE.DirectionalLight(0xfff7e0, 0.75);
-dirLight.position.set(18, 35, 22);
-dirLight.castShadow = true;
+scene.add(new THREE.HemisphereLight(0xffffff, 0x3a3250, 0.65));
+const dirLight = new THREE.DirectionalLight(0xfff6dc, 0.78);
+dirLight.position.set(18, 36, 22); dirLight.castShadow = true;
 dirLight.shadow.mapSize.set(1024,1024);
-dirLight.shadow.camera.left = -40; dirLight.shadow.camera.right = 40;
-dirLight.shadow.camera.top = 40; dirLight.shadow.camera.bottom = -40;
+dirLight.shadow.camera.left=-45; dirLight.shadow.camera.right=45; dirLight.shadow.camera.top=45; dirLight.shadow.camera.bottom=-45;
 scene.add(dirLight);
 
-window.addEventListener('resize', () => {
-  camera.aspect = innerWidth/innerHeight;
-  camera.updateProjectionMatrix();
-  renderer.setSize(innerWidth, innerHeight);
+window.addEventListener('resize', ()=>{
+  camera.aspect=innerWidth/innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth,innerHeight);
 });
 
-// ================= R6 CHARACTER & MODEL BUILDERS =================
+const zoneGroup = new THREE.Group(); scene.add(zoneGroup);
+const battleGroup = new THREE.Group(); scene.add(battleGroup); battleGroup.visible = false;
+const fxGroup = new THREE.Group(); scene.add(fxGroup);
+
+let fxParticles = []; // {mesh, vx, vy, vz, life, maxLife, rot}
+let snowParticles = [];
+let camShake = 0;
+
+function spawnBurst(x,y,z, col='#ffe047', count=12, spd=6) {
+  const geo = new THREE.BoxGeometry(0.24, 0.24, 0.24);
+  const mat = new THREE.MeshBasicMaterial({color:col});
+  for (let i=0; i<count; i++) {
+    const m = new THREE.Mesh(geo, mat);
+    m.position.set(x,y,z);
+    fxGroup.add(m);
+    const a = Math.random()*Math.PI*2;
+    fxParticles.push({
+      mesh:m, vx:Math.cos(a)*(1+Math.random()*spd), vy:2+Math.random()*spd, vz:Math.sin(a)*(1+Math.random()*spd),
+      life:0.45+Math.random()*0.25, maxLife:0.7, grav:14
+    });
+  }
+}
+
+function spawnSlashArc(x,y,z, dirSign=1, col='#fff275') {
+  const geo = new THREE.RingGeometry(1.1, 1.85, 16, 1, -Math.PI*0.45, Math.PI*0.9);
+  const mat = new THREE.MeshBasicMaterial({color:col, side:THREE.DoubleSide, transparent:true, opacity:0.92});
+  const m = new THREE.Mesh(geo, mat);
+  m.position.set(x, y+1.3, z);
+  m.rotation.y = dirSign>0 ? 0 : Math.PI;
+  fxGroup.add(m);
+  fxParticles.push({mesh:m, vx:dirSign*2, vy:0, vz:0, life:0.22, maxLife:0.22, grav:0, isArc:true});
+}
+
+function spawnCallout(txt, worldPos, color='#ffe047') {
+  const v = worldPos.clone().project(camera);
+  const sx = (v.x*0.5 + 0.5)*innerWidth;
+  const sy = (-v.y*0.5 + 0.5)*innerHeight;
+  const d = document.createElement('div');
+  d.className = 'float-callout';
+  d.style.left = sx+'px'; d.style.top = sy+'px'; d.style.color = color;
+  d.textContent = txt;
+  document.getElementById('fx-layer').appendChild(d);
+  setTimeout(()=>d.remove(), 850);
+}
+
+// ================= ARTICULATED R6 & MODELS =================
 function buildR6(opts={}) {
-  const g = new THREE.Group();
-  const cHead = opts.head || '#f5cd30';
-  const cTorso = opts.torso || '#0d69ac';
-  const cArm = opts.arm || '#f5cd30';
-  const cLeg = opts.leg || '#4b974b';
+  const root = new THREE.Group();
+  const bodyPivot = new THREE.Group(); // Allows whole-body tilt/jump squash!
+  root.add(bodyPivot);
 
-  // Legs
-  const legGeo = new THREE.BoxGeometry(0.46, 1.0, 0.48);
-  const legMat = new THREE.MeshLambertMaterial({color: cLeg});
-  const legL = new THREE.Mesh(legGeo, legMat); legL.position.set(-0.26, 0.5, 0); legL.castShadow=true;
-  const legR = new THREE.Mesh(legGeo, legMat); legR.position.set(0.26, 0.5, 0); legR.castShadow=true;
+  const cHead=opts.head||'#f5cd30', cTorso=opts.torso||'#0d69ac', cArm=opts.arm||'#f5cd30', cLeg=opts.leg||'#4b974b';
 
-  // Torso
-  const torsoGeo = new THREE.BoxGeometry(1.0, 1.05, 0.52);
-  let torsoMats;
-  if (opts.noobLogo) {
-    const plain = new THREE.MeshLambertMaterial({color: cTorso});
-    const front = new THREE.MeshLambertMaterial({map: makeNoobChestTex()});
-    torsoMats = [plain, plain, plain, plain, front, plain];
-  } else {
-    torsoMats = new THREE.MeshLambertMaterial({color: cTorso});
+  // Jointed Limbs (Pivot at top shoulder/hip for realistic swing!)
+  function makeLimb(w,h,d,col,px,py,pz) {
+    const piv = new THREE.Group(); piv.position.set(px,py,pz);
+    const m = new THREE.Mesh(new THREE.BoxGeometry(w,h,d), new THREE.MeshLambertMaterial({color:col}));
+    m.position.y = -h/2; m.castShadow = true; piv.add(m);
+    bodyPivot.add(piv);
+    return piv;
   }
-  const torso = new THREE.Mesh(torsoGeo, torsoMats);
-  torso.position.set(0, 1.52, 0); torso.castShadow = true;
 
-  // Arms
-  const armGeo = new THREE.BoxGeometry(0.42, 1.0, 0.46);
-  const armMat = new THREE.MeshLambertMaterial({color: cArm});
-  const armL = new THREE.Mesh(armGeo, armMat); armL.position.set(-0.74, 1.52, 0); armL.castShadow=true;
-  const armR = new THREE.Mesh(armGeo, armMat); armR.position.set(0.74, 1.52, 0); armR.castShadow=true;
+  const legL = makeLimb(0.45, 1.0, 0.46, cLeg, -0.26, 1.0, 0);
+  const legR = makeLimb(0.45, 1.0, 0.46, cLeg,  0.26, 1.0, 0);
 
-  // Head
-  const headGeo = new THREE.BoxGeometry(0.78, 0.78, 0.78);
-  const hPlain = new THREE.MeshLambertMaterial({color: cHead});
-  const hFace = new THREE.MeshLambertMaterial({map: makeFaceTex(opts.face||'noob')});
-  const head = new THREE.Mesh(headGeo, [hPlain,hPlain,hPlain,hPlain,hFace,hPlain]);
-  head.position.set(0, 2.48, 0); head.castShadow = true;
+  const torsoMats = opts.noobLogo
+    ? [0,1,2,3].map(()=>new THREE.MeshLambertMaterial({color:cTorso})).concat([new THREE.MeshLambertMaterial({map:makeNoobChestTex()}), new THREE.MeshLambertMaterial({color:cTorso})])
+    : new THREE.MeshLambertMaterial({color:cTorso});
+  const torso = new THREE.Mesh(new THREE.BoxGeometry(1.0, 1.05, 0.52), torsoMats);
+  torso.position.set(0, 1.52, 0); torso.castShadow = true; bodyPivot.add(torso);
 
-  // Optional accessories
-  if (opts.hat === 'crown') {
+  const armL = makeLimb(0.42, 1.0, 0.44, cArm, -0.74, 2.0, 0);
+  const armR = makeLimb(0.42, 1.0, 0.44, cArm,  0.74, 2.0, 0);
+
+  // Held Sword attached to ArmR!
+  const sw = new THREE.Group(); sw.position.set(0, -0.9, 0.2);
+  const blade = new THREE.Mesh(new THREE.BoxGeometry(0.14, 1.25, 0.22), new THREE.MeshLambertMaterial({color:opts.swordColor||'#b87333'}));
+  blade.position.y = 0.55; blade.rotation.x = Math.PI/2.4;
+  const hilt = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.12, 0.14), new THREE.MeshLambertMaterial({color:'#442b12'}));
+  sw.add(blade, hilt); sw.visible = !!opts.hasSwordVis;
+  armR.add(sw);
+
+  const head = new THREE.Mesh(new THREE.BoxGeometry(0.78,0.78,0.78), [
+    new THREE.MeshLambertMaterial({color:cHead}), new THREE.MeshLambertMaterial({color:cHead}),
+    new THREE.MeshLambertMaterial({color:cHead}), new THREE.MeshLambertMaterial({color:cHead}),
+    new THREE.MeshLambertMaterial({map:makeFaceTex(opts.face||'noob')}), new THREE.MeshLambertMaterial({color:cHead})
+  ]);
+  head.position.set(0, 2.48, 0); head.castShadow = true; bodyPivot.add(head);
+
+  if (opts.hat==='crown') {
     const cr = new THREE.Mesh(new THREE.CylinderGeometry(0.42,0.38,0.38,6), new THREE.MeshLambertMaterial({color:'#ffd84d'}));
-    cr.position.set(0, 3.05, 0); g.add(cr);
-  } else if (opts.hat === 'wizard') {
-    const cone = new THREE.Mesh(new THREE.ConeGeometry(0.55,0.9,8), new THREE.MeshLambertMaterial({color:'#2e55d4'}));
-    cone.position.set(0, 3.25, 0); g.add(cone);
-  } else if (opts.hat === 'helmet') {
-    const helm = new THREE.Mesh(new THREE.BoxGeometry(0.88,0.45,0.88), new THREE.MeshLambertMaterial({color:'#a0a8b0'}));
-    helm.position.set(0, 2.75, 0); g.add(helm);
-  } else if (opts.hat === 'hood') {
-    const hood = new THREE.Mesh(new THREE.BoxGeometry(0.88,0.88,0.88), new THREE.MeshLambertMaterial({color:'#111'}));
-    hood.position.set(0, 2.48, -0.02); g.add(hood);
+    cr.position.set(0, 3.05, 0); bodyPivot.add(cr);
+  } else if (opts.hat==='wizard') {
+    const cn = new THREE.Mesh(new THREE.ConeGeometry(0.55,0.95,8), new THREE.MeshLambertMaterial({color:'#2e55d4'}));
+    cn.position.set(0, 3.25, 0); bodyPivot.add(cn);
+  } else if (opts.hat==='helmet') {
+    const hl = new THREE.Mesh(new THREE.BoxGeometry(0.88,0.45,0.88), new THREE.MeshLambertMaterial({color:'#adb5bd'}));
+    hl.position.set(0, 2.75, 0); bodyPivot.add(hl);
   }
 
-  // Held sword visual (right hand)
-  const sw = new THREE.Mesh(new THREE.BoxGeometry(0.14, 1.2, 0.14), new THREE.MeshLambertMaterial({color: opts.swordColor || '#b87333'}));
-  sw.position.set(0.75, 1.5, 0.6); sw.rotation.x = Math.PI/3; sw.visible = !!opts.hasSwordVis;
-  g.add(sw);
-
-  g.add(legL, legR, torso, armL, armR, head);
-  g.userData = { legL, legR, armL, armR, head, swordVis: sw };
-  if (opts.scale) g.scale.setScalar(opts.scale);
-  return g;
+  root.userData = { bodyPivot, legL, legR, armL, armR, head, swordVis: sw };
+  if (opts.scale) root.scale.setScalar(opts.scale);
+  return root;
 }
 
 function buildPenguin(color='#2450a6') {
   const g = new THREE.Group();
-  const body = new THREE.Mesh(new THREE.SphereGeometry(0.6, 12, 10), new THREE.MeshLambertMaterial({color}));
-  body.scale.set(1,1.25,0.95); body.position.y = 0.75; body.castShadow = true;
-  const belly = new THREE.Mesh(new THREE.SphereGeometry(0.45, 10, 8), new THREE.MeshLambertMaterial({color:'#eef'}));
-  belly.position.set(0, 0.7, 0.25);
-  const beak = new THREE.Mesh(new THREE.ConeGeometry(0.18, 0.35, 6), new THREE.MeshLambertMaterial({color:'#ff9900'}));
-  beak.rotation.x = Math.PI/2; beak.position.set(0, 1.0, 0.62);
-  const glasses = new THREE.Mesh(new THREE.BoxGeometry(0.65, 0.18, 0.15), new THREE.MeshLambertMaterial({color:'#111'}));
-  glasses.position.set(0, 1.15, 0.5);
-  g.add(body, belly, beak, glasses);
-  return g;
+  const body = new THREE.Mesh(new THREE.SphereGeometry(0.6,12,10), new THREE.MeshLambertMaterial({color}));
+  body.scale.set(1,1.25,0.95); body.position.y=0.75; body.castShadow=true;
+  const belly = new THREE.Mesh(new THREE.SphereGeometry(0.45,10,8), new THREE.MeshLambertMaterial({color:'#eef'}));
+  belly.position.set(0,0.7,0.25);
+  const beak = new THREE.Mesh(new THREE.ConeGeometry(0.18,0.35,6), new THREE.MeshLambertMaterial({color:'#ff9900'}));
+  beak.rotation.x=Math.PI/2; beak.position.set(0,1.0,0.62);
+  const gl = new THREE.Mesh(new THREE.BoxGeometry(0.65,0.18,0.15), new THREE.MeshLambertMaterial({color:'#111'}));
+  gl.position.set(0,1.15,0.5);
+  g.add(body,belly,beak,gl); return g;
 }
 
 function buildCritter(kind) {
   const g = new THREE.Group();
-  if (kind === 'wolf' || kind === 'bear') {
+  if (kind==='wolf' || kind==='bear') {
     const col = kind==='wolf' ? '#e8eef5' : '#ffffff';
-    const b = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.85, 1.5), new THREE.MeshLambertMaterial({color:col}));
-    b.position.y = 0.7; b.castShadow=true;
-    const h = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.65, 0.7), new THREE.MeshLambertMaterial({color:col}));
-    h.position.set(0, 1.15, 0.75);
-    g.add(b, h);
+    const b = new THREE.Mesh(new THREE.BoxGeometry(1.1,0.85,1.5), new THREE.MeshLambertMaterial({color:col}));
+    b.position.y=0.7; b.castShadow=true;
+    const h = new THREE.Mesh(new THREE.BoxGeometry(0.7,0.65,0.7), new THREE.MeshLambertMaterial({color:col}));
+    h.position.set(0,1.15,0.75); g.add(b,h);
     if (kind==='bear') {
       const cap = new THREE.Mesh(new THREE.ConeGeometry(0.32,0.55,8), new THREE.MeshLambertMaterial({color:'#7ec8f2'}));
-      cap.position.set(0, 1.7, 0.75); g.add(cap);
+      cap.position.set(0,1.7,0.75); g.add(cap);
     }
-  } else if (kind === 'ant' || kind === 'supreme_ant') {
-    const sc = kind==='supreme_ant' ? 1.85 : 1.0;
+  } else if (kind==='ant' || kind==='supreme_ant') {
     const col = kind==='supreme_ant' ? '#4a5a70' : '#1a1a22';
-    const b = new THREE.Mesh(new THREE.BoxGeometry(0.85, 0.5, 1.1), new THREE.MeshLambertMaterial({color:col}));
-    b.position.y = 0.45; b.castShadow=true;
-    const h = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.55, 0.6), new THREE.MeshLambertMaterial({color:col}));
-    h.position.set(0, 0.75, 0.65);
-    g.add(b, h);
-    g.scale.setScalar(sc);
-  } else if (kind === 'statue') {
+    const b = new THREE.Mesh(new THREE.BoxGeometry(0.85,0.5,1.1), new THREE.MeshLambertMaterial({color:col}));
+    b.position.y=0.45; b.castShadow=true;
+    const h = new THREE.Mesh(new THREE.BoxGeometry(0.6,0.55,0.6), new THREE.MeshLambertMaterial({color:col}));
+    h.position.set(0,0.75,0.65); g.add(b,h);
+    if (kind==='supreme_ant') g.scale.setScalar(1.8);
+  } else if (kind==='statue') {
     const col = '#6d7278';
-    const base = new THREE.Mesh(new THREE.BoxGeometry(1.6, 0.6, 1.6), new THREE.MeshLambertMaterial({color:col}));
-    base.position.y = 0.3;
-    const colm = new THREE.Mesh(new THREE.BoxGeometry(1.1, 2.8, 1.1), new THREE.MeshLambertMaterial({color:col}));
-    colm.position.y = 1.9; colm.castShadow=true;
-    const head = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.9, 0.9), new THREE.MeshLambertMaterial({color:'#888d94'}));
-    head.position.y = 3.6;
-    g.add(base, colm, head);
+    const bs = new THREE.Mesh(new THREE.BoxGeometry(1.6,0.6,1.6), new THREE.MeshLambertMaterial({color:col})); bs.position.y=0.3;
+    const cl = new THREE.Mesh(new THREE.BoxGeometry(1.1,2.8,1.1), new THREE.MeshLambertMaterial({color:col})); cl.position.y=1.9; cl.castShadow=true;
+    const hd = new THREE.Mesh(new THREE.BoxGeometry(0.9,0.9,0.9), new THREE.MeshLambertMaterial({color:'#888d94'})); hd.position.y=3.6;
+    g.add(bs,cl,hd);
   } else {
-    // Winged / Smugupine / Generic
-    const b = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.7, 0.9), new THREE.MeshLambertMaterial({color:'#555b66'}));
-    b.position.y = 0.5; b.castShadow=true;
-    g.add(b);
+    const b = new THREE.Mesh(new THREE.BoxGeometry(0.9,0.7,0.9), new THREE.MeshLambertMaterial({color:'#555b66'}));
+    b.position.y=0.5; b.castShadow=true; g.add(b);
   }
   return g;
 }
 
-// Player Mesh (Classic Noob + Old R Logo!)
-const playerMesh = buildR6({ head:'#f5cd30', torso:'#0d69ac', arm:'#f5cd30', leg:'#4b974b', noobLogo:true, face:'noob' });
+function addTreeDecor(x, z, snow=false) {
+  const g = new THREE.Group();
+  const trunk = new THREE.Mesh(new THREE.BoxGeometry(0.8, 2.8, 0.8), new THREE.MeshLambertMaterial({color:'#6f4e37'}));
+  trunk.position.y = 1.4; trunk.castShadow = true;
+  const leafCol = snow ? '#f1f5f9' : '#2d7a36';
+  const l1 = new THREE.Mesh(new THREE.BoxGeometry(2.8, 1.5, 2.8), new THREE.MeshLambertMaterial({map:makeStudTex(leafCol,true)}));
+  l1.position.y = 3.2; l1.castShadow = true;
+  const l2 = new THREE.Mesh(new THREE.BoxGeometry(1.9, 1.2, 1.9), new THREE.MeshLambertMaterial({map:makeStudTex(leafCol,true)}));
+  l2.position.y = 4.5; l2.castShadow = true;
+  g.add(trunk, l1, l2); g.position.set(x, 0, z);
+  zoneGroup.add(g);
+}
+
+const playerMesh = buildR6({ head:'#f5cd30', torso:'#0d69ac', arm:'#f5cd30', leg:'#4b974b', noobLogo:true });
 scene.add(playerMesh);
 
-const playerState = {
-  x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0,
-  onGround: false, rotY: 0, dashCd: 0, dashTimer: 0, invuln: 0
-};
+const P = { x:0, y:0, z:0, vx:0, vy:0, vz:0, onGround:false, rotY:0, dashCd:0, dashTimer:0, invuln:0, swordSwingAnim:0 };
 
-// ================= WORLD & ZONES DATA =================
-let zoneGroup = new THREE.Group();
-scene.add(zoneGroup);
-let colliders = []; // {x,y,z,w,h,d,ref,type}
-let interactables = []; // {x,y,z,label,onInteract,mesh}
-let activeEnemies = []; // {id,name,x,y,z,homeX,homeZ,mesh,party,xp,tix}
-let activePickups = []; // {id,x,y,z,kind,val,mesh}
-let projectiles = []; // overworld thrown ball
+// ================= ZONES DATA =================
+let colliders = [], interactables = [], activeEnemies = [], activePickups = [], projectiles = [];
+let currentZoneObj = null;
 
 const ZONES = {
   pre_hotel: {
-    name: '[PRE] Hotel Room (Era Modern)',
-    bg: '#1c1829', floorCol: '#5b6375', studded: false,
-    quest: 'Tonton TV atau keluar pintu menuju Roblox HQ VIP Convention!',
-    spawn: [0, 0, 4],
-    size: [22, 16],
-    objs: [
-      {type:'box', x:-6, y:0, z:-4, w:3.5, h:1.4, d:2.4, col:'#c92a2a', label:'Kasur'},
-      {type:'box', x:0, y:0, z:-7.2, w:5, h:3.5, d:0.8, col:'#18181f', label:'TV Berita'},
-      {type:'box', x:0, y:1.2, z:-6.7, w:4.2, h:2.3, d:0.2, col:'#38a1db', label:'Layar TV'},
-      {type:'door', x:8, y:0, z:0, w:1.8, h:3.4, d:2.2, col:'#8b5a2b', to:'pre_hq', label:'Ke VIP Convention (Roblox HQ)'}
+    name:'[PRE] Hotel Room (Era Modern)', bg:'#1c1829', floorCol:'#5b6375', studded:false, bgm:'town',
+    quest:'Tonton TV berita Roblox Convention lalu keluar pintu ke kanan!', spawn:[0,0,4], size:[22,16],
+    objs:[
+      {type:'box',x:-6,y:0,z:-4,w:3.5,h:1.4,d:2.4,col:'#c92a2a'},
+      {type:'box',x:0,y:0,z:-7.2,w:5,h:3.5,d:0.8,col:'#18181f'},
+      {type:'box',x:0,y:1.2,z:-6.7,w:4.2,h:2.3,d:0.2,col:'#38a1db'},
+      {type:'door',x:8,y:0,z:0,w:1.8,h:3.4,d:2.2,col:'#8b5a2b',to:'pre_hq',label:'Ke VIP Convention (Roblox HQ)'}
     ],
-    npcs: [
-      {name:'TV Berita (Innovation News)', x:0, z:-5.5, model:'invisible', dlg:[
-        {s:'Newscaster', t:'Selamat pagi! Hari ini adalah ROBLOX VIP CONVENTION di Roblox HQ!'},
-        {s:'Newscaster', t:'CEO David Baszucki (Builderman) akan tampil LIVE sebentar lagi. Cepat berangkat!'}
-      ], onEnd:()=>{ G.flags.watchedTV=true; }}
+    npcs:[
+      {name:'TV Berita (Innovation News)',x:0,z:-5.5,model:'invisible',dlg:[
+        {s:'Newscaster',t:'Selamat pagi! Hari ini adalah ROBLOX VIP CONVENTION di Roblox HQ!'},
+        {s:'Newscaster',t:'CEO David Baszucki (Builderman) akan tampil LIVE sebentar lagi!'}
+      ]}
     ]
   },
   pre_hq: {
-    name: '[PRE] Auditorium VIP Convention',
-    bg: '#2b1b17', floorCol: '#a67b5b', studded: false,
-    quest: 'Bicara dengan David Baszucki di panggung!',
-    spawn: [0, 0, 10],
-    size: [26, 28],
-    objs: [
-      {type:'box', x:0, y:0, z:-8, w:16, h:1.4, d:8, col:'#c29b61'}, // Stage
-      {type:'box', x:-6, y:0, z:3, w:4, h:1.2, d:2, col:'#7a2e2e'},
-      {type:'box', x:6, y:0, z:3, w:4, h:1.2, d:2, col:'#7a2e2e'},
-      {type:'box', x:-6, y:0, z:7, w:4, h:1.2, d:2, col:'#7a2e2e'},
-      {type:'box', x:6, y:0, z:7, w:4, h:1.2, d:2, col:'#7a2e2e'}
+    name:'[PRE] Auditorium VIP Convention', bg:'#2b1b17', floorCol:'#a67b5b', studded:false, bgm:'town',
+    quest:'Bicara dengan David Baszucki di atas panggung!', spawn:[0,0,10], size:[26,28],
+    objs:[
+      {type:'box',x:0,y:0,z:-8,w:16,h:1.4,d:8,col:'#c29b61'},
+      {type:'box',x:-6,y:0,z:3,w:4,h:1.2,d:2,col:'#7a2e2e'}, {type:'box',x:6,y:0,z:3,w:4,h:1.2,d:2,col:'#7a2e2e'},
+      {type:'box',x:-6,y:0,z:7,w:4,h:1.2,d:2,col:'#7a2e2e'}, {type:'box',x:6,y:0,z:7,w:4,h:1.2,d:2,col:'#7a2e2e'}
     ],
-    npcs: [
-      {name:'Elder Penguin', x:-3, z:2, model:'penguin', dlg:[
-        {s:'Elder Penguin', t:'Hei anak muda! Acara VIP sebentar lagi mulai. Pergi ke panggung sana dan dengarkan pidato Dave!'}
+    npcs:[
+      {name:'Elder Penguin',x:-3,z:2,model:'penguin',dlg:[
+        {s:'Elder Penguin',t:'Acara VIP sebentar lagi mulai! Pergi ke panggung dan temui David Baszucki!'}
       ]},
-      {name:'David Baszucki', x:0, y:1.4, z:-8, model:'r6', opts:{head:'#f5cd30',torso:'#1d4ed8',arm:'#f5cd30',leg:'#222'}, dlg:[
-        {s:'David Baszucki', t:'Halo semuanya! Senang melihat ratusan developer berkumpul di Roblox HQ!'},
-        {s:'David Baszucki', t:'Ketika Eric dan aku mendirikan Roblox, kami ingin menyatukan dunia lewat permainan...'},
-        {s:'Mysterious Figure', t:'"Yeah, right." Kalian pikir kalian hebat?! Kalian membuang komunitas lama kami!', dark:true},
-        {s:'Mysterious Figure', t:'Builderman, ikut denganku!! Dan kalian Noob... hadapi anak buahku!', dark:true}
+      {name:'David Baszucki',x:0,y:1.4,z:-8,model:'r6',opts:{head:'#f5cd30',torso:'#1d4ed8',arm:'#f5cd30',leg:'#222'},dlg:[
+        {s:'David Baszucki',t:'Halo semuanya! Selamat datang di ROBLOX VIP CONVENTION!'},
+        {s:'Mysterious Figure',t:'"Yeah, right." Kalian membuang komunitas lama kami!! Builderman, ikut aku!!',dark:true},
+        {s:'Mysterious Figure',t:'Anak buahku, habisi si Noob itu!!',dark:true}
       ], onEnd:()=>{
         startBattle([
-          {name:'Nooblet', hp:4, maxHp:4, atk:1, type:'nooblet'},
-          {name:'Helmet Noob', hp:6, maxHp:6, atk:2, type:'helmet', def:1}
+          {name:'Nooblet',hp:4,maxHp:4,atk:1,type:'nooblet'},
+          {name:'Helmet Noob',hp:6,maxHp:6,atk:2,type:'helmet',def:1}
         ], false, ()=>{
           showDialogue([
-            {s:'Mysterious Figure', t:'Menarik... tapi mesin waktu ini akan mengirimmu kembali ke masa lalu!!', dark:true},
-            {s:'David Baszucki', t:'TIDAAAK! Jangan aktifkan alat itu—!!'},
-            {s:'SISTEM', t:'*ZAPPP!!* Kamu terlempar melintasi waktu ke tahun 2010...'}
-          ], ()=>{
-            showChapterCard('Prologue', 'Hello World!', ()=> changeZone('pro_hotel', [0,0,3]));
-          });
-        }, true); // with Penguin ally!
+            {s:'Mysterious Figure',t:'Mesin waktu ini akan melemparmu kembali ke tahun 2010!!',dark:true},
+            {s:'SISTEM',t:'*BOOOOM!!* Kilatan waktu membawamu ke tahun 2010...'}
+          ], ()=> showChapterCard('Prologue', 'Hello World!', ()=>changeZone('pro_hotel',[0,0,3])));
+        }, true);
       }}
     ]
   },
   pro_hotel: {
-    name: '[PRO] Kamar Hotel (Tahun 2010)',
-    bg: '#1c2b3a', floorCol: '#7b848c', studded: true,
-    quest: 'Bicara dengan Tutorial Terry lalu keluar pintu!',
-    spawn: [0, 0, 3],
-    size: [20, 16],
-    objs: [
-      {type:'box', x:-5, y:0, z:-4, w:3.5, h:1.4, d:2.4, col:'#d62828'},
-      {type:'box', x:5, y:0, z:-4, w:2.2, h:2.2, d:2.2, col:'#3a86ff'},
-      {type:'door', x:8, y:0, z:0, w:1.8, h:3.4, d:2.2, col:'#b07d4b', to:'pro_bizville', label:'Keluar ke Bizville (2010)'}
+    name:'[PRO] Kamar Hotel (Tahun 2010)', bg:'#1c2b3a', floorCol:'#7b848c', studded:true, bgm:'town',
+    quest:'Bicara dengan Tutorial Terry lalu keluar pintu!', spawn:[0,0,3], size:[20,16],
+    objs:[
+      {type:'box',x:-5,y:0,z:-4,w:3.5,h:1.4,d:2.4,col:'#d62828'},
+      {type:'box',x:5,y:0,z:-4,w:2.2,h:2.2,d:2.2,col:'#3a86ff'},
+      {type:'door',x:8,y:0,z:0,w:1.8,h:3.4,d:2.2,col:'#b07d4b',to:'pro_bizville',label:'Keluar ke Bizville (2010)'}
     ],
-    npcs: [
-      {name:'Tutorial Terry', x:-2, z:-2, model:'penguin', dlg:[
-        {s:'Tutorial Terry', t:'WOI BANGUN! KELUAR DARI KASURKU!!'},
-        {s:'Tutorial Terry', t:'Hah? Builderman diculik? Mesin waktu? Ini tahun 2010 bruh!'},
-        {s:'Tutorial Terry', t:'Cepat keluar pintu ke kanan dan temui orang-orang di Roblox HQ sana!'}
+    npcs:[
+      {name:'Tutorial Terry',x:-2,z:-2,model:'penguin',dlg:[
+        {s:'Tutorial Terry',t:'WOI BANGUN! KELUAR DARI KASURKU!!'},
+        {s:'Tutorial Terry',t:'Mesin waktu? Penculikan? Ini tahun 2010 bruh! Cepat keluar dan cek Roblox HQ!'}
       ]}
     ]
   },
   pro_bizville: {
-    name: '[PRO] Bizville 2010',
-    bg: '#5ca4e6', floorCol: '#4b974b', studded: true,
-    quest: 'Jalan ke timur (kanan) ke Roblox HQ dan temukan Shedletsky!',
-    spawn: [-12, 0, 0],
-    size: [36, 22],
-    objs: [
-      {type:'box', x:-12, y:0, z:-6, w:7, h:6, d:6, col:'#555b6e'}, // Hotel ext
-      {type:'box', x:-2, y:0, z:-6, w:8, h:6, d:6, col:'#8d99ae'}, // Library
-      {type:'box', x:9, y:0, z:-6, w:9, h:8, d:7, col:'#2b2d42'}, // Roblox HQ
-      {type:'box', x:0, y:0, z:2, w:36, h:0.15, d:4, col:'#e9d8a6'}, // Yellow brick road
-      {type:'plank', id:'plank_biz', x:16.5, y:0, z:2, w:1.2, h:3.2, d:4.5, col:'#8b5a2b'},
-      {type:'door', x:17.2, y:0, z:2, w:1.2, h:3.2, d:3.5, col:'#2e8b57', to:'pro_meadow', reqFlag:'hasSword', label:'Ke Bizville Meadow'}
+    name:'[PRO] Bizville 2010', bg:'#5ca4e6', floorCol:'#4b974b', studded:true, bgm:'town',
+    quest:'Ke timur (kanan) ke Roblox HQ dan bantu Shedletsky!', spawn:[-12,0,0], size:[36,22],
+    trees:[[-8,-8],[1,-8],[15,-8],[-14,7],[0,8],[11,8]],
+    objs:[
+      {type:'box',x:-12,y:0,z:-6,w:7,h:6,d:6,col:'#555b6e'},
+      {type:'box',x:-2,y:0,z:-6,w:8,h:6,d:6,col:'#8d99ae'},
+      {type:'box',x:9,y:0,z:-6,w:9,h:8,d:7,col:'#2b2d42'},
+      {type:'box',x:0,y:0,z:2,w:36,h:0.15,d:4,col:'#e9d8a6'},
+      {type:'plank',id:'plank_biz',x:16.5,y:0,z:2,w:1.2,h:3.2,d:4.5,col:'#8b5a2b'},
+      {type:'door',x:17.2,y:0,z:2,w:1.2,h:3.2,d:3.5,col:'#2e8b57',to:'pro_meadow',reqFlag:'hasSword',label:'Ke Bizville Meadow'}
     ],
-    npcs: [
-      {name:'Patrick', x:-5, z:4, model:'r6', opts:{torso:'#2e8b57',leg:'#333'}, dlg:[
-        {s:'Patrick', t:'Selamat datang di Bizville! Ikuti jalan kuning ke arah kanan menuju Roblox HQ.'}
-      ]},
-      {name:'Shedletsky', x:12, z:1, model:'r6', opts:{head:'#f5cd30',torso:'#ffffff',arm:'#f5cd30',leg:'#1d4ed8'}, dlg:[
-        {s:'Shedletsky', t:'Ughh... kepalaku pusing... Red Noob dan Blue Noob menghajarku!'},
-        {s:'Shedletsky', t:'Mereka bekerja untuk penculik Builderman dan mengincar pedang Sword Fight on the Heights!'},
-        {s:'Red & Blue Noob', t:'WAHAHAHA! Hei penantang baru! Rasakan kekuatan MERAH dan BIRU!!'},
+    npcs:[
+      {name:'Patrick',x:-5,z:4,model:'r6',opts:{torso:'#2e8b57',leg:'#333'},dlg:[{s:'Patrick',t:'Selamat datang di Bizville 2010! Pergi ke timur ke Roblox HQ!'}]},
+      {name:'Shedletsky',x:12,z:1,model:'r6',opts:{torso:'#ffffff',leg:'#1d4ed8'},dlg:[
+        {s:'Shedletsky',t:'Ughh... Red & Blue Noob menghajarku! Mereka mengincar pedang SFOTH!'},
+        {s:'Red & Blue Noob',t:'WAHAHAHA! Rasakan kekuatan MERAH dan BIRU!!'}
       ], onEnd:()=>{
         if (!G.flags.shedletskySaved) {
           startBattle([
-            {name:'Blue Noob', hp:5, maxHp:5, atk:2, type:'blue_noob'},
-            {name:'Red Noob', hp:5, maxHp:5, atk:2, type:'red_noob'}
+            {name:'Blue Noob',hp:5,maxHp:5,atk:2,type:'blue_noob'},
+            {name:'Red Noob',hp:5,maxHp:5,atk:2,type:'red_noob'}
           ], false, ()=>{
-            G.flags.shedletskySaved = true;
-            G.flags.hasSword = true;
-            playerMesh.userData.swordVis.visible = true;
-            updateHUD();
+            G.flags.shedletskySaved=true; G.flags.hasSword=true;
+            playerMesh.userData.swordVis.visible=true; updateHUD();
             showDialogue([
-              {s:'Red & Blue Noob', t:'Aduh!! Lariiii! Kita lapor ke Boss Noobador!!'},
-              {s:'Shedletsky', t:'Kerja bagus! Ambil WOODEN SWORD ini! Tekan [F] untuk menebas papan kayu di kanan HQ dan lanjut ke Meadow!'}
+              {s:'Red & Blue Noob',t:'Aduh!! Lapor ke Boss Noobador!!'},
+              {s:'Shedletsky',t:'Ambil WOODEN SWORD ini! Tekan [F] untuk menebas papan kayu di kanan HQ!'}
             ]);
           });
-        } else {
-          showDialogue([{s:'Shedletsky', t:'Tekan [F] untuk menghancurkan papan kayu di kanan dan hentikan pencuri Ice Dagger!'}]);
-        }
+        } else showDialogue([{s:'Shedletsky',t:'Tekan [F] untuk menebas papan kayu di kanan!'}]);
       }}
     ],
-    enemies: [
-      {id:'biz_1', name:'Nooblet', x:4, z:3, party:[{name:'Nooblet',hp:4,maxHp:4,atk:1,type:'nooblet'}], xp:4, tix:6}
-    ],
-    pickups: [
-      {id:'pk_biz1', x:6, y:0.8, z:-1.5, kind:'tix', val:15},
-      {id:'pk_biz2', x:-8, y:0.8, z:6, kind:'item', val:{id:'cheezburger',name:'Cheezburger',desc:'Pulihkan 5 HP',hp:5,sp:0}}
-    ]
+    enemies:[{id:'biz_1',name:'Nooblet',x:4,z:3,party:[{name:'Nooblet',hp:4,maxHp:4,atk:1,type:'nooblet'}],xp:4,tix:6}],
+    pickups:[{id:'pk_biz1',x:6,y:0.8,z:-1.5,kind:'tix',val:15},{id:'pk_biz2',x:-8,y:0.8,z:6,kind:'item',val:{id:'cheezburger',name:'Cheezburger',desc:'Pulihkan 5 HP',hp:5,sp:0}}]
   },
   pro_meadow: {
-    name: '[PRO] Bizville Meadow',
-    bg: '#68b6f3', floorCol: '#4b974b', studded: true,
-    quest: 'Kalahkan Boss Noobador untuk membuka jalan ke Caves (Chapter 1)!',
-    spawn: [-14, 0, 0],
-    size: [36, 22],
-    objs: [
-      {type:'box', x:-4, y:0, z:-3, w:6, h:1.5, d:5, col:'#388e3c'}, // Hill
-      {type:'box', x:4, y:0, z:4, w:5, h:1.5, d:5, col:'#388e3c'},
-      {type:'door', x:-17, y:0, z:0, w:1.4, h:3.2, d:3.2, col:'#2e8b57', to:'pro_bizville', label:'Kembali ke Bizville'},
-      {type:'door', x:17, y:0, z:0, w:1.8, h:3.6, d:4, col:'#4a4e69', to:'ch1_caves', reqFlag:'noobadorDefeated', label:'Masuk ke Gua (Chapter 1)'}
+    name:'[PRO] Bizville Meadow', bg:'#68b6f3', floorCol:'#4b974b', studded:true, bgm:'town',
+    quest:'Kalahkan Boss Noobador di ujung padang rumput!', spawn:[-14,0,0], size:[36,22],
+    trees:[[-12,-7],[0,-8],[12,-8],[-9,8],[6,8]],
+    objs:[
+      {type:'box',x:-4,y:0,z:-3,w:6,h:1.5,d:5,col:'#388e3c'},
+      {type:'box',x:4,y:0,z:4,w:5,h:1.5,d:5,col:'#388e3c'},
+      {type:'door',x:-17,y:0,z:0,w:1.4,h:3.2,d:3.2,col:'#2e8b57',to:'pro_bizville',label:'Kembali ke Bizville'},
+      {type:'door',x:17,y:0,z:0,w:1.8,h:3.6,d:4,col:'#4a4e69',to:'ch1_caves',reqFlag:'noobadorDefeated',label:'Masuk ke Gua (Chapter 1)'}
     ],
-    npcs: [
-      {name:'Noobador', x:11, z:0, model:'r6', opts:{head:'#f5cd30',torso:'#e03e3e',arm:'#f5cd30',leg:'#ffd84d',scale:1.25}, dlg:[
-        {s:'Noobador', t:'Berhenti di situ, bocah! Jadi kamu yang bikin Red & Blue Noob babak belur?!'},
-        {s:'Red & Blue Noob', t:'WAHAHAHA! Sekarang ada Boss Noobador! Bersiaplah makan tanah!!'}
+    npcs:[
+      {name:'Noobador',x:11,z:0,model:'r6',opts:{torso:'#e03e3e',leg:'#ffd84d',scale:1.25},dlg:[
+        {s:'Noobador',t:'Berhenti di situ, bocah! Makan nih pukulan Noobador + Red & Blue!!'}
       ], onEnd:()=>{
         if (!G.flags.noobadorDefeated) {
           startBattle([
-            {name:'Red Noob', hp:4, maxHp:4, atk:2, type:'red_noob'},
-            {name:'Blue Noob', hp:4, maxHp:4, atk:2, type:'blue_noob'},
-            {name:'Noobador', hp:15, maxHp:15, atk:3, type:'noobador'}
+            {name:'Red Noob',hp:4,maxHp:4,atk:2,type:'red_noob'},
+            {name:'Blue Noob',hp:4,maxHp:4,atk:2,type:'blue_noob'},
+            {name:'Noobador',hp:15,maxHp:15,atk:3,type:'noobador'}
           ], false, ()=>{
-            G.flags.noobadorDefeated = true;
-            unlockCard('power_stab');
-            showDialogue([
-              {s:'Noobador', t:'Ugghhh... kuat juga kamu... Red, Blue, mundur!!'},
-              {s:'Tutorial Terry', t:'Mantap! Ini ambil kartu [POWER STAB]! Tekan [TAB] → Cards untuk memasang kartu dengan BP kamu. Sekarang masuk gua di depan menuju Chapter 1!'}
-            ]);
+            G.flags.noobadorDefeated=true; unlockCard('power_stab');
+            showDialogue([{s:'Tutorial Terry',t:'Mantap! Ini kartu [POWER STAB]! Masuk gua di kanan menuju Chapter 1!'}]);
           });
-        } else {
-          showDialogue([{s:'Tutorial Terry', t:'Lanjut masuk ke Gua di kanan!'}]);
         }
       }}
     ],
-    enemies: [
-      {id:'mead_1', name:'Winged Nooblet', x:-4, z:3, party:[{name:'Winged Nooblet',hp:5,maxHp:5,atk:2,type:'winged'}], xp:6, tix:8},
-      {id:'mead_2', name:'Sharp Nooblet', x:3, z:-4, party:[{name:'Sharp Nooblet',hp:5,maxHp:5,atk:2,type:'nooblet'},{name:'Nooblet',hp:4,maxHp:4,atk:1,type:'nooblet'}], xp:8, tix:10}
+    enemies:[
+      {id:'mead_1',name:'Winged Nooblet',x:-4,z:3,party:[{name:'Winged Nooblet',hp:5,maxHp:5,atk:2,type:'winged'}],xp:6,tix:8},
+      {id:'mead_2',name:'Sharp Nooblet',x:3,z:-4,party:[{name:'Sharp Nooblet',hp:5,maxHp:5,atk:2,type:'nooblet'},{name:'Nooblet',hp:4,maxHp:4,atk:1,type:'nooblet'}],xp:8,tix:10}
     ],
-    pickups: [
-      {id:'pk_mead1', x:-4, y:2.2, z:-3, kind:'card', val:'linebounce'},
-      {id:'pk_mead2', x:4, y:2.2, z:4, kind:'tix', val:20}
-    ]
+    pickups:[{id:'pk_mead1',x:-4,y:2.2,z:-3,kind:'card',val:'linebounce'},{id:'pk_mead2',x:4,y:2.2,z:4,kind:'tix',val:20}]
   },
   ch1_caves: {
-    name: '[CH1] The Caves (Gua Bawah Tanah)',
-    bg: '#232830', floorCol: '#707780', studded: true,
-    quest: 'Kalahkan Boss Supreme Ant di ujung gua untuk menuju Roadtown!',
-    spawn: [-14, 0, 0],
-    size: [36, 22],
-    objs: [
-      {type:'box', x:-5, y:0, z:-5, w:6, h:2, d:5, col:'#586069'},
-      {type:'box', x:4, y:0, z:5, w:6, h:2, d:5, col:'#586069'},
-      {type:'door', x:-17, y:0, z:0, w:1.4, h:3.2, d:3.2, col:'#2e8b57', to:'pro_meadow', label:'Kembali ke Meadow'},
-      {type:'door', x:17, y:0, z:0, w:1.8, h:3.6, d:4, col:'#d8e2dc', to:'ch1_roadtown', reqFlag:'supremeAntDefeated', label:'Keluar ke Roadtown (Salju)'}
+    name:'[CH1] The Caves', bg:'#232830', floorCol:'#707780', studded:true, bgm:'cave',
+    quest:'Kalahkan Supreme Ant di ujung gua menuju Roadtown!', spawn:[-14,0,0], size:[36,22],
+    objs:[
+      {type:'box',x:-5,y:0,z:-5,w:6,h:2,d:5,col:'#586069'},
+      {type:'box',x:4,y:0,z:5,w:6,h:2,d:5,col:'#586069'},
+      {type:'door',x:-17,y:0,z:0,w:1.4,h:3.2,d:3.2,col:'#2e8b57',to:'pro_meadow',label:'Kembali ke Meadow'},
+      {type:'door',x:17,y:0,z:0,w:1.8,h:3.6,d:4,col:'#d8e2dc',to:'ch1_roadtown',reqFlag:'supremeAntDefeated',label:'Keluar ke Roadtown'}
     ],
-    npcs: [
-      {name:'Supreme Ant', x:12, z:0, model:'critter', kind:'supreme_ant', dlg:[
-        {s:'Supreme Ant', t:'HUZZAH!! Kau berani memasuki wilayah Kerajaan Semut?!'},
-        {s:'Supreme Ant', t:'Tunduklah di hadapan keagungan Supreme Ant, atau rasakan capitanku!!'}
+    npcs:[
+      {name:'Supreme Ant',x:12,z:0,model:'critter',kind:'supreme_ant',dlg:[
+        {s:'Supreme Ant',t:'HUZZAH!! Tunduklah pada Kerajaan Semut atau hadapi capitanku!!'}
       ], onEnd:()=>{
         if (!G.flags.supremeAntDefeated) {
           startBattle([
-            {name:'Ant Army', hp:4, maxHp:4, atk:2, type:'ant'},
-            {name:'Supreme Ant', hp:18, maxHp:18, atk:3, type:'supreme_ant'}
+            {name:'Ant Army',hp:4,maxHp:4,atk:2,type:'ant'},
+            {name:'Supreme Ant',hp:18,maxHp:18,atk:3,type:'supreme_ant'}
           ], false, ()=>{
-            G.flags.supremeAntDefeated = true;
-            showDialogue([
-              {s:'Supreme Ant', t:'Tidak mungkin... capitanku patah...'},
-              {s:'SISTEM', t:'Jalan menuju Roadtown (Kota Salju) terbuka!'}
-            ]);
+            G.flags.supremeAntDefeated=true;
+            showDialogue([{s:'SISTEM',t:'Supreme Ant kalah! Jalan ke Roadtown terbuka!'}]);
           });
         }
       }}
     ],
-    enemies: [
-      {id:'cave_1', name:'Smugupine', x:-6, z:3, party:[{name:'Smugupine',hp:6,maxHp:6,atk:2,type:'smugupine'}], xp:8, tix:12},
-      {id:'cave_2', name:'Ant Army', x:2, z:-3, party:[{name:'Ant Army',hp:5,maxHp:5,atk:2,type:'ant'},{name:'Ant Army',hp:5,maxHp:5,atk:2,type:'ant'}], xp:10, tix:15}
+    enemies:[
+      {id:'cave_1',name:'Smugupine',x:-6,z:3,party:[{name:'Smugupine',hp:6,maxHp:6,atk:2,type:'smugupine'}],xp:8,tix:12},
+      {id:'cave_2',name:'Ant Army',x:2,z:-3,party:[{name:'Ant Army',hp:5,maxHp:5,atk:2,type:'ant'},{name:'Ant Army',hp:5,maxHp:5,atk:2,type:'ant'}],xp:10,tix:15}
     ],
-    pickups: [
-      {id:'pk_cave1', x:-5, y:2.7, z:-5, kind:'card', val:'hp_plus'},
-      {id:'pk_cave2', x:4, y:2.7, z:5, kind:'card', val:'fireball'}
-    ]
+    pickups:[{id:'pk_cave1',x:-5,y:2.7,z:-5,kind:'card',val:'hp_plus'},{id:'pk_cave2',x:4,y:2.7,z:5,kind:'card',val:'fireball'}]
   },
   ch1_roadtown: {
-    name: '[CH1] Roadtown (Kota Salju)',
-    bg: '#b8d0e8', floorCol: '#eef4f8', studded: true,
-    quest: 'Temui Mayor Monty di Town Hall untuk mendapat Adventurer ID!',
-    spawn: [-14, 0, 0],
-    size: [36, 24],
-    objs: [
-      {type:'box', x:-6, y:0, z:-7, w:7, h:5, d:6, col:'#6f4e37'}, // Shop
-      {type:'box', x:3, y:0, z:-7, w:7, h:5, d:6, col:'#8b5a2b'}, // Inn
-      {type:'box', x:11, y:0, z:-7, w:6, h:5, d:6, col:'#c49a6c'}, // Town Hall
-      {type:'door', x:-17, y:0, z:0, w:1.4, h:3.2, d:3.2, col:'#4a4e69', to:'ch1_caves', label:'Kembali ke Gua'},
-      {type:'door', x:17, y:0, z:0, w:1.8, h:3.5, d:4, col:'#d90429', to:'ch1_mountain', reqFlag:'hasAdventurerID', label:'Lewati Pos Tol → Blackrock Mountain'}
+    name:'[CH1] Roadtown (Kota Salju)', bg:'#b8d0e8', floorCol:'#eef4f8', studded:true, bgm:'snow', snow:true,
+    quest:'Temui Mayor Monty di Town Hall untuk mendapat Adventurer ID!', spawn:[-14,0,0], size:[36,24],
+    trees:[[-13,-9],[-1,8],[13,8]],
+    objs:[
+      {type:'box',x:-6,y:0,z:-7,w:7,h:5,d:6,col:'#6f4e37'},
+      {type:'box',x:3,y:0,z:-7,w:7,h:5,d:6,col:'#8b5a2b'},
+      {type:'box',x:11,y:0,z:-7,w:6,h:5,d:6,col:'#c49a6c'},
+      {type:'door',x:-17,y:0,z:0,w:1.4,h:3.2,d:3.2,col:'#4a4e69',to:'ch1_caves',label:'Kembali ke Gua'},
+      {type:'door',x:17,y:0,z:0,w:1.8,h:3.5,d:4,col:'#d90429',to:'ch1_mountain',reqFlag:'hasAdventurerID',label:'Pos Tol → Blackrock Mountain'}
     ],
-    npcs: [
-      {name:'Penjaga Toko', x:-6, z:-3, model:'r6', opts:{torso:'#e09f3e'}, dlg:[
-        {s:'Penjaga Toko', t:'Selamat datang di Roadtown Shop! Mau belanja item atau kartu kuat?'}
-      ], onEnd:()=>openShop()},
-      {name:'Ye Olde Inn', x:3, z:-3, model:'r6', opts:{torso:'#3a86ff'}, dlg:[
-        {s:'Ye Olde Inn', t:'Selamat datang! Tidur sebentar di sini? (HP & SP pulih penuh!)'}
-      ], choices:[
-        {label:'Tidur & Pulihkan (Gratis)', fn:()=>{ G.hp=G.maxHp; G.sp=G.maxSp; updateHUD(); sfx.win(); }},
-        {label:'Nanti saja', fn:()=>{}}
+    npcs:[
+      {name:'Penjaga Toko',x:-6,z:-3,model:'r6',opts:{torso:'#e09f3e'},dlg:[{s:'Penjaga Toko',t:'Selamat datang di Roadtown Shop!'}],onEnd:()=>openShop()},
+      {name:'Ye Olde Inn',x:3,z:-3,model:'r6',opts:{torso:'#3a86ff'},dlg:[{s:'Ye Olde Inn',t:'Istirahat sejenak untuk pulihkan HP & SP?'}],choices:[
+        {label:'Tidur & Pulihkan (Gratis)',fn:()=>{G.hp=G.maxHp;G.sp=G.maxSp;updateHUD();sfx.win();}},{label:'Nanti saja',fn:()=>{}}
       ]},
-      {name:'Mayor Monty', x:11, z:-3, model:'r6', opts:{head:'#f5cd30',torso:'#888',leg:'#333'}, dlg:[
-        {s:'Mayor Monty', t:'Oh, halo petualang muda! Salju turun deras karena ICE DAGGER dicuri menuju Blackrock Castle!'},
-        {s:'Mayor Monty', t:'Akuntanku JIM hilang di gunung salju. Ini kuperikan ADVENTURER ID agar kamu bisa melewati Pos Tol ke kanan!'}
-      ], onEnd:()=>{ G.flags.hasAdventurerID=true; sfx.nice(); updateHUD(); }},
-      {name:'Toll Officer', x:15, z:2.5, model:'r6', opts:{torso:'#2b2d42'}, dlg:[
-        {s:'Toll Officer', t: ()=> G.flags.hasAdventurerID ? 'Adventurer ID terverifikasi! Hati-hati dengan serigala di gunung!' : 'Berhenti! Kamu butuh ADVENTURER ID dari Mayor Monty dulu.'}
-      ]}
+      {name:'Mayor Monty',x:11,z:-3,model:'r6',opts:{torso:'#888',leg:'#333'},dlg:[
+        {s:'Mayor Monty',t:'Salju turun karena ICE DAGGER dicuri menuju Blackrock Castle! Ini ADVENTURER ID agar kamu bisa lewat Pos Tol ke gunung!'}
+      ], onEnd:()=>{ G.flags.hasAdventurerID=true; sfx.nice(); updateHUD(); }}
     ],
-    pickups: [
-      {id:'pk_rt1', x:0, y:0.8, z:6, kind:'tix', val:30}
-    ]
+    pickups:[{id:'pk_rt1',x:0,y:0.8,z:6,kind:'tix',val:30}]
   },
   ch1_mountain: {
-    name: '[CH1] Blackrock Mountain',
-    bg: '#a5bdd4', floorCol: '#f1f5f9', studded: true,
-    quest: 'Ambil Dynamite di kanan atas, selamatkan Jim & ledakkan tembok merah menuju Castle!',
-    spawn: [-14, 0, 0],
-    size: [38, 24],
-    objs: [
-      {type:'box', x:-5, y:0, z:-5, w:7, h:2, d:6, col:'#6c757d'},
-      {type:'box', x:5, y:0, z:5, w:7, h:2, d:6, col:'#6c757d'},
-      {type:'crack', id:'crack_jim', x:10, y:0, z:-7, w:3, h:2.5, d:3, col:'#c94c4c'},
-      {type:'crack', id:'crack_wall', x:16.5, y:0, z:0, w:1.8, h:3.6, d:4.5, col:'#b83b3b'},
-      {type:'door', x:-18, y:0, z:0, w:1.4, h:3.2, d:3.2, col:'#e9d8a6', to:'ch1_roadtown', label:'Kembali ke Roadtown'},
-      {type:'door', x:18, y:0, z:0, w:1.8, h:3.6, d:4, col:'#343a40', to:'ch1_castle', reqBroken:'crack_wall', label:'Masuk ke Blackrock Castle'}
+    name:'[CH1] Blackrock Mountain', bg:'#a5bdd4', floorCol:'#f1f5f9', studded:true, bgm:'snow', snow:true,
+    quest:'Ambil Dynamite, selamatkan Jim & ledakkan tembok merah menuju Castle!', spawn:[-14,0,0], size:[38,24],
+    trees:[[-13,-9],[1,-9],[-12,9],[14,9]],
+    objs:[
+      {type:'box',x:-5,y:0,z:-5,w:7,h:2,d:6,col:'#6c757d'},
+      {type:'box',x:5,y:0,z:5,w:7,h:2,d:6,col:'#6c757d'},
+      {type:'crack',id:'crack_jim',x:10,y:0,z:-7,w:3,h:2.5,d:3,col:'#c94c4c'},
+      {type:'crack',id:'crack_wall',x:16.5,y:0,z:0,w:1.8,h:3.6,d:4.5,col:'#b83b3b'},
+      {type:'door',x:-18,y:0,z:0,w:1.4,h:3.2,d:3.2,col:'#e9d8a6',to:'ch1_roadtown',label:'Kembali ke Roadtown'},
+      {type:'door',x:18,y:0,z:0,w:1.8,h:3.6,d:4,col:'#343a40',to:'ch1_castle',reqBroken:'crack_wall',label:'Masuk Blackrock Castle'}
     ],
-    npcs: [
-      {name:'Accountant Jim', x:13, z:-7, model:'r6', opts:{torso:'#e9c46a',leg:'#264653'}, dlg:[
-        {s:'Accountant Jim', t:()=> G.brokenBlocks['crack_jim'] ? 'TERIMA KASIH!! Aku bebas! Gunakan Dynamite (tekan R lalu F) untuk meledakkan batu merah ke Castle!' : 'TOLONG!! Aku terjebak batu! Ambil DYNAMITE di atas bukit, tekan [R] pilih Dynamite, lalu tekan [F] di dekat batu merah ini!'}
-      ], onEnd:()=>{ if(G.brokenBlocks['crack_jim'] && !G.flags.jimSaved){ G.flags.jimSaved=true; G.tix+=50; updateHUD(); } }}
+    npcs:[
+      {name:'Accountant Jim',x:13,z:-7,model:'r6',opts:{torso:'#e9c46a',leg:'#264653'},dlg:[
+        {s:'Accountant Jim',t:()=>G.brokenBlocks['crack_jim']?'TERIMA KASIH!! Ledakkan juga tembok merah ke Castle pakai Dynamite!':'TOLONG! Ambil DYNAMITE di bukit, tekan [R] pilih Dynamite, lalu tekan [F] di dekat batu merah ini!'}
+      ], onEnd:()=>{ if(G.brokenBlocks['crack_jim']&&!G.flags.jimSaved){ G.flags.jimSaved=true; G.tix+=50; updateHUD(); } }}
     ],
-    enemies: [
-      {id:'mnt_1', name:'Hungry Wolf', x:-6, z:4, party:[{name:'Hungry Wolf',hp:6,maxHp:6,atk:3,type:'wolf'}], xp:8, tix:12},
-      {id:'mnt_2', name:'Snory Bear', x:1, z:-2, party:[{name:'Snory Bear',hp:8,maxHp:8,atk:3,type:'bear'}], xp:10, tix:15},
-      {id:'mnt_3', name:'Banished Knight', x:8, z:1, party:[{name:'Banished Knight',hp:12,maxHp:12,atk:3,type:'knight',def:1}], xp:15, tix:25}
+    enemies:[
+      {id:'mnt_1',name:'Hungry Wolf',x:-6,z:4,party:[{name:'Hungry Wolf',hp:6,maxHp:6,atk:3,type:'wolf'}],xp:8,tix:12},
+      {id:'mnt_2',name:'Snory Bear',x:1,z:-2,party:[{name:'Snory Bear',hp:8,maxHp:8,atk:3,type:'bear'}],xp:10,tix:15},
+      {id:'mnt_3',name:'Banished Knight',x:8,z:1,party:[{name:'Banished Knight',hp:12,maxHp:12,atk:3,type:'knight',def:1}],xp:15,tix:25}
     ],
-    pickups: [
-      {id:'pk_mnt_dyn', x:-5, y:2.8, z:-5, kind:'tool_dynamite'},
-      {id:'pk_mnt_sg', x:5, y:2.8, z:5, kind:'card', val:'safe_guard'}
-    ]
+    pickups:[{id:'pk_mnt_dyn',x:-5,y:2.8,z:-5,kind:'tool_dynamite'},{id:'pk_mnt_sg',x:5,y:2.8,z:5,kind:'card',val:'safe_guard'}]
   },
   ch1_castle: {
-    name: '[CH1] Blackrock Castle',
-    bg: '#1c1d24', floorCol: '#595e66', studded: true,
-    quest: 'Ambil Shrinking di dapur, buka gerbang/pintu mini, dan kalahkan CRUEL KING!',
-    spawn: [-16, 0, 0],
-    size: [42, 26],
-    objs: [
-      // Kitchen pile area (North)
-      {type:'box', x:-4, y:0, z:-8, w:8, h:1.8, d:5, col:'#2f3e46'},
-      // Locked big gate + tiny door
-      {type:'box', x:4, y:0, z:-5, w:1.5, h:5, d:9, col:'#495057'},
-      {type:'box', x:4, y:0, z:7, w:1.5, h:5, d:8, col:'#495057'},
-      {type:'gate', id:'castle_gate', x:4, y:0, z:1.2, w:1.4, h:4, d:3.6, col:'#9c7a38'},
-      // Tiny door next to gate
-      {type:'tinydoor', x:4, y:0, z:11.5, w:1.4, h:1.5, d:2, col:'#8b4513'},
-      // Cruel King Ice Throne
-      {type:'box', x:16, y:0, z:0, w:6, h:1.2, d:10, col:'#a8dadc'},
-      {type:'box', x:18, y:1.2, z:0, w:2.2, h:2.8, d:2.6, col:'#457b9d'},
-      {type:'door', x:-20, y:0, z:0, w:1.4, h:3.2, d:3.2, col:'#6c757d', to:'ch1_mountain', label:'Kembali ke Gunung'}
+    name:'[CH1] Blackrock Castle', bg:'#1c1d24', floorCol:'#595e66', studded:true, bgm:'cave', snow:true,
+    quest:'Buka gerbang (kode 260) atau pakai Shrinking di pintu mini, lalu kalahkan CRUEL KING!', spawn:[-16,0,0], size:[42,26],
+    objs:[
+      {type:'box',x:-4,y:0,z:-8,w:8,h:1.8,d:5,col:'#2f3e46'},
+      {type:'box',x:4,y:0,z:-5,w:1.5,h:5,d:9,col:'#495057'},
+      {type:'box',x:4,y:0,z:7,w:1.5,h:5,d:8,col:'#495057'},
+      {type:'gate',id:'castle_gate',x:4,y:0,z:1.2,w:1.4,h:4,d:3.6,col:'#9c7a38'},
+      {type:'tinydoor',x:4,y:0,z:11.5,w:1.4,h:1.5,d:2,col:'#8b4513'},
+      {type:'box',x:16,y:0,z:0,w:6,h:1.2,d:10,col:'#a8dadc'},
+      {type:'box',x:18,y:1.2,z:0,w:2.2,h:2.8,d:2.6,col:'#457b9d'},
+      {type:'door',x:-20,y:0,z:0,w:1.4,h:3.2,d:3.2,col:'#6c757d',to:'ch1_mountain',label:'Kembali ke Gunung'}
     ],
-    npcs: [
-      {name:'Freimund (Tahanan)', x:-10, z:8, model:'r6', opts:{torso:'#888',leg:'#444'}, dlg:[
-        {s:'Freimund', t:'Psst! Penjaga gerbang ketiduran... Kode passcode gerbangnya adalah [260]!'}
-      ]},
-      {name:'Gerbang Passcode', x:2.8, z:1.2, model:'invisible', dlg:[
-        {s:'Sistem Gerbang', t:'Masukkan Passcode 3 digit untuk membuka Gerbang Blackrock!'}
-      ], onEnd:()=>{ if(!G.flags.castleUnlocked) openPasscode(); }},
-      {name:'Kitchen Wizard', x:-4, y:1.8, z:-8, model:'r6', opts:{torso:'#2e55d4',hat:'wizard'}, dlg:[
-        {s:'Kitchen Wizard', t:'Astaga! Dapurnya meledak! Ambil alat [SHRINKING] di sebelahku ini!'},
-        {s:'Kitchen Wizard', t:'Kamu bisa tekan [R] lalu [Q] untuk mengecilkan badan dan menyelinap lewat pintu kecil di pojok kanan bawah!'}
+    npcs:[
+      {name:'Freimund (Tahanan)',x:-10,z:8,model:'r6',opts:{torso:'#888',leg:'#444'},dlg:[{s:'Freimund',t:'Psst! Kode passcode gerbangnya adalah [260]!'}]},
+      {name:'Gerbang Passcode',x:2.8,z:1.2,model:'invisible',dlg:[{s:'Sistem Gerbang',t:'Masukkan Passcode untuk membuka Gerbang Blackrock!'}],onEnd:()=>{if(!G.flags.castleUnlocked)openPasscode();}},
+      {name:'Kitchen Wizard',x:-4,y:1.8,z:-8,model:'r6',opts:{torso:'#2e55d4',hat:'wizard'},dlg:[
+        {s:'Kitchen Wizard',t:'Ambil alat [SHRINKING] ini! Tekan [R] pilih Shrink lalu [Q] untuk mengecil dan lewat pintu mini!'}
       ], onEnd:()=>{ G.flags.hasShrink=true; updateHUD(); }},
-      {name:'Cruel King', x:16.5, y:1.2, z:0, model:'r6', opts:{torso:'#3b5266',arm:'#3b5266',leg:'#222',face:'king',hat:'crown',hasSwordVis:true,swordColor:'#7ec8f2'}, dlg:[
-        {s:'Cruel King', t:'Jadi... kamulah penyusup yang mengalahkan para ksatriaku.'},
-        {s:'Cruel King', t:'Aku telah melihat masa depan... Blackrock Kingdom akan lenyap. Dengan ICE DAGGER ini, aku akan menyelamatkan rakyatku!'},
-        {s:'Cruel King', t:'Jika kau ingin mengambilnya... lewati mayatku dulu!! FOR BLACKROCK!!'}
+      {name:'Cruel King',x:16.5,y:1.2,z:0,model:'r6',opts:{torso:'#3b5266',arm:'#3b5266',leg:'#222',face:'king',hat:'crown',hasSwordVis:true,swordColor:'#7ec8f2'},dlg:[
+        {s:'Cruel King',t:'Aku melihat masa depan... Blackrock Kingdom akan hancur. Dengan ICE DAGGER, aku akan melindunginya!'},
+        {s:'Cruel King',t:'Lewati aku dulu!! FOR BLACKROCK!!'}
       ], onEnd:()=>{
         if (!G.flags.gotIceDagger) {
           startBattle([
-            {name:'Loyal Knight', hp:6, maxHp:6, atk:2, type:'knight', def:1},
-            {name:'Cruel King', hp:26, maxHp:26, atk:4, type:'cruel_king', def:1}
+            {name:'Loyal Knight',hp:6,maxHp:6,atk:2,type:'knight',def:1},
+            {name:'Cruel King',hp:26,maxHp:26,atk:4,type:'cruel_king',def:1}
           ], false, ()=>{
-            G.flags.gotIceDagger = true;
+            G.flags.gotIceDagger=true;
             showDialogue([
-              {s:'Cruel King', t:'Aku gagal melindungi mereka... Aku merasa... sangat dingin...'},
-              {s:'SISTEM', t:'✨ Kamu mendapatkan ICE DAGGER (Pedang Pertama dari Sword Fight on the Heights)!!'},
-              {s:'SELAMAT!', t:'🎉 CHAPTER 1 TAMAT! Terima kasih sudah bermain BLOCK TALES 3D Web Edition! Kamu bisa terus eksplorasi atau ulang dari Menu [TAB].'}
-            ], ()=>{
-              showChapterCard('END OF CHAPTER 1', 'Kamu mendapatkan ICE DAGGER! Demo Complete!');
-            });
+              {s:'Cruel King',t:'Aku gagal... Aku merasa... dingin...'},
+              {s:'SISTEM',t:'✨ Kamu mendapatkan ICE DAGGER!!'},
+              {s:'SELAMAT!',t:'🎉 CHAPTER 1 TAMAT! Terima kasih sudah bermain BLOCK TALES Enhanced 3D!'}
+            ], ()=> showChapterCard('END OF CHAPTER 1', 'ICE DAGGER Diperoleh! Demo 1 Complete!'));
           });
-        } else {
-          showDialogue([{s:'Ice Throne', t:'Tahta Es kini tenang. Ice Dagger sudah aman di tanganmu!'}]);
         }
       }}
     ],
-    enemies: [
-      {id:'cst_1', name:'Loyal Knight', x:-5, z:2, party:[{name:'Loyal Knight',hp:7,maxHp:7,atk:2,type:'knight',def:1}], xp:10, tix:15},
-      {id:'cst_2', name:'Sentient Statue', x:9, z:0, party:[{name:'Sentient Statue',hp:16,maxHp:16,atk:3,type:'statue',def:1}], xp:22, tix:30}
+    enemies:[
+      {id:'cst_1',name:'Loyal Knight',x:-5,z:2,party:[{name:'Loyal Knight',hp:7,maxHp:7,atk:2,type:'knight',def:1}],xp:10,tix:15},
+      {id:'cst_2',name:'Sentient Statue',x:9,z:0,party:[{name:'Sentient Statue',hp:16,maxHp:16,atk:3,type:'statue',def:1}],xp:22,tix:30}
     ],
-    pickups: [
-      {id:'pk_cst_res', x:-12, y:0.8, z:-8, kind:'card', val:'cure'},
-      {id:'pk_cst_pie', x:12, y:0.8, z:8, kind:'item', val:{id:'apple_pie',name:'Apple Pie',desc:'Pulihkan 10 HP',hp:10,sp:0}}
-    ]
+    pickups:[{id:'pk_cst_res',x:-12,y:0.8,z:-8,kind:'card',val:'cure'},{id:'pk_cst_pie',x:12,y:0.8,z:8,kind:'item',val:{id:'apple_pie',name:'Apple Pie',desc:'Pulihkan 10 HP',hp:10,sp:0}}]
   }
 };
 
 // ================= ZONE BUILDER =================
-let currentZoneObj = null;
 function clearZone() {
   while(zoneGroup.children.length) zoneGroup.remove(zoneGroup.children[0]);
-  colliders = []; interactables = []; activeEnemies = []; activePickups = [];
+  colliders=[]; interactables=[]; activeEnemies=[]; activePickups=[]; snowParticles=[];
 }
-
 function addBoxMesh(x,y,z,w,h,d,col,studded=true) {
-  const mat = new THREE.MeshLambertMaterial({
-    map: makeStudTex(col, studded),
-  });
-  if (studded) {
-    mat.map.repeat.set(Math.max(1, w/2), Math.max(1, d/2));
-  }
+  const mat = new THREE.MeshLambertMaterial({map:makeStudTex(col,studded)});
+  if (studded) mat.map.repeat.set(Math.max(1,w/2), Math.max(1,d/2));
   const m = new THREE.Mesh(new THREE.BoxGeometry(w,h,d), mat);
-  m.position.set(x, y + h/2, z);
-  m.castShadow = true; m.receiveShadow = true;
-  zoneGroup.add(m);
-  return m;
+  m.position.set(x,y+h/2,z); m.castShadow=true; m.receiveShadow=true;
+  zoneGroup.add(m); return m;
 }
-
-function loadZone(zoneId, spawnOverride) {
-  clearZone();
-  G.zone = zoneId;
-  const Z = ZONES[zoneId];
-  currentZoneObj = Z;
+function loadZone(zoneId, spOverride) {
+  clearZone(); G.zone=zoneId;
+  const Z = ZONES[zoneId]; currentZoneObj=Z; bgmMood = Z.bgm||'town';
   scene.background = new THREE.Color(Z.bg);
-  scene.fog = new THREE.Fog(Z.bg, 28, 70);
+  scene.fog = new THREE.Fog(Z.bg, 28, 72);
+  addBoxMesh(0,-1,0,Z.size[0],1,Z.size[1],Z.floorCol,Z.studded);
 
-  // Floor
-  addBoxMesh(0, -1, 0, Z.size[0], 1, Z.size[1], Z.floorCol, Z.studded);
+  const hw=Z.size[0]/2, hd=Z.size[1]/2;
+  colliders.push({x:-hw-1,y:0,z:0,w:2,h:10,d:Z.size[1]+4},{x:hw+1,y:0,z:0,w:2,h:10,d:Z.size[1]+4},{x:0,y:0,z:-hd-1,w:Z.size[0]+4,h:10,d:2},{x:0,y:0,z:hd+1,w:Z.size[0]+4,h:10,d:2});
 
-  // Border walls invisible
-  const hw = Z.size[0]/2, hd = Z.size[1]/2;
-  colliders.push({x:-hw-1,y:0,z:0,w:2,h:10,d:Z.size[1]+4});
-  colliders.push({x:hw+1,y:0,z:0,w:2,h:10,d:Z.size[1]+4});
-  colliders.push({x:0,y:0,z:-hd-1,w:Z.size[0]+4,h:10,d:2});
-  colliders.push({x:0,y:0,z:hd+1,w:Z.size[0]+4,h:10,d:2});
+  (Z.trees||[]).forEach(([tx,tz])=>addTreeDecor(tx,tz,!!Z.snow));
 
-  // Objects
-  (Z.objs||[]).forEach(o => {
-    if ((o.type==='plank' || o.type==='crack') && G.brokenBlocks[o.id]) return;
+  // Falling Snow Effect!
+  if (Z.snow) {
+    const sg = new THREE.BoxGeometry(0.18,0.18,0.18), sm = new THREE.MeshBasicMaterial({color:'#ffffff'});
+    for (let i=0;i<70;i++) {
+      const m = new THREE.Mesh(sg,sm);
+      m.position.set((Math.random()-0.5)*Z.size[0], Math.random()*14+1, (Math.random()-0.5)*Z.size[1]);
+      zoneGroup.add(m); snowParticles.push(m);
+    }
+  }
+
+  // Glowing Ice Dagger at Cruel King's Throne!
+  if (zoneId==='ch1_castle' && !G.flags.gotIceDagger) {
+    const dag = new THREE.Mesh(new THREE.BoxGeometry(0.22, 1.4, 0.35), new THREE.MeshBasicMaterial({color:'#7ec8f2'}));
+    dag.position.set(17, 4.5, 0); zoneGroup.add(dag);
+    Z._daggerMesh = dag;
+  }
+
+  (Z.objs||[]).forEach(o=>{
+    if ((o.type==='plank'||o.type==='crack') && G.brokenBlocks[o.id]) return;
     if (o.type==='gate' && G.flags.castleUnlocked) return;
-
-    const m = addBoxMesh(o.x, o.y, o.z, o.w, o.h, o.d, o.col, Z.studded);
-    if (o.type==='box' || o.type==='plank' || o.type==='crack' || o.type==='gate') {
-      colliders.push({x:o.x, y:o.y, z:o.z, w:o.w, h:o.h, d:o.d, type:o.type, id:o.id, mesh:m});
-    }
-    if (o.type==='door') {
-      interactables.push({x:o.x, y:o.y, z:o.z, label:o.label||'Masuk', onInteract:()=>{
-        if (o.reqFlag && !G.flags[o.reqFlag]) {
-          showDialogue([{s:'Terkunci', t:'Kamu belum bisa lewat! Selesaikan tugas di area ini dulu.'}]);
-          return;
-        }
-        if (o.reqBroken && !G.brokenBlocks[o.reqBroken]) {
-          showDialogue([{s:'Terhalang', t:'Masih ada batu retak yang menghalangi jalan! Ledakkan pakai Dynamite.'}]);
-          return;
-        }
-        changeZone(o.to);
-      }});
-    }
-    if (o.type==='tinydoor') {
-      interactables.push({x:o.x, y:o.y, z:o.z, label:'Pintu Mini', onInteract:()=>{
-        if (!G.isShrunk) {
-          showDialogue([{s:'Pintu Mini', t:'Pintunya terlalu kecil! Gunakan alat [SHRINKING] (tekan R pilih Shrink lalu Q) untuk masuk.'}]);
-        } else {
-          playerState.x = 6.5; playerState.z = 11.5;
-          sfx.blip();
-        }
-      }});
-    }
-  });
-
-  // NPCs
-  (Z.npcs||[]).forEach(n => {
-    let mesh;
-    if (n.model==='penguin') mesh = buildPenguin();
-    else if (n.model==='r6') mesh = buildR6(n.opts);
-    else if (n.model==='critter') mesh = buildCritter(n.kind);
-    else { mesh = new THREE.Group(); }
-    mesh.position.set(n.x, n.y||0, n.z);
-    zoneGroup.add(mesh);
-
-    interactables.push({x:n.x, y:n.y||0, z:n.z, label:n.name, mesh, onInteract:()=>{
-      const lines = n.dlg.map(d => ({...d, t: typeof d.t==='function'?d.t():d.t}));
-      showDialogue(lines, n.onEnd, n.choices);
+    const m = addBoxMesh(o.x,o.y,o.z,o.w,o.h,o.d,o.col,Z.studded);
+    if (['box','plank','crack','gate'].includes(o.type)) colliders.push({x:o.x,y:o.y,z:o.z,w:o.w,h:o.h,d:o.d,type:o.type,id:o.id,mesh:m});
+    if (o.type==='door') interactables.push({x:o.x,y:o.y,z:o.z,label:o.label||'Masuk',onInteract:()=>{
+      if (o.reqFlag&&!G.flags[o.reqFlag]) return showDialogue([{s:'Terkunci',t:'Selesaikan tugas di area ini dulu!'}]);
+      if (o.reqBroken&&!G.brokenBlocks[o.reqBroken]) return showDialogue([{s:'Terhalang',t:'Ledakkan batu merah dulu pakai Dynamite!'}]);
+      changeZone(o.to);
+    }});
+    if (o.type==='tinydoor') interactables.push({x:o.x,y:o.y,z:o.z,label:'Pintu Mini',onInteract:()=>{
+      if (!G.isShrunk) showDialogue([{s:'Pintu Mini',t:'Gunakan alat [SHRINKING] (R lalu Q) untuk mengecil!'}]);
+      else { P.x=6.5; P.z=11.5; sfx.blip(); }
     }});
   });
 
-  // Enemies
-  (Z.enemies||[]).forEach(e => {
+  (Z.npcs||[]).forEach(n=>{
+    const mesh = n.model==='penguin'?buildPenguin():n.model==='r6'?buildR6(n.opts):n.model==='critter'?buildCritter(n.kind):new THREE.Group();
+    mesh.position.set(n.x,n.y||0,n.z); zoneGroup.add(mesh);
+    interactables.push({x:n.x,y:n.y||0,z:n.z,label:n.name,mesh,onInteract:()=>{
+      showDialogue(n.dlg.map(d=>({...d,t:typeof d.t==='function'?d.t():d.t})), n.onEnd, n.choices);
+    }});
+  });
+
+  (Z.enemies||[]).forEach(e=>{
     if (G.defeatedEnemies[e.id]) return;
-    let mesh;
-    const t = e.party[0].type;
-    if (t==='nooblet' || t==='winged') mesh = buildR6({torso:'#2e8b57',leg:'#222',scale:0.85});
-    else if (t==='knight') mesh = buildR6({torso:'#adb5bd',arm:'#adb5bd',leg:'#495057',face:'knight',hat:'helmet',hasSwordVis:true,swordColor:'#dee2e6'});
-    else mesh = buildCritter(t);
-    mesh.position.set(e.x, 0, e.z);
-    zoneGroup.add(mesh);
-    activeEnemies.push({...e, homeX:e.x, homeZ:e.z, mesh, phase:Math.random()*6});
+    const t=e.party[0].type;
+    const mesh = (t==='nooblet'||t==='winged')?buildR6({torso:'#2e8b57',leg:'#222',scale:0.85}):
+                 t==='knight'?buildR6({torso:'#adb5bd',arm:'#adb5bd',leg:'#495057',face:'knight',hat:'helmet',hasSwordVis:true,swordColor:'#dee2e6'}):
+                 buildCritter(t);
+    mesh.position.set(e.x,0,e.z); zoneGroup.add(mesh);
+    activeEnemies.push({...e,homeX:e.x,homeZ:e.z,mesh,phase:Math.random()*6});
   });
 
-  // Pickups
-  (Z.pickups||[]).forEach(p => {
+  (Z.pickups||[]).forEach(p=>{
     if (G.collectedPickups[p.id]) return;
-    const col = p.kind==='tix' ? '#ffd84d' : p.kind==='card' ? '#ff5e7e' : p.kind==='tool_dynamite' ? '#e63946' : '#67f589';
-    const mesh = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.75, 0.75), new THREE.MeshLambertMaterial({color:col}));
-    mesh.position.set(p.x, p.y, p.z);
-    zoneGroup.add(mesh);
-    activePickups.push({...p, mesh});
+    const col = p.kind==='tix'?'#ffd84d':p.kind==='card'?'#ff5e7e':p.kind==='tool_dynamite'?'#e63946':'#67f589';
+    const mesh = new THREE.Mesh(new THREE.BoxGeometry(0.75,0.75,0.75), new THREE.MeshLambertMaterial({color:col}));
+    mesh.position.set(p.x,p.y,p.z); zoneGroup.add(mesh);
+    activePickups.push({...p,mesh});
   });
 
-  const sp = spawnOverride || Z.spawn;
-  playerState.x = sp[0]; playerState.y = sp[1]+0.5; playerState.z = sp[2];
-  playerState.vx = playerState.vy = playerState.vz = 0;
+  const sp = spOverride||Z.spawn; P.x=sp[0]; P.y=sp[1]+0.5; P.z=sp[2]; P.vx=P.vy=P.vz=0;
   document.getElementById('zone-name').textContent = Z.name;
   document.getElementById('quest-text').textContent = Z.quest;
   updateHUD();
 }
 
 function changeZone(id, sp) {
-  const f = document.getElementById('fade-overlay');
-  f.style.opacity = 1;
-  setTimeout(()=>{
-    loadZone(id, sp);
-    f.style.opacity = 0;
-  }, 320);
+  const f = document.getElementById('fade-overlay'); f.style.opacity=1;
+  setTimeout(()=>{ loadZone(id,sp); f.style.opacity=0; }, 300);
 }
 
-// ================= INPUT & CONTROLS =================
+// ================= INPUT =================
 const keys = {};
-let mode = 'title'; // 'title' | 'overworld' | 'dialogue' | 'battle' | 'modal'
-
-window.addEventListener('keydown', e => {
+let mode = 'title';
+window.addEventListener('keydown', e=>{
   if (['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Tab'].includes(e.code)) e.preventDefault();
-  keys[e.code] = true;
-
-  if (e.code === 'Tab' && (mode==='overworld' || mode==='modal')) {
-    toggleMenu(); return;
-  }
-  if (mode === 'dialogue') {
-    if (e.code==='KeyE' || e.code==='Space' || e.code==='Enter') advanceDialogue();
-    return;
-  }
-  if (mode === 'battle') {
-    if (e.code==='Space') handleBattleSpace();
-    return;
-  }
-  if (mode === 'overworld') {
-    if (e.code==='Space' && playerState.onGround) {
-      playerState.vy = 11.5; playerState.onGround = false; sfx.jump();
-    }
-    if (e.code==='ShiftLeft' || e.code==='ShiftRight') doDash();
+  keys[e.code]=true;
+  if (e.code==='Tab' && (mode==='overworld'||mode==='modal')) return toggleMenu();
+  if (mode==='dialogue' && (e.code==='KeyE'||e.code==='Space'||e.code==='Enter')) return advanceDialogue();
+  if (mode==='battle' && e.code==='Space') return handleBattleSpace();
+  if (mode==='overworld') {
+    if (e.code==='Space' && P.onGround) { P.vy=11.8; P.onGround=false; sfx.jump(); spawnBurst(P.x,P.y,P.z,'#ffffff',6,3); }
+    if (e.code==='ShiftLeft'||e.code==='ShiftRight') doDash();
     if (e.code==='KeyE') tryInteract();
     if (e.code==='KeyQ') useToolQ();
     if (e.code==='KeyF') useToolF();
     if (e.code==='KeyR') switchTool();
   }
 });
-window.addEventListener('keyup', e => { keys[e.code] = false; });
+window.addEventListener('keyup', e=>{ keys[e.code]=false; });
 
 function doDash() {
-  if (mode!=='overworld' || playerState.dashCd>0) return;
-  playerState.dashTimer = 0.16;
-  playerState.dashCd = 0.65;
-  sfx.dash();
+  if (mode!=='overworld'||P.dashCd>0) return;
+  P.dashTimer=0.18; P.dashCd=0.6; sfx.dash();
+  spawnBurst(P.x,P.y+0.5,P.z,'#ffffff',8,4);
 }
-
 function switchTool() {
-  const list = ['ball'];
-  if (G.flags.hasDynamite) list.push('dynamite');
-  if (G.flags.hasShrink) list.push('shrink');
-  const idx = (list.indexOf(G.activeTool) + 1) % list.length;
-  G.activeTool = list[idx];
-  sfx.blip();
-  updateHUD();
+  const list=['ball']; if(G.flags.hasDynamite)list.push('dynamite'); if(G.flags.hasShrink)list.push('shrink');
+  G.activeTool = list[(list.indexOf(G.activeTool)+1)%list.length]; sfx.blip(); updateHUD();
 }
-
 function useToolQ() {
   if (mode!=='overworld') return;
-  if (G.activeTool === 'ball') {
-    // Throw Ball projectile
-    const dirX = Math.sin(playerState.rotY), dirZ = Math.cos(playerState.rotY);
-    const b = new THREE.Mesh(new THREE.SphereGeometry(0.35, 10, 10), new THREE.MeshLambertMaterial({color:'#e63946'}));
-    b.position.set(playerState.x + dirX*0.9, playerState.y + 1.2, playerState.z + dirZ*0.9);
-    zoneGroup.add(b);
-    projectiles.push({mesh:b, vx:dirX*18, vz:dirZ*18, life:0.7});
-    sfx.jump();
-  } else if (G.activeTool === 'shrink') {
+  if (G.activeTool==='ball') {
+    const dx=Math.sin(P.rotY), dz=Math.cos(P.rotY);
+    const b = new THREE.Mesh(new THREE.SphereGeometry(0.36,12,10), new THREE.MeshLambertMaterial({color:'#e63946'}));
+    b.position.set(P.x+dx*0.9, P.y+1.3, P.z+dz*0.9); zoneGroup.add(b);
+    projectiles.push({mesh:b, vx:dx*19, vz:dz*19, life:0.75}); sfx.jump();
+  } else if (G.activeTool==='shrink') {
     G.isShrunk = !G.isShrunk;
     playerMesh.scale.setScalar(G.isShrunk ? 0.42 : 1.0);
-    sfx.nice();
-  } else if (G.activeTool === 'dynamite') {
-    placeDynamite();
-  }
+    spawnBurst(P.x,P.y+1,P.z,'#a0e8ff',12,5); sfx.nice();
+  } else if (G.activeTool==='dynamite') placeDynamite();
 }
-
 function useToolF() {
   if (mode!=='overworld') return;
-  if (G.activeTool === 'dynamite') { placeDynamite(); return; }
+  if (G.activeTool==='dynamite') return placeDynamite();
   if (!G.flags.hasSword) return;
-  sfx.dash();
-  // Swing sword animation & check planks / enemies in front
-  const fx = playerState.x + Math.sin(playerState.rotY)*1.8;
-  const fz = playerState.z + Math.cos(playerState.rotY)*1.8;
-  playerMesh.userData.armR.rotation.x = -1.6;
-  setTimeout(()=>{ if(playerMesh.userData.armR) playerMesh.userData.armR.rotation.x=0; }, 160);
-
-  // Break planks
-  for (let i = colliders.length-1; i>=0; i--) {
-    const c = colliders[i];
-    if (c.type==='plank' && Math.hypot(c.x-fx, c.z-fz) < 2.6) {
-      G.brokenBlocks[c.id] = true;
-      zoneGroup.remove(c.mesh);
-      colliders.splice(i,1);
-      sfx.hit();
+  sfx.dash(); P.swordSwingAnim = 0.22;
+  const fx=P.x+Math.sin(P.rotY)*1.9, fz=P.z+Math.cos(P.rotY)*1.9;
+  spawnSlashArc(fx, P.y, fz, Math.sin(P.rotY)>=0?1:-1);
+  for(let i=colliders.length-1;i>=0;i--) {
+    const c=colliders[i];
+    if (c.type==='plank' && Math.hypot(c.x-fx,c.z-fz)<2.7) {
+      G.brokenBlocks[c.id]=true; spawnBurst(c.x,1.5,c.z,'#8b5a2b',14,6);
+      zoneGroup.remove(c.mesh); colliders.splice(i,1); sfx.hit();
     }
   }
-  // Strike enemies first!
-  for (const en of activeEnemies) {
-    if (Math.hypot(en.x-fx, en.z-fz) < 2.5) {
-      triggerOverworldBattle(en, true);
-      return;
-    }
-  }
+  for (const en of activeEnemies) if (Math.hypot(en.x-fx,en.z-fz)<2.6) return triggerOverworldBattle(en, true);
 }
-
 function placeDynamite() {
   if (!G.flags.hasDynamite) return;
-  sfx.boom();
-  for (let i = colliders.length-1; i>=0; i--) {
-    const c = colliders[i];
-    if (c.type==='crack' && Math.hypot(c.x-playerState.x, c.z-playerState.z) < 4.5) {
-      G.brokenBlocks[c.id] = true;
-      zoneGroup.remove(c.mesh);
-      colliders.splice(i,1);
+  sfx.boom(); camShake=0.35;
+  spawnBurst(P.x,P.y+1,P.z,'#ff6b35',18,9);
+  for(let i=colliders.length-1;i>=0;i--) {
+    const c=colliders[i];
+    if (c.type==='crack' && Math.hypot(c.x-P.x,c.z-P.z)<4.8) {
+      G.brokenBlocks[c.id]=true; spawnBurst(c.x,1.5,c.z,'#c94c4c',20,9);
+      zoneGroup.remove(c.mesh); colliders.splice(i,1);
     }
   }
 }
 
-// ================= DIALOGUE SYSTEM =================
-let dlgQueue = [], dlgIdx = 0, dlgOnEnd = null, dlgChoices = null, typingTimer = null, isTyping = false;
+// ================= DIALOGUE =================
+let dlgQueue=[], dlgIdx=0, dlgOnEnd=null, dlgChoices=null, typingTimer=null, isTyping=false;
 function showDialogue(lines, onEnd=null, choices=null) {
-  mode = 'dialogue';
-  dlgQueue = lines; dlgIdx = 0; dlgOnEnd = onEnd; dlgChoices = choices;
-  document.getElementById('dialogue-wrap').style.display = 'block';
-  document.getElementById('interact-prompt').style.display = 'none';
+  mode='dialogue'; dlgQueue=lines; dlgIdx=0; dlgOnEnd=onEnd; dlgChoices=choices;
+  document.getElementById('dialogue-wrap').style.display='block';
+  document.getElementById('interact-prompt').style.display='none';
   renderDialogueLine();
 }
 function renderDialogueLine() {
   const line = dlgQueue[dlgIdx];
-  const box = document.getElementById('dialogue-box');
-  box.className = line.dark ? 'dark-dlg' : '';
+  document.getElementById('dialogue-box').className = line.dark?'dark-dlg':'';
   document.getElementById('dialogue-speaker').textContent = line.s;
   document.getElementById('dialogue-choices').innerHTML = '';
-  const el = document.getElementById('dialogue-text');
-  el.textContent = '';
-  clearInterval(typingTimer);
-  isTyping = true;
-  let i = 0;
+  const el = document.getElementById('dialogue-text'); el.textContent='';
+  clearInterval(typingTimer); isTyping=true; let i=0;
   typingTimer = setInterval(()=>{
-    if (i < line.t.length) {
-      el.textContent += line.t[i++];
-      if (i%2===0) sfx.blip();
-    } else {
-      clearInterval(typingTimer); isTyping = false;
-      if (dlgIdx === dlgQueue.length-1 && dlgChoices) showChoices();
-    }
-  }, 18);
+    if (i<line.t.length) { el.textContent+=line.t[i++]; if(i%2===0)sfx.blip(); }
+    else { clearInterval(typingTimer); isTyping=false; if(dlgIdx===dlgQueue.length-1&&dlgChoices)showChoices(); }
+  }, 16);
 }
 function showChoices() {
-  const wrap = document.getElementById('dialogue-choices');
-  wrap.innerHTML = '';
-  dlgChoices.forEach(ch => {
-    const b = document.createElement('button');
-    b.className = 'bt-btn choice-btn'; b.textContent = ch.label;
-    b.onclick = () => {
-      document.getElementById('dialogue-wrap').style.display = 'none';
-      mode = 'overworld';
-      ch.fn();
-    };
-    wrap.appendChild(b);
+  const w=document.getElementById('dialogue-choices'); w.innerHTML='';
+  dlgChoices.forEach(ch=>{
+    const b=document.createElement('button'); b.className='bt-btn choice-btn'; b.textContent=ch.label;
+    b.onclick=()=>{ document.getElementById('dialogue-wrap').style.display='none'; mode='overworld'; ch.fn(); };
+    w.appendChild(b);
   });
 }
 function advanceDialogue() {
-  if (isTyping) {
-    clearInterval(typingTimer); isTyping = false;
-    document.getElementById('dialogue-text').textContent = dlgQueue[dlgIdx].t;
-    if (dlgIdx === dlgQueue.length-1 && dlgChoices) showChoices();
-    return;
-  }
-  if (dlgIdx === dlgQueue.length-1 && dlgChoices) return; // wait choice click
+  if (isTyping) { clearInterval(typingTimer); isTyping=false; document.getElementById('dialogue-text').textContent=dlgQueue[dlgIdx].t; if(dlgIdx===dlgQueue.length-1&&dlgChoices)showChoices(); return; }
+  if (dlgIdx===dlgQueue.length-1 && dlgChoices) return;
   dlgIdx++;
-  if (dlgIdx < dlgQueue.length) {
-    renderDialogueLine();
-  } else {
-    document.getElementById('dialogue-wrap').style.display = 'none';
-    mode = 'overworld';
-    if (dlgOnEnd) dlgOnEnd();
-  }
+  if (dlgIdx<dlgQueue.length) renderDialogueLine();
+  else { document.getElementById('dialogue-wrap').style.display='none'; mode='overworld'; if(dlgOnEnd)dlgOnEnd(); }
 }
-document.getElementById('dialogue-box').addEventListener('click', (e)=>{
-  if (!e.target.classList.contains('choice-btn')) advanceDialogue();
-});
+document.getElementById('dialogue-box').addEventListener('click', e=>{ if(!e.target.classList.contains('choice-btn'))advanceDialogue(); });
 
-// ================= BATTLE ENGINE (BLOCK TALES STYLE!) =================
-let B = null; // battle state
-let battleGroup = new THREE.Group();
-scene.add(battleGroup);
+// ================= ANIMATED 3D BATTLE ENGINE (DT-DRIVEN!) =================
+let B = null;
 
 function triggerOverworldBattle(en, struckFirst) {
   startBattle(en.party.map(p=>({...p})), struckFirst, ()=>{
-    G.defeatedEnemies[en.id] = true;
-    zoneGroup.remove(en.mesh);
-    activeEnemies = activeEnemies.filter(x=>x!==en);
-    G.xp += en.xp; G.tix += en.tix;
-    // Heal small HP+SP drop like Block Tales!
-    G.hp = Math.min(G.maxHp, G.hp + 2);
-    G.sp = Math.min(G.maxSp, G.sp + 2);
+    G.defeatedEnemies[en.id]=true; zoneGroup.remove(en.mesh);
+    activeEnemies=activeEnemies.filter(x=>x!==en);
+    G.xp+=en.xp; G.tix+=en.tix;
+    G.hp=Math.min(G.maxHp,G.hp+2); G.sp=Math.min(G.maxSp,G.sp+2);
     checkLevelUp();
   });
 }
 
 function startBattle(enemies, struckFirst, onWin, withPenguin=false) {
-  mode = 'battle';
-  zoneGroup.visible = false;
-  battleGroup.visible = true;
-  while(battleGroup.children.length) battleGroup.remove(battleGroup.children[0]);
+  mode = 'battle_transition';
+  playBrickWipe(()=>{
+    mode = 'battle';
+    const isBoss = enemies.some(e=>['noobador','supreme_ant','statue','cruel_king'].includes(e.type));
+    bgmMood = isBoss ? 'boss' : 'battle';
+    zoneGroup.visible = false; battleGroup.visible = true;
+    while(battleGroup.children.length) battleGroup.remove(battleGroup.children[0]);
 
-  document.getElementById('hud').style.display = 'none';
-  document.getElementById('interact-prompt').style.display = 'none';
-  document.getElementById('battle-ui').style.display = 'block';
+    document.getElementById('hud').style.display='none';
+    document.getElementById('interact-prompt').style.display='none';
+    document.getElementById('battle-ui').style.display='block';
 
-  // Battle stage floor & backdrop
-  const floor = new THREE.Mesh(new THREE.BoxGeometry(28,1,12), new THREE.MeshLambertMaterial({map:makeStudTex(currentZoneObj.floorCol,true)}));
-  floor.position.set(1, -0.5, 0); battleGroup.add(floor);
+    const floor = new THREE.Mesh(new THREE.BoxGeometry(30,1,12), new THREE.MeshLambertMaterial({map:makeStudTex(currentZoneObj.floorCol,true)}));
+    floor.position.set(1,-0.5,0); floor.receiveShadow=true; battleGroup.add(floor);
 
-  // Player in battle
-  const pMesh = buildR6({ head:'#f5cd30', torso:'#0d69ac', arm:'#f5cd30', leg:'#4b974b', noobLogo:true, hasSwordVis:G.flags.hasSword });
-  pMesh.position.set(-4.5, 0, 0); pMesh.rotation.y = Math.PI/2;
-  battleGroup.add(pMesh);
+    const pMesh = buildR6({head:'#f5cd30',torso:'#0d69ac',arm:'#f5cd30',leg:'#4b974b',noobLogo:true,hasSwordVis:G.flags.hasSword});
+    pMesh.position.set(-4.5,0,0); pMesh.rotation.y=Math.PI/2; battleGroup.add(pMesh);
 
-  let allyMesh = null;
-  if (withPenguin) {
-    allyMesh = buildPenguin();
-    allyMesh.position.set(-6.5, 0, -1.2); allyMesh.rotation.y = Math.PI/2;
-    battleGroup.add(allyMesh);
-  }
+    let allyMesh = null;
+    if (withPenguin) {
+      allyMesh = buildPenguin(); allyMesh.position.set(-6.5,0,-1.1); allyMesh.rotation.y=Math.PI/2; battleGroup.add(allyMesh);
+    }
 
-  // Spawn enemies
-  enemies.forEach((en, idx) => {
-    let m;
-    if (en.type==='nooblet' || en.type==='winged') m = buildR6({torso:'#2e8b57',leg:'#222',scale:0.9});
-    else if (en.type==='helmet') m = buildR6({torso:'#2e8b57',leg:'#222',hat:'helmet'});
-    else if (en.type==='red_noob') m = buildR6({head:'#e03e3e',torso:'#e03e3e',arm:'#e03e3e',leg:'#a02020',face:'red',hasSwordVis:true,swordColor:'#e03e3e'});
-    else if (en.type==='blue_noob') m = buildR6({head:'#3b7dd8',torso:'#3b7dd8',arm:'#3b7dd8',leg:'#1d4ed8',face:'blue',hasSwordVis:true,swordColor:'#3b7dd8'});
-    else if (en.type==='noobador') m = buildR6({head:'#f5cd30',torso:'#e03e3e',arm:'#f5cd30',leg:'#ffd84d',scale:1.25});
-    else if (en.type==='knight') m = buildR6({torso:'#adb5bd',arm:'#adb5bd',leg:'#495057',face:'knight',hat:'helmet',hasSwordVis:true,swordColor:'#dee2e6'});
-    else if (en.type==='cruel_king') m = buildR6({torso:'#3b5266',arm:'#3b5266',leg:'#222',face:'king',hat:'crown',hasSwordVis:true,swordColor:'#7ec8f2',scale:1.15});
-    else m = buildCritter(en.type);
+    enemies.forEach((en,idx)=>{
+      let m;
+      if (en.type==='nooblet'||en.type==='winged') m=buildR6({torso:'#2e8b57',leg:'#222',scale:0.9});
+      else if (en.type==='helmet') m=buildR6({torso:'#2e8b57',leg:'#222',hat:'helmet'});
+      else if (en.type==='red_noob') m=buildR6({head:'#e03e3e',torso:'#e03e3e',arm:'#e03e3e',leg:'#a02020',face:'red',hasSwordVis:true,swordColor:'#e03e3e'});
+      else if (en.type==='blue_noob') m=buildR6({head:'#3b7dd8',torso:'#3b7dd8',arm:'#3b7dd8',leg:'#1d4ed8',face:'blue',hasSwordVis:true,swordColor:'#3b7dd8'});
+      else if (en.type==='noobador') m=buildR6({torso:'#e03e3e',leg:'#ffd84d',scale:1.25});
+      else if (en.type==='knight') m=buildR6({torso:'#adb5bd',arm:'#adb5bd',leg:'#495057',face:'knight',hat:'helmet',hasSwordVis:true,swordColor:'#dee2e6'});
+      else if (en.type==='cruel_king') m=buildR6({torso:'#3b5266',arm:'#3b5266',leg:'#222',face:'king',hat:'crown',hasSwordVis:true,swordColor:'#7ec8f2',scale:1.15});
+      else m=buildCritter(en.type);
 
-    m.position.set(2.5 + idx*2.7, 0, 0);
-    m.rotation.y = -Math.PI/2;
-    battleGroup.add(m);
-    en.mesh = m;
-    en.baseX = m.position.x;
-    en.burn = 0;
+      m.position.set(2.5+idx*2.7, 0, 0); m.rotation.y=-Math.PI/2; battleGroup.add(m);
+      en.mesh=m; en.baseX=m.position.x; en.burn=0; en.hitFlash=0;
+    });
+
+    camera.position.set(0.5, 4.2, 13.5); camera.lookAt(0.5, 2.0, 0);
+
+    B = { enemies, pMesh, allyMesh, onWin, defending:false, phase:'menu', anim:null, enemyQueue:[] };
+
+    if (struckFirst) {
+      enemies[0].hp = Math.max(1, enemies[0].hp-1);
+      spawnCallout('STRUCK FIRST! -1', new THREE.Vector3(enemies[0].baseX, 3.2, 0), '#67f589');
+      setBattleLog('⚡ YOU STRUCK FIRST! Musuh terkena 1 DMG!');
+    } else setBattleLog('⚔️ Pertarungan dimulai! Pilih aksimu!');
+    updateBattleHUD(); openBattleSub('ball');
   });
-
-  // Side-view RPG Camera!
-  camera.position.set(0.5, 4.2, 13.5);
-  camera.lookAt(0.5, 2.0, 0);
-
-  B = {
-    enemies, pMesh, allyMesh, onWin,
-    defending: false, turn: 'player', ac: null
-  };
-
-  if (struckFirst) {
-    enemies[0].hp = Math.max(1, enemies[0].hp - 1);
-    setBattleLog('⚡ YOU STRUCK FIRST! Musuh terkena 1 DMG!');
-  } else {
-    setBattleLog('⚔️ Pertarungan dimulai! Pilih aksimu!');
-  }
-  updateBattleHUD();
-  openBattleSub('ball');
 }
 
-function setBattleLog(txt) { document.getElementById('battle-log').textContent = txt; }
-
+function setBattleLog(t) { document.getElementById('battle-log').textContent = t; }
 function updateBattleHUD() {
-  document.getElementById('b-hp').textContent = `${G.hp}/${G.maxHp}`;
-  document.getElementById('b-sp').textContent = `${G.sp}/${G.maxSp}`;
-  document.getElementById('b-shield').style.display = B.defending ? 'inline' : 'none';
+  document.getElementById('b-hp').textContent=`${G.hp}/${G.maxHp}`;
+  document.getElementById('b-sp').textContent=`${G.sp}/${G.maxSp}`;
+  document.getElementById('b-shield').style.display = B.defending?'inline':'none';
   document.getElementById('b-btn-sword').disabled = (!G.flags.hasSword || hasCard('baller'));
-
-  const eh = document.getElementById('battle-enemies-hud');
-  eh.innerHTML = '';
-  B.enemies.forEach((en,i) => {
-    if (en.hp <= 0) return;
-    const div = document.createElement('div');
-    div.className = 'bt-box enemy-hp-pill';
-    const pct = Math.max(0, (en.hp/en.maxHp)*100);
-    div.innerHTML = `${en.name} ${en.burn>0?'🔥':''}<br>${en.hp}/${en.maxHp} ${en.def?'🛡️':''}<div class="hp-bar-outer"><div class="hp-bar-inner" style="width:${pct}%"></div></div>`;
-    eh.appendChild(div);
+  const eh=document.getElementById('battle-enemies-hud'); eh.innerHTML='';
+  B.enemies.forEach(en=>{
+    if (en.hp<=0) return;
+    const d=document.createElement('div'); d.className='bt-box enemy-hp-pill';
+    d.innerHTML=`${en.name} ${en.burn>0?'🔥':''}<br>${en.hp}/${en.maxHp} ${en.def?'🛡️':''}<div class="hp-bar-outer"><div class="hp-bar-inner" style="width:${(en.hp/en.maxHp)*100}%"></div></div>`;
+    eh.appendChild(d);
   });
 }
 
 function openBattleSub(cat) {
-  if (!B || B.turn !== 'player') return;
-  const sub = document.getElementById('battle-sub');
-  sub.innerHTML = '';
+  if (!B || B.phase!=='menu') return;
+  const sub=document.getElementById('battle-sub'); sub.innerHTML='';
+  const add=(txt,fn)=>{ const b=document.createElement('button'); b.className='bt-btn'; b.style.fontSize='13px'; b.textContent=txt; b.onclick=fn; sub.appendChild(b); };
 
-  if (cat === 'ball') {
-    if (hasCard('knight')) { sub.innerHTML = '<small>Dinonaktifkan oleh kartu Knight!</small>'; return; }
-    addSubBtn('🔴 Ball (Gratis)', ()=> pickEnemyTarget('ball', 1, 0));
-    if (hasCard('linebounce')) addSubBtn('💥 Linebounce (2 SP)', ()=> { if(G.sp>=2) execLinebounce(); else setBattleLog('SP tidak cukup!'); });
-    if (hasCard('fireball')) addSubBtn('🔥 Fireball (2 SP)', ()=> { if(G.sp>=2) pickEnemyTarget('fireball', 2, 2); else setBattleLog('SP tidak cukup!'); });
-  }
-  else if (cat === 'sword') {
-    if (!G.flags.hasSword || hasCard('baller')) { sub.innerHTML = '<small>Pedang belum dimiliki / dinonaktifkan Baller!</small>'; return; }
-    addSubBtn('🗡️ Sword (Gratis)', ()=> pickEnemyTarget('sword', 2, 0));
-    if (hasCard('power_stab')) addSubBtn('⚡ Power Stab (3 SP)', ()=> { if(G.sp>=3) pickEnemyTarget('power_stab', 4, 3); else setBattleLog('SP tidak cukup!'); });
-  }
-  else if (cat === 'items') {
-    G.items.filter(it=>it.qty>0).forEach(it => {
-      addSubBtn(`${it.name} (x${it.qty})`, ()=>{
-        it.qty--;
-        G.hp = Math.min(G.maxHp, G.hp + it.hp);
-        G.sp = Math.min(G.maxSp, G.sp + it.sp);
-        sfx.nice();
-        setBattleLog(`Kamu memakai ${it.name}! (+${it.hp} HP, +${it.sp} SP)`);
-        updateBattleHUD();
-        endPlayerTurn();
-      });
+  if (cat==='ball') {
+    if (hasCard('knight')) return sub.innerHTML='<small>Dinonaktifkan oleh kartu Knight!</small>';
+    add('🔴 Ball (Gratis)', ()=>pickTarget('ball',1,0));
+    if (hasCard('linebounce')) add('💥 Linebounce (2 SP)', ()=>{ if(G.sp>=2)launchPlayerAttack('linebounce',1,2,null); else setBattleLog('SP kurang!'); });
+    if (hasCard('fireball')) add('🔥 Fireball (2 SP)', ()=>{ if(G.sp>=2)pickTarget('fireball',2,2); else setBattleLog('SP kurang!'); });
+  } else if (cat==='sword') {
+    if (!G.flags.hasSword||hasCard('baller')) return sub.innerHTML='<small>Belum punya Pedang / dinonaktifkan Baller!</small>';
+    add('🗡️ Sword (Gratis)', ()=>pickTarget('sword',2,0));
+    if (hasCard('power_stab')) add('⚡ Power Stab (3 SP)', ()=>{ if(G.sp>=3)pickTarget('power_stab',4,3); else setBattleLog('SP kurang!'); });
+  } else if (cat==='items') {
+    G.items.filter(i=>i.qty>0).forEach(it=> add(`${it.name} (x${it.qty})`, ()=>{
+      it.qty--; G.hp=Math.min(G.maxHp,G.hp+it.hp); G.sp=Math.min(G.maxSp,G.sp+it.sp);
+      sfx.nice(); spawnBurst(-4.5,1.8,0,'#67f589',12,5);
+      spawnCallout(`+${it.hp||it.sp}`, new THREE.Vector3(-4.5,3.2,0), '#67f589');
+      setBattleLog(`Memakai ${it.name}!`); updateBattleHUD(); startEnemyPhase();
+    }));
+    if (hasCard('cure')) add('💚 Cure (3 SP, +5 HP)', ()=>{
+      if(G.sp<3)return setBattleLog('SP kurang!');
+      G.sp-=3; G.hp=Math.min(G.maxHp,G.hp+5); sfx.nice(); spawnBurst(-4.5,1.8,0,'#67f589',14,5);
+      setBattleLog('Cure! +5 HP!'); updateBattleHUD(); startEnemyPhase();
     });
-    if (hasCard('cure')) {
-      addSubBtn('💚 Cure (3 SP, +5 HP)', ()=>{
-        if (G.sp<3) { setBattleLog('SP kurang!'); return; }
-        G.sp -= 3; G.hp = Math.min(G.maxHp, G.hp+5); sfx.nice();
-        setBattleLog('Cure berhasil! +5 HP!');
-        updateBattleHUD(); endPlayerTurn();
-      });
-    }
-  }
-  else if (cat === 'strat') {
-    addSubBtn('🛡️ Defend (+2 SP)', ()=>{
-      B.defending = true; G.sp = Math.min(G.maxSp, G.sp+2); sfx.blip();
-      setBattleLog('Kamu bertahan & memulihkan +2 SP!');
-      updateBattleHUD(); endPlayerTurn();
+  } else if (cat==='strat') {
+    add('🛡️ Defend (+2 SP)', ()=>{ B.defending=true; G.sp=Math.min(G.maxSp,G.sp+2); sfx.blip(); setBattleLog('Bertahan & +2 SP!'); updateBattleHUD(); startEnemyPhase(); });
+    add('🏃 Run Away', ()=>{
+      if (B.enemies.some(e=>['noobador','supreme_ant','statue','cruel_king'].includes(e.type))) { sfx.hurt(); return setBattleLog('Tidak bisa kabur dari Boss!'); }
+      exitBattle(false);
     });
-    addSubBtn('🏃 Run Away', ()=>{
-      const hasBoss = B.enemies.some(e=>['noobador','supreme_ant','statue','cruel_king'].includes(e.type));
-      if (hasBoss) { setBattleLog('Tidak bisa kabur dari Boss!'); sfx.hurt(); return; }
-      setBattleLog('Kamu berhasil kabur!');
-      setTimeout(()=>exitBattle(false), 600);
-    });
-  }
-
-  function addSubBtn(txt, fn) {
-    const b = document.createElement('button');
-    b.className = 'bt-btn'; b.style.fontSize='13px'; b.textContent=txt; b.onclick=fn;
-    sub.appendChild(b);
   }
 }
 
-function pickEnemyTarget(skill, baseDmg, spCost) {
-  const alive = B.enemies.filter(e=>e.hp>0);
-  if (alive.length === 1) { startPlayerActionCommand(skill, baseDmg, spCost, alive[0]); return; }
-  const sub = document.getElementById('battle-sub');
-  sub.innerHTML = '<small style="color:#ffd84d">Pilih Target:</small>';
-  alive.forEach(en => {
-    const b = document.createElement('button');
-    b.className='bt-btn'; b.textContent=`🎯 ${en.name} (${en.hp} HP)`;
-    b.onclick = ()=> startPlayerActionCommand(skill, baseDmg, spCost, en);
-    sub.appendChild(b);
+function pickTarget(skill, dmg, spCost) {
+  const alive=B.enemies.filter(e=>e.hp>0);
+  if (alive.length===1) return launchPlayerAttack(skill,dmg,spCost,alive[0]);
+  const sub=document.getElementById('battle-sub'); sub.innerHTML='<small style="color:#ffd84d">Pilih Target:</small>';
+  alive.forEach(en=>{
+    const b=document.createElement('button'); b.className='bt-btn'; b.textContent=`🎯 ${en.name} (${en.hp} HP)`;
+    b.onclick=()=>launchPlayerAttack(skill,dmg,spCost,en); sub.appendChild(b);
   });
 }
 
-// Action Command Timing Bar!
-function startPlayerActionCommand(skill, baseDmg, spCost, target) {
-  B.turn = 'anim';
-  G.sp -= spCost;
-  updateBattleHUD();
-  document.getElementById('battle-commands').style.display = 'none';
-  const acBox = document.getElementById('ac-container');
-  acBox.style.display = 'block';
-  document.getElementById('ac-prompt').textContent = `Tekan [SPACE] pas garis kuning di ZONA HIJAU!`;
+function launchPlayerAttack(skill, baseDmg, spCost, target) {
+  G.sp -= spCost; updateBattleHUD();
+  document.getElementById('battle-commands').style.display='none';
+  const acBox = document.getElementById('ac-container'); acBox.style.display='block';
+  document.getElementById('ac-sweet').style.left='60%'; document.getElementById('ac-sweet').style.width='26%';
+  document.getElementById('ac-prompt').textContent = skill.includes('sword')||skill==='power_stab'
+    ? '🗡️ Tekan [SPACE] di zona hijau saat menebas!'
+    : '🔴 Tekan [SPACE] tepat saat bola menyentuh musuh!';
 
-  let pos = 0;
-  let done = false;
-  const sweetStart = 62, sweetEnd = 86;
-  document.getElementById('ac-sweet').style.left = sweetStart+'%';
-  document.getElementById('ac-sweet').style.width = (sweetEnd-sweetStart)+'%';
-
-  const timer = setInterval(()=>{
-    pos += 2.3;
-    document.getElementById('ac-cursor').style.left = Math.min(98, pos)+'%';
-    if (pos >= 100 && !done) { finish(false); }
-  }, 16);
-
-  B.ac = () => { if (!done) finish(pos >= sweetStart-4 && pos <= sweetEnd+4); };
-
-  function finish(good) {
-    done = true; clearInterval(timer); B.ac = null;
-    acBox.style.display = 'none';
-
-    let dmg = baseDmg + (good ? 1 : 0);
-    if ((skill==='ball' || skill==='fireball') && hasCard('baller')) dmg += 1;
-    if ((skill==='sword' || skill==='power_stab') && hasCard('knight')) dmg += 1;
-    if ((skill==='ball' || skill==='fireball') && target.def && !good) dmg = Math.max(1, dmg - target.def);
-
-    // Attack anim
-    B.pMesh.position.x = skill.includes('sword') ? target.baseX - 1.6 : -3.5;
-    if (good) { showCallout('NICE!'); sfx.nice(); } else { showCallout('OK'); sfx.hit(); }
-
-    target.hp = Math.max(0, target.hp - dmg);
-    if (skill==='fireball') target.burn = 3;
-    setBattleLog(`Noob menggunakan ${skill.toUpperCase()} → ${target.name} (-${dmg} HP)!`);
-
-    setTimeout(()=>{
-      B.pMesh.position.x = -4.5;
-      if (target.hp <= 0) target.mesh.visible = false;
-      updateBattleHUD();
-      if (B.enemies.every(e=>e.hp<=0)) { victoryBattle(); }
-      else endPlayerTurn();
-    }, 550);
+  let proj = null;
+  const isBall = skill==='ball' || skill==='fireball' || skill==='linebounce';
+  if (isBall) {
+    const col = skill==='fireball' ? '#ff6b35' : '#e63946';
+    proj = new THREE.Mesh(new THREE.SphereGeometry(0.42,12,10), new THREE.MeshLambertMaterial({color:col}));
+    proj.position.set(-3.8, 1.8, 0); battleGroup.add(proj);
   }
-}
 
-function execLinebounce() {
-  B.turn = 'anim'; G.sp -= 2; updateBattleHUD();
-  document.getElementById('battle-commands').style.display = 'none';
-  const acBox = document.getElementById('ac-container');
-  acBox.style.display = 'block';
-  document.getElementById('ac-prompt').textContent = 'LINEBOUNCE! Tekan [SPACE] di zona hijau!';
-  let pos = 0, done = false;
-  const timer = setInterval(()=>{
-    pos += 2.5; document.getElementById('ac-cursor').style.left = Math.min(98,pos)+'%';
-    if (pos>=100 && !done) finish(false);
-  },16);
-  B.ac = ()=> { if(!done) finish(pos>=58 && pos<=90); };
-  function finish(good) {
-    done=true; clearInterval(timer); B.ac=null; acBox.style.display='none';
-    const dmg = (good?2:1) + (hasCard('baller')?1:0);
-    if (good) { showCallout('GREAT!'); sfx.nice(); } else sfx.hit();
-    B.enemies.forEach(en=>{ if(en.hp>0){ en.hp=Math.max(0,en.hp-dmg); if(en.hp<=0)en.mesh.visible=false; }});
-    setBattleLog(`Linebounce mengenai semua musuh (-${dmg} HP)!`);
-    updateBattleHUD();
-    setTimeout(()=>{ if(B.enemies.every(e=>e.hp<=0)) victoryBattle(); else endPlayerTurn(); }, 550);
-  }
+  B.phase = 'player_anim';
+  B.anim = {
+    skill, baseDmg, target: target||B.enemies.find(e=>e.hp>0),
+    t: 0, dur: 0.72, acPressed: false, acGood: false, proj, resolved: false
+  };
 }
 
 function handleBattleSpace() {
-  if (B && B.ac) B.ac();
+  if (!B || !B.anim || B.anim.acPressed) return;
+  B.anim.acPressed = true;
+  if (B.phase==='player_anim') {
+    B.anim.acGood = (B.anim.t >= 0.56 && B.anim.t <= 0.90);
+    if (B.anim.acGood) sfx.nice();
+  } else if (B.phase==='enemy_anim') {
+    B.anim.acGood = (B.anim.t >= 0.55 && B.anim.t <= 0.92);
+  }
 }
 
-function endPlayerTurn() {
-  B.turn = 'enemy';
-  document.getElementById('battle-commands').style.display = 'none';
-
-  // Ally penguin turn if present!
-  if (B.allyMesh) {
+function startEnemyPhase() {
+  document.getElementById('battle-commands').style.display='none';
+  if (B.allyMesh && B.enemies.some(e=>e.hp>0)) {
     const t = B.enemies.find(e=>e.hp>0);
-    if (t) {
-      t.hp = Math.max(0, t.hp - 2);
-      if (t.hp<=0) t.mesh.visible = false;
-      setBattleLog(`Elder Penguin membantu menyerang ${t.name} (-2 HP)!`);
-      updateBattleHUD();
-      if (B.enemies.every(e=>e.hp<=0)) { setTimeout(victoryBattle, 600); return; }
-    }
+    t.hp = Math.max(0, t.hp-2); t.hitFlash=0.25;
+    spawnBurst(t.baseX,1.5,0,'#69c0ff',10,5);
+    spawnCallout('ALLY -2', new THREE.Vector3(t.baseX,3.2,0), '#69c0ff');
+    if (t.hp<=0) t.mesh.visible=false;
+    updateBattleHUD();
+    if (B.enemies.every(e=>e.hp<=0)) return setTimeout(victoryBattle, 650);
+  }
+  B.enemyQueue = B.enemies.filter(e=>e.hp>0);
+  nextEnemyTurn();
+}
+
+function nextEnemyTurn() {
+  if (!B.enemyQueue.length) {
+    B.defending=false; B.phase='menu';
+    document.getElementById('battle-commands').style.display='block';
+    setBattleLog('Giliranmu! Pilih serangan!'); updateBattleHUD(); openBattleSub('ball');
+    return;
+  }
+  const en = B.enemyQueue.shift();
+  if (en.burn>0) {
+    en.burn--; en.hp=Math.max(0,en.hp-1); en.hitFlash=0.2;
+    spawnBurst(en.baseX,1.5,0,'#ff6b35',8,4);
+    spawnCallout('BURN -1', new THREE.Vector3(en.baseX,3.0,0), '#ff6b35');
+    updateBattleHUD();
+    if (en.hp<=0) { en.mesh.visible=false; if(B.enemies.every(e=>e.hp<=0))return setTimeout(victoryBattle,600); return setTimeout(nextEnemyTurn,400); }
+  }
+  if (en.type==='cruel_king' && en.hp<=10 && Math.random()<0.35) {
+    en.hp=Math.min(en.maxHp,en.hp+4); sfx.nice();
+    spawnBurst(en.baseX,1.8,0,'#67f589',14,5);
+    spawnCallout('HEAL +4', new THREE.Vector3(en.baseX,3.5,0), '#67f589');
+    setBattleLog('Cruel King menggunakan Refreshing Heal (+4 HP)!');
+    updateBattleHUD(); return setTimeout(nextEnemyTurn, 750);
   }
 
-  // Burn ticks + enemy attacks
-  const attackers = B.enemies.filter(e=>e.hp>0);
-  let i = 0;
-  function nextEnemy() {
-    if (i >= attackers.length) {
-      B.defending = false;
-      B.turn = 'player';
-      document.getElementById('battle-commands').style.display = 'block';
-      setBattleLog('Giliranmu! Pilih serangan!');
-      updateBattleHUD(); openBattleSub('ball');
-      return;
-    }
-    const en = attackers[i++];
-    if (en.burn > 0) {
-      en.burn--; en.hp = Math.max(0, en.hp - 1);
-      if (en.hp<=0) { en.mesh.visible=false; updateBattleHUD(); if(B.enemies.every(e=>e.hp<=0)){victoryBattle();return;} nextEnemy(); return; }
-    }
-    // Cruel King heal/summon flavor
-    if (en.type==='cruel_king' && en.hp<=10 && Math.random()<0.35) {
-      en.hp = Math.min(en.maxHp, en.hp+4);
-      setBattleLog('Cruel King menggunakan Refreshing Heal (+4 HP)!');
-      sfx.nice(); updateBattleHUD();
-      setTimeout(nextEnemy, 700);
-      return;
-    }
-
-    // Enemy lunge + Block/Counter [SPACE] prompt!
-    setBattleLog(`${en.name} menyerang! Tekan [SPACE] tepat sebelum kena untuk BLOCK!`);
-    const acBox = document.getElementById('ac-container');
-    acBox.style.display = 'block';
-    document.getElementById('ac-prompt').textContent = 'TEKAN [SPACE] UNTUK BLOCK / COUNTER!';
-    let pos = 0, blocked = false, done = false;
-
-    const timer = setInterval(()=>{
-      pos += 2.2;
-      document.getElementById('ac-cursor').style.left = Math.min(98, pos)+'%';
-      // Move enemy toward player
-      en.mesh.position.x = en.baseX - (pos/100)*5.5;
-      if (pos >= 88 && !done) finishHit();
-    }, 16);
-
-    B.ac = ()=> {
-      if (!done && pos >= 56 && pos <= 88) { blocked = true; finishHit(); }
-    };
-
-    function finishHit() {
-      done = true; clearInterval(timer); B.ac = null; acBox.style.display = 'none';
-      en.mesh.position.x = en.baseX;
-      let dmg = en.atk;
-      if (B.defending) dmg = Math.max(0, dmg - 1);
-      if (blocked) {
-        dmg = Math.max(0, dmg - (hasCard('safe_guard') ? 2 : 1));
-        en.hp = Math.max(0, en.hp - 1); // Counter damage!
-        if (en.hp<=0) en.mesh.visible=false;
-        showCallout('COUNTER!'); sfx.nice();
-      } else {
-        sfx.hurt();
-      }
-      G.hp = Math.max(0, G.hp - dmg);
-      updateBattleHUD();
-
-      if (G.hp <= 0) {
-        setBattleLog('Kamu pingsan... Dibangkitkan kembali di awal area!');
-        setTimeout(()=>{ G.hp = G.maxHp; G.sp = G.maxSp; exitBattle(false); }, 1100);
-      } else if (B.enemies.every(e=>e.hp<=0)) {
-        setTimeout(victoryBattle, 500);
-      } else {
-        setTimeout(nextEnemy, 550);
-      }
-    }
-  }
-  setTimeout(nextEnemy, 650);
+  setBattleLog(`⚠️ ${en.name} menyerang! Tekan [SPACE] di zona hijau untuk COUNTER!`);
+  const acBox = document.getElementById('ac-container'); acBox.style.display='block';
+  document.getElementById('ac-sweet').style.left='58%'; document.getElementById('ac-sweet').style.width='28%';
+  document.getElementById('ac-prompt').textContent='🛡️ TEKAN [SPACE] UNTUK BLOCK / COUNTER!';
+  B.phase = 'enemy_anim';
+  B.anim = { en, t:0, dur:0.85, acPressed:false, acGood:false, resolved:false };
 }
 
 function victoryBattle() {
-  sfx.win();
-  setBattleLog('🎉 YOU WON! (+XP & +TIX)');
-  setTimeout(()=>exitBattle(true), 1000);
+  sfx.win(); setBattleLog('🎉 YOU WON! (+XP & +TIX)');
+  setTimeout(()=>exitBattle(true), 950);
 }
 
 function exitBattle(won) {
-  const cb = B.onWin;
-  B = null;
-  battleGroup.visible = false;
-  zoneGroup.visible = true;
-  document.getElementById('battle-ui').style.display = 'none';
-  document.getElementById('battle-commands').style.display = 'block';
-  document.getElementById('hud').style.display = 'block';
-  mode = 'overworld';
-  playerState.invuln = 1.5;
-  updateHUD();
-  if (won && cb) cb();
-}
-
-function showCallout(txt) {
-  const el = document.getElementById('battle-callout');
-  el.textContent = txt; el.style.display = 'block';
-  setTimeout(()=> el.style.display = 'none', 550);
+  const cb = B.onWin; B = null;
+  playBrickWipe(()=>{
+    battleGroup.visible=false; zoneGroup.visible=true;
+    bgmMood = currentZoneObj.bgm || 'town';
+    document.getElementById('battle-ui').style.display='none';
+    document.getElementById('ac-container').style.display='none';
+    document.getElementById('battle-commands').style.display='block';
+    document.getElementById('hud').style.display='block';
+    mode='overworld'; P.invuln=1.5; updateHUD();
+    if (won && cb) cb();
+  });
 }
 
 // ================= LEVEL UP, MENU, SHOP, PASSCODE =================
 function checkLevelUp() {
-  if (G.xp >= G.lvl * 12) {
-    G.xp -= G.lvl * 12;
-    G.lvl++;
-    mode = 'modal';
-    document.getElementById('modal-lvlup').style.display = 'flex';
-  }
+  if (G.xp >= G.lvl*12) { G.xp -= G.lvl*12; G.lvl++; mode='modal'; document.getElementById('modal-lvlup').style.display='flex'; }
   updateHUD();
 }
 function pickLevelUp(what) {
-  if (what==='hp') { G.lvlUpHp = (G.lvlUpHp||0)+1; G.hp += 5; }
-  if (what==='sp') { G.maxSp += 5; G.sp += 5; }
-  if (what==='bp') { G.bp += 3; }
-  recalcStats();
-  G.hp = G.maxHp; G.sp = G.maxSp;
-  document.getElementById('modal-lvlup').style.display = 'none';
-  mode = 'overworld'; sfx.win(); updateHUD();
+  if (what==='hp') G.lvlUpHp++; if (what==='sp') G.maxSp+=5; if (what==='bp') G.bp+=3;
+  recalcStats(); G.hp=G.maxHp; G.sp=G.maxSp;
+  document.getElementById('modal-lvlup').style.display='none'; mode='overworld'; sfx.win(); updateHUD();
 }
-
 function toggleMenu() {
-  const m = document.getElementById('modal-menu');
-  if (m.style.display === 'flex') {
-    m.style.display = 'none'; mode = 'overworld';
-  } else {
-    m.style.display = 'flex'; mode = 'modal'; renderMenuTab('profile');
-  }
+  const m=document.getElementById('modal-menu');
+  if (m.style.display==='flex') { m.style.display='none'; mode='overworld'; }
+  else { m.style.display='flex'; mode='modal'; renderMenuTab('profile'); }
 }
-
 function renderMenuTab(tab) {
-  const el = document.getElementById('menu-content');
+  const el=document.getElementById('menu-content');
   if (tab==='profile') {
-    el.innerHTML = `
-      <div class="bt-box" style="padding:14px;">
-        <h3 style="margin-top:0;color:#ffd84d;">CLASSIC NOOB (Logo R Lama)</h3>
-        <p>Level: <b>${G.lvl}</b> | XP: <b>${G.xp}/${G.lvl*12}</b></p>
-        <p>HP: <b>${G.hp}/${G.maxHp}</b> | SP: <b>${G.sp}/${G.maxSp}</b> | BP: <b>${getUsedBP()}/${G.bp}</b></p>
-        <p>TIX: <b>${G.tix}</b> | Tools: <b>Ball${G.flags.hasSword?', Wooden Sword':''}${G.flags.hasDynamite?', Dynamite':''}${G.flags.hasShrink?', Shrinking':''}</b></p>
-        <p>Key Items: ${G.flags.hasAdventurerID?'🪪 Adventurer ID ':' '}${G.flags.gotIceDagger?'🗡️❄️ ICE DAGGER':''}</p>
-      </div>`;
+    el.innerHTML=`<div class="bt-box" style="padding:14px;"><h3 style="margin-top:0;color:#ffd84d;">CLASSIC NOOB (Logo R Lama)</h3>
+      <p>Level: <b>${G.lvl}</b> | XP: <b>${G.xp}/${G.lvl*12}</b> | TIX: <b>${G.tix}</b></p>
+      <p>HP: <b>${G.hp}/${G.maxHp}</b> | SP: <b>${G.sp}/${G.maxSp}</b> | BP: <b>${getUsedBP()}/${G.bp}</b></p>
+      <p>Tools: <b>Ball${G.flags.hasSword?', Wooden Sword':''}${G.flags.hasDynamite?', Dynamite':''}${G.flags.hasShrink?', Shrinking':''}</b></p>
+      <p>Key Items: ${G.flags.hasAdventurerID?'🪪 Adventurer ID ':''}${G.flags.gotIceDagger?'🗡️❄️ ICE DAGGER':''}</p></div>`;
   } else if (tab==='cards') {
-    const owned = G.cards.filter(c=>c.owned);
-    if (!owned.length) { el.innerHTML='<p>Belum punya kartu! Cari di peta atau beli di Roadtown Shop.</p>'; return; }
-    el.innerHTML = `<p>BP Terpakai: <b>${getUsedBP()}/${G.bp}</b></p><div class="list-grid">` + owned.map(c=>`
-      <div class="item-card ${c.equipped?'equipped':''}">
-        <div><b>${c.name}</b> (${c.bp} BP)<br><small>${c.desc}</small></div>
-        <button class="bt-btn" onclick="toggleCard('${c.id}')">${c.equipped?'Lepas':'Pasang'}</button>
-      </div>`).join('') + `</div>`;
+    const owned=G.cards.filter(c=>c.owned);
+    if (!owned.length) return el.innerHTML='<p>Belum punya kartu! Cari di peta atau beli di Shop.</p>';
+    el.innerHTML=`<p>BP Terpakai: <b>${getUsedBP()}/${G.bp}</b></p><div class="list-grid">`+owned.map(c=>`
+      <div class="item-card ${c.equipped?'equipped':''}"><div><b>${c.name}</b> (${c.bp} BP)<br><small>${c.desc}</small></div>
+      <button class="bt-btn" onclick="toggleCard('${c.id}')">${c.equipped?'Lepas':'Pasang'}</button></div>`).join('')+`</div>`;
   } else if (tab==='items') {
-    el.innerHTML = `<div class="list-grid">` + G.items.filter(i=>i.qty>0).map(i=>`
-      <div class="item-card">
-        <div><b>${i.name}</b> (x${i.qty})<br><small>${i.desc}</small></div>
-        <button class="bt-btn" onclick="useOverworldItem('${i.id}')">Pakai</button>
-      </div>`).join('') + `</div>`;
+    el.innerHTML=`<div class="list-grid">`+G.items.filter(i=>i.qty>0).map(i=>`
+      <div class="item-card"><div><b>${i.name}</b> (x${i.qty})<br><small>${i.desc}</small></div>
+      <button class="bt-btn" onclick="useOverworldItem('${i.id}')">Pakai</button></div>`).join('')+`</div>`;
   } else if (tab==='chapter') {
-    const zones = [
-      ['pre_hotel','Pre-Prologue: Hotel Modern'],['pre_hq','Pre-Prologue: VIP Convention'],
-      ['pro_hotel','Prologue: Hotel 2010'],['pro_bizville','Prologue: Bizville 2010'],
-      ['pro_meadow','Prologue: Meadow'],['ch1_caves','Ch1: The Caves'],
-      ['ch1_roadtown','Ch1: Roadtown'],['ch1_mountain','Ch1: Snowy Mountain'],['ch1_castle','Ch1: Blackrock Castle']
-    ];
-    el.innerHTML = `<p>Fast Travel antar area untuk latihan / eksplorasi:</p><div class="list-grid">` +
-      zones.map(([id,nm])=>`<button class="bt-btn" onclick="toggleMenu();changeZone('${id}')">${nm}</button>`).join('') + `</div>`;
+    const zones=[['pre_hotel','Pre: Hotel'],['pre_hq','Pre: VIP HQ'],['pro_hotel','Pro: Hotel 2010'],['pro_bizville','Pro: Bizville'],
+      ['pro_meadow','Pro: Meadow'],['ch1_caves','Ch1: Caves'],['ch1_roadtown','Ch1: Roadtown'],['ch1_mountain','Ch1: Mountain'],['ch1_castle','Ch1: Castle']];
+    el.innerHTML=`<div class="list-grid">`+zones.map(([id,nm])=>`<button class="bt-btn" onclick="toggleMenu();changeZone('${id}')">${nm}</button>`).join('')+`</div>`;
   }
 }
-
 function toggleCard(id) {
-  const c = G.cards.find(x=>x.id===id);
-  if (!c) return;
-  if (c.equipped) c.equipped=false;
-  else if (getUsedBP()+c.bp <= G.bp) c.equipped=true;
-  else { alert('BP (Build Points) tidak cukup!'); return; }
+  const c=G.cards.find(x=>x.id===id); if(!c)return;
+  if(c.equipped)c.equipped=false; else if(getUsedBP()+c.bp<=G.bp)c.equipped=true; else return alert('BP tidak cukup!');
   recalcStats(); renderMenuTab('cards');
 }
 function useOverworldItem(id) {
-  const it = G.items.find(i=>i.id===id && i.qty>0);
-  if (!it) return;
+  const it=G.items.find(i=>i.id===id&&i.qty>0); if(!it)return;
   it.qty--; G.hp=Math.min(G.maxHp,G.hp+it.hp); G.sp=Math.min(G.maxSp,G.sp+it.sp);
   sfx.nice(); updateHUD(); renderMenuTab('items');
 }
 
-// SHOP
-const SHOP_STOCK = [
-  {kind:'item', id:'cheezburger', name:'Cheezburger', desc:'Pulihkan 5 HP', hp:5, sp:0, price:15},
-  {kind:'item', id:'bloxy_cola', name:'Bloxy Cola', desc:'Pulihkan 5 SP', hp:0, sp:5, price:15},
-  {kind:'item', id:'apple_pie', name:'Apple Pie', desc:'Pulihkan 10 HP', hp:10, sp:0, price:30},
-  {kind:'card', id:'cure', name:'Card: Cure', desc:'Skill pulih 5 HP (3 SP)', price:50},
-  {kind:'card', id:'baller', name:'Card: Baller', desc:'+1 Ball DMG (4 BP/3 BP)', price:75},
-  {kind:'card', id:'knight', name:'Card: Knight', desc:'+1 Sword DMG', price:75}
+const SHOP_STOCK=[
+  {kind:'item',id:'cheezburger',name:'Cheezburger',desc:'Pulihkan 5 HP',hp:5,sp:0,price:15},
+  {kind:'item',id:'bloxy_cola',name:'Bloxy Cola',desc:'Pulihkan 5 SP',hp:0,sp:5,price:15},
+  {kind:'item',id:'apple_pie',name:'Apple Pie',desc:'Pulihkan 10 HP',hp:10,sp:0,price:30},
+  {kind:'card',id:'cure',name:'Card: Cure',desc:'Pulihkan 5 HP (3 SP)',price:50},
+  {kind:'card',id:'baller',name:'Card: Baller',desc:'+1 Ball DMG',price:75},
+  {kind:'card',id:'knight',name:'Card: Knight',desc:'+1 Sword DMG',price:75}
 ];
-function openShop() {
-  mode = 'modal'; document.getElementById('modal-shop').style.display='flex'; renderShop();
+function openShop(){ mode='modal'; document.getElementById('modal-shop').style.display='flex'; renderShop(); }
+function closeShop(){ document.getElementById('modal-shop').style.display='none'; mode='overworld'; }
+function renderShop(){
+  document.getElementById('shop-tix').textContent=G.tix;
+  document.getElementById('shop-list').innerHTML=SHOP_STOCK.map((s,i)=>`<div class="item-card"><div><b>${s.name}</b><br><small>${s.desc}</small></div><button class="bt-btn" onclick="buyShop(${i})">Beli (${s.price} TIX)</button></div>`).join('');
 }
-function closeShop() { document.getElementById('modal-shop').style.display='none'; mode='overworld'; }
-function renderShop() {
-  document.getElementById('shop-tix').textContent = G.tix;
-  document.getElementById('shop-list').innerHTML = SHOP_STOCK.map((s,idx)=>`
-    <div class="item-card">
-      <div><b>${s.name}</b><br><small>${s.desc}</small></div>
-      <button class="bt-btn" onclick="buyShop(${idx})">Beli (${s.price} TIX)</button>
-    </div>`).join('');
-}
-function buyShop(idx) {
-  const s = SHOP_STOCK[idx];
-  if (G.tix < s.price) { sfx.hurt(); return; }
-  G.tix -= s.price;
-  if (s.kind==='item') addItem(s.id,s.name,s.desc,s.hp,s.sp);
-  else unlockCard(s.id);
+function buyShop(i){
+  const s=SHOP_STOCK[i]; if(G.tix<s.price)return sfx.hurt();
+  G.tix-=s.price; if(s.kind==='item')addItem(s.id,s.name,s.desc,s.hp,s.sp); else unlockCard(s.id);
   sfx.nice(); updateHUD(); renderShop();
 }
 
-// PASSCODE
-let passStr = '';
-function openPasscode() { passStr=''; document.getElementById('pass-display').textContent='___'; document.getElementById('modal-passcode').style.display='flex'; mode='modal'; }
-function closePasscode() { document.getElementById('modal-passcode').style.display='none'; mode='overworld'; }
-function pressPad(k) {
+let passStr='';
+function openPasscode(){ passStr=''; document.getElementById('pass-display').textContent='___'; document.getElementById('modal-passcode').style.display='flex'; mode='modal'; }
+function closePasscode(){ document.getElementById('modal-passcode').style.display='none'; mode='overworld'; }
+function pressPad(k){
   sfx.blip();
-  if (k==='C') passStr='';
-  else if (k==='E') {
-    if (passStr==='260') {
-      G.flags.castleUnlocked = true;
-      for(let i=colliders.length-1;i>=0;i--) if(colliders[i].id==='castle_gate'){ zoneGroup.remove(colliders[i].mesh); colliders.splice(i,1); }
-      sfx.win(); closePasscode();
-      showDialogue([{s:'Gerbang Blackrock', t:'PASSCODE BENAR! Gerbang terbuka!'}]);
+  if(k==='C')passStr=''; else if(k==='E'){
+    if(passStr==='260'){
+      G.flags.castleUnlocked=true;
+      for(let i=colliders.length-1;i>=0;i--)if(colliders[i].id==='castle_gate'){zoneGroup.remove(colliders[i].mesh);colliders.splice(i,1);}
+      sfx.win(); closePasscode(); showDialogue([{s:'Gerbang Blackrock',t:'PASSCODE BENAR! Gerbang terbuka!'}]);
     } else { sfx.hurt(); passStr=''; }
-  } else if (passStr.length<3) passStr+=k;
-  document.getElementById('pass-display').textContent = passStr.padEnd(3,'_');
+  } else if(passStr.length<3) passStr+=k;
+  document.getElementById('pass-display').textContent=passStr.padEnd(3,'_');
 }
 
-// ================= INTERACTION & HUD =================
 function tryInteract() {
-  let best = null, bestD = 3.2;
-  for (const it of interactables) {
-    const d = Math.hypot(it.x - playerState.x, it.z - playerState.z);
-    if (d < bestD) { bestD = d; best = it; }
-  }
-  if (best) best.onInteract();
+  let best=null, bestD=3.2;
+  for(const it of interactables){ const d=Math.hypot(it.x-P.x,it.z-P.z); if(d<bestD){bestD=d;best=it;} }
+  if(best)best.onInteract();
 }
-
 function updateHUD() {
-  document.getElementById('hud-hp').textContent = `${G.hp}/${G.maxHp}`;
-  document.getElementById('hud-sp').textContent = `${G.sp}/${G.maxSp}`;
-  document.getElementById('hud-tix').textContent = G.tix;
-  document.getElementById('hud-lvl').textContent = G.lvl;
-
-  const qIcon = document.getElementById('q-icon'), qLbl = document.getElementById('q-label');
-  if (G.activeTool==='ball') { qIcon.textContent='🔴'; qLbl.textContent='Toss'; }
-  else if (G.activeTool==='dynamite') { qIcon.textContent='🧨'; qLbl.textContent='Ignite'; }
-  else { qIcon.textContent='🔬'; qLbl.textContent='Shrink'; }
-
-  const fLbl = document.getElementById('f-label');
-  fLbl.textContent = G.flags.hasSword ? 'Swing' : 'Locked';
+  document.getElementById('hud-hp').textContent=`${G.hp}/${G.maxHp}`;
+  document.getElementById('hud-sp').textContent=`${G.sp}/${G.maxSp}`;
+  document.getElementById('hud-tix').textContent=G.tix;
+  document.getElementById('hud-lvl').textContent=G.lvl;
+  const qi=document.getElementById('q-icon'), ql=document.getElementById('q-label');
+  if(G.activeTool==='ball'){qi.textContent='🔴';ql.textContent='Toss';}
+  else if(G.activeTool==='dynamite'){qi.textContent='🧨';ql.textContent='Ignite';}
+  else {qi.textContent='🔬';ql.textContent='Shrink';}
+  document.getElementById('f-label').textContent = G.flags.hasSword?'Swing':'Locked';
 }
+function showChapterCard(t,s,cb=null){
+  document.getElementById('cc-title').textContent=t; document.getElementById('cc-sub').textContent=s;
+  document.getElementById('chapter-card').style.display='flex'; window._ccCb=cb;
+}
+function closeChapterCard(){
+  document.getElementById('chapter-card').style.display='none';
+  if(window._ccCb){const f=window._ccCb;window._ccCb=null;f();}
+}
+function showFileSelect(){ ensureAudio(); sfx.nice(); document.getElementById('screen-title').style.display='none'; document.getElementById('screen-files').style.display='flex'; }
+function startGame(){ ensureAudio(); sfx.win(); document.getElementById('screen-files').style.display='none'; document.getElementById('hud').style.display='block'; mode='overworld'; loadZone('pre_hotel'); }
 
-function showChapterCard(title, sub, cb=null) {
-  document.getElementById('cc-title').textContent = title;
-  document.getElementById('cc-sub').textContent = sub;
-  document.getElementById('chapter-card').style.display = 'flex';
-  window._ccCb = cb;
-}
-function closeChapterCard() {
-  document.getElementById('chapter-card').style.display = 'none';
-  if (window._ccCb) { const fn = window._ccCb; window._ccCb = null; fn(); }
-}
-
-// ================= SCREENS FLOW =================
-function showFileSelect() {
-  sfx.nice();
-  document.getElementById('screen-title').style.display = 'none';
-  document.getElementById('screen-files').style.display = 'flex';
-}
-function startGame() {
-  sfx.win();
-  document.getElementById('screen-files').style.display = 'none';
-  document.getElementById('hud').style.display = 'block';
-  mode = 'overworld';
-  loadZone('pre_hotel');
-}
-
-// ================= MAIN LOOP =================
+// ================= MAIN ANIMATION & RENDER LOOP =================
 let lastT = performance.now();
 function animate(now) {
   requestAnimationFrame(animate);
-  const dt = Math.min(0.05, (now - lastT)/1000);
-  lastT = now;
+  const dt = Math.min(0.05, (now-lastT)/1000); lastT = now;
+
+  // Update Particles
+  for (let i=fxParticles.length-1; i>=0; i--) {
+    const f = fxParticles[i]; f.life -= dt;
+    if (f.isArc) {
+      f.mesh.scale.setScalar(1 + (1 - f.life/f.maxLife)*0.6);
+      f.mesh.material.opacity = Math.max(0, f.life/f.maxLife);
+    } else {
+      f.vy -= f.grav*dt;
+      f.mesh.position.x += f.vx*dt; f.mesh.position.y += f.vy*dt; f.mesh.position.z += f.vz*dt;
+      f.mesh.rotation.x += dt*6; f.mesh.rotation.y += dt*6;
+      f.mesh.scale.setScalar(Math.max(0.01, f.life/f.maxLife));
+    }
+    if (f.life<=0) { fxGroup.remove(f.mesh); fxParticles.splice(i,1); }
+  }
+
+  // Snowfall
+  if (zoneGroup.visible && snowParticles.length) {
+    for (const s of snowParticles) {
+      s.position.y -= dt*2.5; s.position.x += Math.sin(now*0.002 + s.position.z)*dt*0.6;
+      if (s.position.y < 0) s.position.y = 14;
+    }
+  }
+  if (currentZoneObj && currentZoneObj._daggerMesh) {
+    currentZoneObj._daggerMesh.rotation.y += dt*2.2;
+    currentZoneObj._daggerMesh.position.y = 4.4 + Math.sin(now*0.004)*0.3;
+  }
 
   if (mode === 'overworld') {
-    if (playerState.dashCd > 0) playerState.dashCd -= dt;
-    if (playerState.invuln > 0) playerState.invuln -= dt;
+    if (P.dashCd>0) P.dashCd-=dt;
+    if (P.invuln>0) P.invuln-=dt;
+    if (P.swordSwingAnim>0) P.swordSwingAnim-=dt;
 
-    let mx = 0, mz = 0;
-    if (keys['KeyW'] || keys['ArrowUp']) mz -= 1;
-    if (keys['KeyS'] || keys['ArrowDown']) mz += 1;
-    if (keys['KeyA'] || keys['ArrowLeft']) mx -= 1;
-    if (keys['KeyD'] || keys['ArrowRight']) mx += 1;
+    let mx=0, mz=0;
+    if (keys['KeyW']||keys['ArrowUp']) mz-=1; if (keys['KeyS']||keys['ArrowDown']) mz+=1;
+    if (keys['KeyA']||keys['ArrowLeft']) mx-=1; if (keys['KeyD']||keys['ArrowRight']) mx+=1;
+    const len=Math.hypot(mx,mz); let speed=8.4;
 
-    const len = Math.hypot(mx, mz);
-    let speed = 8.2;
-    if (playerState.dashTimer > 0) {
-      playerState.dashTimer -= dt; speed = 20;
-      if (len===0) { mx = Math.sin(playerState.rotY); mz = Math.cos(playerState.rotY); }
-    } else if (len > 0) {
-      mx /= len; mz /= len;
-      playerState.rotY = Math.atan2(mx, mz);
-    }
-
-    // Move X + Collide
-    playerState.x += mx * speed * dt;
-    for (const c of colliders) {
-      if (playerState.y < c.y+c.h-0.2 && playerState.y+2.5 > c.y &&
-          Math.abs(playerState.x-c.x) < c.w/2 + 0.45 && Math.abs(playerState.z-c.z) < c.d/2 + 0.45) {
-        playerState.x -= mx * speed * dt;
-      }
-    }
-    // Move Z + Collide
-    playerState.z += mz * speed * dt;
-    for (const c of colliders) {
-      if (playerState.y < c.y+c.h-0.2 && playerState.y+2.5 > c.y &&
-          Math.abs(playerState.x-c.x) < c.w/2 + 0.45 && Math.abs(playerState.z-c.z) < c.d/2 + 0.45) {
-        playerState.z -= mz * speed * dt;
-      }
-    }
-
-    // Gravity & Ground/Platform
-    playerState.vy -= 28 * dt;
-    playerState.y += playerState.vy * dt;
-    playerState.onGround = false;
-    let groundY = 0;
-    for (const c of colliders) {
-      if (Math.abs(playerState.x-c.x) < c.w/2 + 0.35 && Math.abs(playerState.z-c.z) < c.d/2 + 0.35) {
-        if (playerState.y >= c.y+c.h-0.6 && playerState.vy <= 0) {
-          groundY = Math.max(groundY, c.y + c.h);
-        }
-      }
-    }
-    if (playerState.y <= groundY) {
-      playerState.y = groundY; playerState.vy = 0; playerState.onGround = true;
-    }
-
-    // Animate R6 Noob legs/arms
-    playerMesh.position.set(playerState.x, playerState.y, playerState.z);
-    playerMesh.rotation.y = playerState.rotY;
-    if (len > 0 && playerState.onGround) {
-      const sw = Math.sin(now * 0.014) * 0.6;
-      playerMesh.userData.legL.rotation.x = sw;
-      playerMesh.userData.legR.rotation.x = -sw;
-      playerMesh.userData.armL.rotation.x = -sw * 0.7;
+    if (P.dashTimer>0) {
+      P.dashTimer-=dt; speed=20.5;
+      if (len===0) { mx=Math.sin(P.rotY); mz=Math.cos(P.rotY); }
+      playerMesh.userData.bodyPivot.rotation.x = 0.45; // Dash lean!
     } else {
-      playerMesh.userData.legL.rotation.x = playerMesh.userData.legR.rotation.x = 0;
-      playerMesh.userData.armL.rotation.x = 0;
+      playerMesh.userData.bodyPivot.rotation.x = len>0 ? 0.12 : 0;
+      if (len>0) { mx/=len; mz/=len; P.rotY=Math.atan2(mx,mz); }
     }
 
-    // Angled Block Tales Follow Camera
-    const camTargetX = playerState.x;
-    const camTargetY = playerState.y + 9.5;
-    const camTargetZ = playerState.z + 13.5;
-    camera.position.lerp(new THREE.Vector3(camTargetX, camTargetY, camTargetZ), 0.12);
-    camera.lookAt(playerState.x, playerState.y + 1.5, playerState.z);
+    P.x += mx*speed*dt;
+    for (const c of colliders) if (P.y<c.y+c.h-0.2 && P.y+2.5>c.y && Math.abs(P.x-c.x)<c.w/2+0.45 && Math.abs(P.z-c.z)<c.d/2+0.45) P.x -= mx*speed*dt;
+    P.z += mz*speed*dt;
+    for (const c of colliders) if (P.y<c.y+c.h-0.2 && P.y+2.5>c.y && Math.abs(P.x-c.x)<c.w/2+0.45 && Math.abs(P.z-c.z)<c.d/2+0.45) P.z -= mz*speed*dt;
 
-    // Interactable prompt check
-    let near = null, minD = 3.2;
-    for (const it of interactables) {
-      const d = Math.hypot(it.x - playerState.x, it.z - playerState.z);
-      if (d < minD) { minD = d; near = it; }
+    P.vy -= 29*dt; P.y += P.vy*dt; P.onGround=false; let gy=0;
+    for (const c of colliders) if (Math.abs(P.x-c.x)<c.w/2+0.35 && Math.abs(P.z-c.z)<c.d/2+0.35 && P.y>=c.y+c.h-0.6 && P.vy<=0) gy=Math.max(gy,c.y+c.h);
+    if (P.y<=gy) { P.y=gy; P.vy=0; P.onGround=true; }
+
+    // R6 Limb Animation
+    const u = playerMesh.userData;
+    playerMesh.position.set(P.x, P.y, P.z);
+    playerMesh.rotation.y = P.rotY;
+    if (!P.onGround) {
+      u.legL.rotation.x = 0.4; u.legR.rotation.x = -0.3;
+      u.armL.rotation.x = -2.2; u.armR.rotation.x = -2.2;
+    } else if (len>0) {
+      const sw = Math.sin(now*0.015)*0.85;
+      u.legL.rotation.x = sw; u.legR.rotation.x = -sw;
+      u.armL.rotation.x = -sw*0.8; u.armR.rotation.x = P.swordSwingAnim>0 ? -2.1 : sw*0.8;
+      u.bodyPivot.position.y = Math.abs(Math.sin(now*0.015))*0.12;
+    } else {
+      u.legL.rotation.x = u.legR.rotation.x = 0;
+      u.armL.rotation.x = Math.sin(now*0.003)*0.08;
+      u.armR.rotation.x = P.swordSwingAnim>0 ? -2.1 : -Math.sin(now*0.003)*0.08;
+      u.bodyPivot.position.y = Math.sin(now*0.004)*0.04;
     }
-    const pr = document.getElementById('interact-prompt');
-    if (near) { pr.style.display='block'; pr.textContent=`[E] ${near.label}`; }
-    else pr.style.display='none';
+
+    // Smooth Follow Camera + Shake
+    const shX = camShake>0 ? (Math.random()-0.5)*camShake*1.5 : 0;
+    if (camShake>0) camShake=Math.max(0,camShake-dt*2);
+    camera.position.lerp(new THREE.Vector3(P.x+shX, P.y+9.5, P.z+13.5), 0.13);
+    camera.lookAt(P.x, P.y+1.4, P.z);
+
+    // Interact prompt
+    let near=null, minD=3.2;
+    for(const it of interactables){ const d=Math.hypot(it.x-P.x,it.z-P.z); if(d<minD){minD=d;near=it;} }
+    const pr=document.getElementById('interact-prompt');
+    if(near){pr.style.display='block';pr.textContent=`[E] ${near.label}`;} else pr.style.display='none';
 
     // Pickups
     for (let i=activePickups.length-1; i>=0; i--) {
-      const p = activePickups[i];
-      p.mesh.rotation.y += dt*2;
-      if (Math.hypot(p.x-playerState.x, p.z-playerState.z) < 1.3 && Math.abs(p.y-playerState.y) < 1.8) {
-        G.collectedPickups[p.id] = true;
-        zoneGroup.remove(p.mesh);
-        activePickups.splice(i,1);
-        sfx.nice();
-        if (p.kind==='tix') G.tix += p.val;
-        else if (p.kind==='card') { unlockCard(p.val); showDialogue([{s:'KARTU BARU!', t:`Kamu mendapatkan kartu [${p.val.toUpperCase()}]! Cek di [TAB] → Cards.`}]); }
-        else if (p.kind==='item') { addItem(p.val.id,p.val.name,p.val.desc,p.val.hp,p.val.sp); }
-        else if (p.kind==='tool_dynamite') { G.flags.hasDynamite=true; showDialogue([{s:'TOOL BARU!', t:'Kamu mendapatkan DYNAMITE! Tekan [R] untuk memilih Dynamite, lalu [F] di dekat batu merah retak!'}]); }
+      const p=activePickups[i]; p.mesh.rotation.y+=dt*2.4; p.mesh.position.y = p.y + Math.sin(now*0.005+i)*0.18;
+      if (Math.hypot(p.x-P.x,p.z-P.z)<1.35 && Math.abs(p.y-P.y)<1.9) {
+        G.collectedPickups[p.id]=true; spawnBurst(p.x,p.y,p.z,'#ffe047',12,5);
+        zoneGroup.remove(p.mesh); activePickups.splice(i,1); sfx.nice();
+        if(p.kind==='tix')G.tix+=p.val;
+        else if(p.kind==='card'){unlockCard(p.val);showDialogue([{s:'KARTU BARU!',t:`Kamu mendapat kartu [${p.val.toUpperCase()}]! Cek di [TAB] → Cards.`}]);}
+        else if(p.kind==='item'){addItem(p.val.id,p.val.name,p.val.desc,p.val.hp,p.val.sp);}
+        else if(p.kind==='tool_dynamite'){G.flags.hasDynamite=true;showDialogue([{s:'TOOL BARU!',t:'Kamu mendapat DYNAMITE! Tekan [R] pilih Dynamite lalu [F] di batu retak!'}]);}
         updateHUD();
       }
     }
 
-    // Projectiles (Ball Toss)
+    // Thrown Ball Projectiles
     for (let i=projectiles.length-1; i>=0; i--) {
-      const prj = projectiles[i];
-      prj.life -= dt;
-      prj.mesh.position.x += prj.vx * dt;
-      prj.mesh.position.z += prj.vz * dt;
-      // Hit pickup from afar
-      for (const p of activePickups) {
-        if (Math.hypot(p.x-prj.mesh.position.x, p.z-prj.mesh.position.z)<1.2) { p.x=playerState.x; p.z=playerState.z; p.y=playerState.y+0.5; }
+      const prj=projectiles[i]; prj.life-=dt; prj.mesh.position.x+=prj.vx*dt; prj.mesh.position.z+=prj.vz*dt;
+      prj.mesh.rotation.x+=dt*14;
+      for(const p of activePickups) if(Math.hypot(p.x-prj.mesh.position.x,p.z-prj.mesh.position.z)<1.3){p.x=P.x;p.z=P.z;p.y=P.y+0.5;}
+      for(const en of activeEnemies) if(Math.hypot(en.x-prj.mesh.position.x,en.z-prj.mesh.position.z)<1.3){
+        zoneGroup.remove(prj.mesh); projectiles.splice(i,1); triggerOverworldBattle(en,true); break;
       }
-      // Hit enemy -> You struck first!
-      for (const en of activeEnemies) {
-        if (Math.hypot(en.x-prj.mesh.position.x, en.z-prj.mesh.position.z)<1.2) {
-          zoneGroup.remove(prj.mesh); projectiles.splice(i,1);
-          triggerOverworldBattle(en, true);
-          break;
-        }
-      }
-      if (prj && prj.life <= 0) { zoneGroup.remove(prj.mesh); projectiles.splice(i,1); }
+      if(prj&&prj.life<=0){zoneGroup.remove(prj.mesh);projectiles.splice(i,1);}
     }
 
-    // Enemy patrol & touch
+    // Enemy Patrol
     for (const en of activeEnemies) {
-      en.phase += dt*1.6;
-      en.x = en.homeX + Math.sin(en.phase)*1.6;
-      en.mesh.position.set(en.x, 0, en.z);
-      if (playerState.invuln <= 0 && Math.hypot(en.x-playerState.x, en.z-playerState.z) < 1.3 && Math.abs(playerState.y) < 1.5) {
-        triggerOverworldBattle(en, false);
-        break;
+      en.phase+=dt*1.8; en.x=en.homeX+Math.sin(en.phase)*1.7;
+      en.mesh.position.set(en.x, Math.abs(Math.sin(en.phase*2))*0.15, en.z);
+      if (P.invuln<=0 && Math.hypot(en.x-P.x,en.z-P.z)<1.35 && Math.abs(P.y)<1.5) { triggerOverworldBattle(en,false); break; }
+    }
+  }
+
+  // BATTLE ANIMATIONS UPDATE
+  if (mode==='battle' && B) {
+    // Idle bob in battle
+    if (B.pMesh.userData.bodyPivot) B.pMesh.userData.bodyPivot.position.y = Math.sin(now*0.005)*0.06;
+    B.enemies.forEach((en,i)=>{
+      if (en.hp>0) {
+        if (en.hitFlash>0) { en.hitFlash-=dt; en.mesh.position.x = en.baseX + Math.sin(now*0.08)*0.22; }
+        else if (B.phase==='menu') en.mesh.position.x = en.baseX;
+        en.mesh.position.y = Math.sin(now*0.004 + i)*0.08;
+      }
+    });
+
+    if (B.phase==='player_anim' && B.anim) {
+      const A = B.anim; A.t += dt/A.dur;
+      document.getElementById('ac-cursor').style.left = Math.min(98, A.t*100)+'%';
+      const isSword = A.skill==='sword' || A.skill==='power_stab';
+
+      if (isSword) {
+        // Dash forward to target!
+        if (A.t < 0.72) {
+          B.pMesh.position.x = THREE.MathUtils.lerp(-4.5, A.target.baseX-1.6, Math.min(1, A.t/0.65));
+          B.pMesh.userData.armR.rotation.x = -2.2 * Math.min(1, A.t/0.65);
+        }
+        if (A.t >= 0.75 && !A.resolved) {
+          A.resolved = true;
+          const dmg = A.baseDmg + (A.acGood?1:0) + (hasCard('knight')?1:0);
+          spawnSlashArc(A.target.baseX-0.6, 0, 0, 1, A.acGood?'#ffe047':'#ffffff');
+          spawnBurst(A.target.baseX, 1.5, 0, A.acGood?'#ffe047':'#ff5e7e', A.acGood?16:8, 7);
+          spawnCallout(A.acGood?`GREAT! -${dmg}`:`-${dmg}`, new THREE.Vector3(A.target.baseX, 3.3, 0), A.acGood?'#ffe047':'#fff');
+          if(A.acGood)sfx.great(); else sfx.hit();
+          A.target.hp = Math.max(0, A.target.hp-dmg); A.target.hitFlash=0.3; camShake=0.25;
+          setBattleLog(`Noob menebas ${A.target.name} (-${dmg} HP)!`);
+          updateBattleHUD();
+        }
+        if (A.t >= 1) {
+          B.pMesh.position.x = -4.5; B.pMesh.userData.armR.rotation.x = 0;
+          document.getElementById('ac-container').style.display='none';
+          if (A.target.hp<=0) A.target.mesh.visible=false;
+          B.anim=null;
+          if (B.enemies.every(e=>e.hp<=0)) victoryBattle(); else startEnemyPhase();
+        }
+      } else {
+        // Parabolic Ball Flight!
+        if (A.proj) {
+          const p = Math.min(1, A.t/0.82);
+          A.proj.position.x = THREE.MathUtils.lerp(-3.8, A.target.baseX, p);
+          A.proj.position.y = 1.6 + Math.sin(p*Math.PI)*2.8;
+          A.proj.rotation.z -= dt*12;
+        }
+        if (A.t >= 0.82 && !A.resolved) {
+          A.resolved = true;
+          if (A.proj) { battleGroup.remove(A.proj); A.proj=null; }
+          if (A.skill==='linebounce') {
+            const dmg = (A.acGood?2:1)+(hasCard('baller')?1:0);
+            B.enemies.forEach(en=>{ if(en.hp>0){ en.hp=Math.max(0,en.hp-dmg); en.hitFlash=0.3; spawnBurst(en.baseX,1.5,0,'#e63946',10,5); if(en.hp<=0)en.mesh.visible=false; }});
+            spawnCallout(A.acGood?`GREAT! -${dmg}`:`-${dmg}`, new THREE.Vector3(2.8,3.4,0), '#ffe047');
+            if(A.acGood)sfx.great(); else sfx.hit();
+            setBattleLog(`Linebounce mengenai semua musuh (-${dmg} HP)!`);
+          } else {
+            let dmg = A.baseDmg + (A.acGood?1:0) + (hasCard('baller')?1:0);
+            if (A.target.def && !A.acGood) dmg = Math.max(1, dmg-A.target.def);
+            A.target.hp = Math.max(0, A.target.hp-dmg); A.target.hitFlash=0.3;
+            if (A.skill==='fireball') A.target.burn=3;
+            spawnBurst(A.target.baseX, 1.5, 0, A.skill==='fireball'?'#ff6b35':'#e63946', 14, 6);
+            spawnCallout(A.acGood?`NICE! -${dmg}`:`-${dmg}`, new THREE.Vector3(A.target.baseX, 3.3, 0), A.acGood?'#ffe047':'#fff');
+            if(A.acGood)sfx.great(); else sfx.hit();
+            setBattleLog(`${A.skill.toUpperCase()} mengenai ${A.target.name} (-${dmg} HP)!`);
+          }
+          camShake=0.22; updateBattleHUD();
+        }
+        if (A.t >= 1) {
+          document.getElementById('ac-container').style.display='none';
+          if (A.target && A.target.hp<=0) A.target.mesh.visible=false;
+          B.anim=null;
+          if (B.enemies.every(e=>e.hp<=0)) victoryBattle(); else startEnemyPhase();
+        }
       }
     }
+
+    if (B.phase==='enemy_anim' && B.anim) {
+      const A = B.anim; A.t += dt/A.dur;
+      document.getElementById('ac-cursor').style.left = Math.min(98, A.t*100)+'%';
+      const en = A.en;
+      if (A.t < 0.80) {
+        en.mesh.position.x = THREE.MathUtils.lerp(en.baseX, -3.2, A.t/0.78);
+        en.mesh.position.y = Math.sin((A.t/0.78)*Math.PI)*1.2;
+      }
+      if (A.t >= 0.80 && !A.resolved) {
+        A.resolved = true;
+        let dmg = en.atk - (B.defending?1:0);
+        if (A.acGood) {
+          dmg = Math.max(0, dmg - (hasCard('safe_guard')?2:1));
+          en.hp = Math.max(0, en.hp-1); en.hitFlash=0.3;
+          spawnBurst(-4.5, 1.6, 0, '#69c0ff', 14, 6);
+          spawnCallout('COUNTER!', new THREE.Vector3(-4.5, 3.4, 0), '#69c0ff');
+          sfx.great();
+        } else {
+          spawnBurst(-4.5, 1.5, 0, '#ff4769', 10, 5);
+          spawnCallout(`-${Math.max(0,dmg)}`, new THREE.Vector3(-4.5, 3.2, 0), '#ff4769');
+          sfx.hurt();
+        }
+        G.hp = Math.max(0, G.hp - Math.max(0,dmg)); camShake=0.25;
+        updateBattleHUD();
+      }
+      if (A.t >= 1) {
+        en.mesh.position.x = en.baseX; en.mesh.position.y = 0;
+        if (en.hp<=0) en.mesh.visible=false;
+        document.getElementById('ac-container').style.display='none';
+        B.anim=null;
+        if (G.hp<=0) {
+          setBattleLog('Kamu pingsan! Bangkit di awal area...');
+          setTimeout(()=>{ G.hp=G.maxHp; G.sp=G.maxSp; exitBattle(false); }, 950);
+        } else if (B.enemies.every(e=>e.hp<=0)) {
+          victoryBattle();
+        } else {
+          nextEnemyTurn();
+        }
+      }
+    }
+
+    // Camera Shake in Battle
+    const sx = camShake>0?(Math.random()-0.5)*camShake*1.8:0;
+    if (camShake>0) camShake=Math.max(0,camShake-dt*2.4);
+    camera.position.set(0.5+sx, 4.2, 13.5);
   }
 
   renderer.render(scene, camera);
